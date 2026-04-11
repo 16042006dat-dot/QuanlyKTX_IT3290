@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản Lý Nhân Viên - KTX</title>
+    <link rel="stylesheet" href="Nhanvien.css">
+</head>
+<body>
+    <div class="header">
+        <h1>DANH SÁCH NHÂN VIÊN (PHÂN CẤP)</h1>
+        <button onclick="showForm()" class="btn-add"> + Thêm Nhân Viên Mới</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Mã NV</th>
+                <th>Họ Tên</th>
+                <th>Giới Tính</th>
+                <th>Chức Vụ</th>
+                <th>SĐT</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody id="list-nv"></tbody>
+    </table>
+
+    <div id="form-container" class="modal">
+        <div class="modal-content">
+            <h3>Thông Tin Nhân Viên</h3>
+            <input type="text" id="maNV" placeholder="Mã nhân viên">
+            <input type="text" id="hoNV" placeholder="Họ">
+            <input type="text" id="tenDemNV" placeholder="Tên đệm">
+            <input type="text" id="tenNV" placeholder="Tên">
+            <select id="gioiTinh">
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+            </select>
+            <input type="text" id="chucVu" placeholder="Chức vụ">
+            <input type="text" id="sdtNV" placeholder="Số điện thoại">
+            <div class="btn-group">
+                <button class="btn-save-continue" onclick="saveNV(false)">Lưu & Tiếp tục</button>
+                <button class="btn-save-close" onclick="saveNV(true)">Lưu & Đóng</button>
+                <button class="btn-cancel" onclick="hideForm()">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-phutrach" class="modal">
+        <div class="modal-content" style="width: 550px;">
+            <h3>Cấp dưới của: <span id="manager-name" style="color: blue;"></span></h3>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="subIdInput" placeholder="Mã NV cấp dưới">
+                <button onclick="addMember()" style="background:#27ae60; color:white; border:none; padding:5px 15px; border-radius:4px; cursor:pointer;">Thêm</button>
+            </div>
+            <table style="margin-top: 15px;">
+                <thead><tr><th>Mã NV</th><th>Tên</th><th>Hành động</th></tr></thead>
+                <tbody id="list-subordinates"></tbody>
+            </table>
+            <button onclick="closePhuTrach()" class="btn-cancel" style="margin-top: 15px;">Đóng</button>
+        </div>
+    </div>
+
+    <script src="Nhanvien.js"></script>
+</body>
+</html>
