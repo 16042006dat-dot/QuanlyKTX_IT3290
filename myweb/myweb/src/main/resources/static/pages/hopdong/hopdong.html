@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Hợp đồng</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="hopdong.css">
+</head>
+<body>
+    <template id="hopdong-template">
+        <div class="hopdong-container">
+            <div class="header-flex">
+                <h2 style="margin:0">📜 Danh sách hợp đồng</h2>
+                <button id="btnOpenAdd" class="btn-primary" style="display:none; background:#2ecc71; color:white; border:none; padding:10px 20px; border-radius:4px; cursor:pointer">
+                    ➕ Tạo hợp đồng mới
+                </button>
+            </div>
+            
+            <div class="table-container">
+                <table class="hd-table">
+                    <thead>
+                        <tr>
+                            <th>Mã HD</th>
+                            <th>Sinh viên</th>
+                            <th>Phòng</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th>Tiền cọc</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align:center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hopdong-list-body">
+                        <tr><td colspan="8" style="text-align:center; padding:20px">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal Thêm/Sửa -->
+        <div id="hdModal" class="modal-overlay">
+            <div class="modal-box">
+                <h3 id="modalTitle" style="margin-top:0">Thông tin hợp đồng</h3>
+                <form id="hdForm" class="hd-form">
+                    <input type="number" id="maHopDong" placeholder="Mã hợp đồng" required>
+                    
+                    <select id="selectUser" required>
+                        <option value="">-- Chọn sinh viên --</option>
+                    </select>
+                    
+                    <select id="selectRoom" required>
+                        <option value="">-- Chọn phòng --</option>
+                    </select>
+                    
+                    <label style="font-size: 12px; color: #666;">Ngày bắt đầu:</label>
+                    <input type="date" id="ngayBatDau" required>
+                    
+                    <label style="font-size: 12px; color: #666;">Ngày kết thúc:</label>
+                    <input type="date" id="ngayKetThuc" required>
+                    
+                    <input type="number" id="tienCoc" placeholder="Tiền cọc (VNĐ)" required>
+                    
+                    <select id="trangThai">
+                        <option value="Đang hiệu lực">Đang hiệu lực</option>
+                        <option value="Đã thanh lý">Đã thanh lý</option>
+                    </select>
+                    
+                    <div style="display:flex; justify-content: flex-end; gap: 10px; margin-top:10px">
+                        <button type="button" onclick="window.closeModal()" style="padding:8px 15px; cursor:pointer">Hủy</button>
+                        <button type="submit" style="padding:8px 15px; background:#3498db; color:white; border:none; border-radius:4px; cursor:pointer">Lưu hợp đồng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </template>
+
+    <script src="../../js/pages/hopdong.js" type="module"></script>
+</body>
+</html>

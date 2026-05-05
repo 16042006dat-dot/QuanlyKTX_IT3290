@@ -1,0 +1,86 @@
+/* Container & Header */
+.room-container {
+    padding: 20px;
+}
+
+.header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* Table Styles */
+.table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.room-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.room-table thead tr {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    text-align: left;
+}
+
+.room-table th, .room-table td {
+    padding: 12px;
+}
+
+.room-table tbody tr {
+    border-bottom: 1px solid #eee;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    display: none; 
+    position: fixed; 
+    z-index: 9999; 
+    left: 0; top: 0; 
+    width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.5); 
+    justify-content: center; 
+    align-items: center;
+}
+
+.modal-box {
+    background: white; 
+    padding: 25px; 
+    border-radius: 8px; 
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.modal-room { width: 400px; }
+.modal-member { width: 650px; }
+
+/* Form & Inputs */
+.form-flex {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.input-field {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.member-add-box {
+    margin-bottom: 20px; 
+    padding: 15px; 
+    background: #fdf2e9; 
+    border-radius: 8px;
+}
+
+/* Status Colors */
+.status-empty { color: #2ecc71; font-weight: bold; }
+.status-full { color: #e74c3c; font-weight: bold; }
+.status-repair { color: #f39c12; font-weight: bold; }

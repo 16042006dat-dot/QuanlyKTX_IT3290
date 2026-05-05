@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập hệ thống</title>
+    <link rel="stylesheet" href="css/base.css">
+</head>
+<body style="display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5;">
+
+    <div id="login-form" style="background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 350px;">
+        <h2 style="text-align: center;">ĐĂNG NHẬP</h2>
+        <div style="margin-top: 20px;">
+            <input id="username" type="text" placeholder="Tên đăng nhập" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 5px;">
+            <input id="password" type="password" placeholder="Mật khẩu" style="width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 5px;">
+            <button id="btnLogin" style="width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">Đăng nhập</button>
+        </div>
+    </div>
+
+    <!-- Quan trọng: Để Script ở cuối cùng, ngay trước thẻ đóng </body> -->
+    <script type="module">
+        import { api } from "./js/common/api.js";
+
+        // Đảm bảo DOM đã load xong mới gán sự kiện
+        document.getElementById("btnLogin").onclick = async () => {
+            const user = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+
+            if (!user || !pass) return alert("Vui lòng nhập đủ thông tin");
+
+            try {
+                const data = await api.post("/auth/login", { username: user, password: pass });
+                
+                if (data && (data.token || data.accessToken)) {
+                    // Lưu thông tin vào localStorage
+                    api.setToken(data.token || data.accessToken, data.role);
+                    localStorage.setItem("username", data.username || user);
+                    
+                    // Chuyển hướng sang trang chủ
+                    window.location.replace("index.html");
+                }
+            } catch (err) {
+                alert("Lỗi đăng nhập: " + err.message);
+            }
+        };
+    </script>
+</body>
+</html>
