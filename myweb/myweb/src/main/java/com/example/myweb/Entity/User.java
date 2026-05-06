@@ -27,7 +27,7 @@ public class User {
     @JsonIgnoreProperties("users")
     private Room room;
 
-    @OneToMany(mappedBy = "user")
+    @OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE)
     @JsonIgnoreProperties("user")
     private List<HopDong> hopDongs = new ArrayList<>();
 

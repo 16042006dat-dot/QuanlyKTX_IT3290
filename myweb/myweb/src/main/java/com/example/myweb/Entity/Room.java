@@ -20,7 +20,7 @@ public class Room {
     @JsonIgnoreProperties("room")
     private List<User> users = new ArrayList<>();
 
-    @OneToMany(mappedBy = "room")
+    @OneToMany(mappedBy = "room", cascade = CascadeType.REMOVE)
     @JsonIgnoreProperties("room")
     private List<HopDong> hopDongs = new ArrayList<>();
 

@@ -49,22 +49,27 @@ async function loadRooms() {
         showLoading();
         const rooms = await api.get("/rooms");
         const tbody = document.getElementById("room-list-body");
+        const thead = document.querySelector(".room-table thead tr");
         if (!tbody) return;
 
+        // Ẩn cột Thao tác nếu không phải Admin
+        if (thead && !isUserAdmin) {
+            const thaoTacTh = thead.querySelector('th:last-child');
+            if (thaoTacTh) thaoTacTh.style.display = 'none';
+        }
+
         if (!rooms || rooms.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px">Chưa có phòng nào</td></tr>`;
+            const colSpan = isUserAdmin ? 6 : 5;
+            tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:20px">Chưa có phòng nào</td></tr>`;
             return;
         }
 
         tbody.innerHTML = rooms.map(r => {
             const memberCount = (r.users || []).length;
             const isFull = memberCount >= (r.sucChua || 0);
-            const deleteBtn = isUserAdmin ? 
-                `<button onclick="window.deleteRoom(${r.maPhong || r.id})" style="color:#e74c3c; background:none; border:none; cursor:pointer; font-weight:bold">🗑️ Xóa</button>` 
-                : `<span style="color:gray; font-size:12px">Chỉ xem</span>`;
-            const showUser = isUserAdmin ?
-                `<button onclick="window.openRoomMembers(${r.maPhong || r.id})" style="color:#2ecc71; background:none; border:none; cursor:pointer; margin-right:10px">👥 Thành viên</button>`
-                : '<span style="color:gray; font-size:12px">Chỉ xem</span>';
+            const showUser = `<button onclick="window.openRoomMembers(${r.maPhong || r.id})" style="color:#2ecc71; background:none; border:none; cursor:pointer; margin-right:10px">👥 Thành viên</button>`;
+            const deleteBtn = `<button onclick="window.deleteRoom(${r.maPhong || r.id})" style="color:#e74c3c; background:none; border:none; cursor:pointer; font-weight:bold">🗑️ Xóa</button>`;
+            
             return `
                 <tr style="border-bottom: 1px solid #eee">
                     <td style="padding:12px"><b>${r.maPhong || r.id}</b></td>
@@ -76,7 +81,7 @@ async function loadRooms() {
                             ${isFull ? 'Hết chỗ' : 'Còn trống'}
                         </span>
                     </td>
-                    <td style="padding:12px; text-align:center">
+                    <td style="padding:12px; text-align:center; ${isUserAdmin ? '' : 'display:none'}">
                         ${showUser}
                         ${deleteBtn}
                     </td>

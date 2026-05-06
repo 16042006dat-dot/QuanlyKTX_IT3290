@@ -31,13 +31,13 @@
         }
 
         @Transactional
+        @SuppressWarnings("all")
         public void delete(int id) {
             User u = repo.findById(id)
                     .orElseThrow(() -> new AppException("USER_NOT_FOUND"));
 
-            hopRepo.deleteAll(u.getHopDongs());
             u.setRoom(null);
-
+            // HopDong sẽ tự động xóa theo cascade
             repo.delete(u);
         }
 

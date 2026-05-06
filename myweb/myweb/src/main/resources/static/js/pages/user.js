@@ -50,10 +50,18 @@ async function loadUsers() {
         showLoading();
         const users = await api.get("/users");
         const tbody = document.getElementById("user-list-body");
+        const thead = document.querySelector(".user-table thead tr");
         if (!tbody) return;
 
+        // Ẩn cột Hành động nếu không phải Admin
+        if (thead && !isUserAdmin) {
+            const hanhDongTh = thead.querySelector('th:last-child');
+            if (hanhDongTh) hanhDongTh.style.display = 'none';
+        }
+
         if (!users || users.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px">Chưa có sinh viên nào</td></tr>`;
+            const colSpan = isUserAdmin ? 7 : 6;
+            tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:20px">Chưa có sinh viên nào</td></tr>`;
             return;
         }
 
@@ -65,10 +73,8 @@ async function loadUsers() {
                 <td style="padding:12px">${u.userDate || "---"}</td>
                 <td style="padding:12px">${u.userGender || "---"}</td>
                 <td style="padding:12px">${u.userAddress || "---"}</td>
-                <td style="padding:12px; text-align:center">
-                    ${isUserAdmin ? 
-                        `<button onclick="window.deleteUser(${u.id})" style="color:#e74c3c; background:none; border:none; cursor:pointer; font-weight:bold">🗑️ Xóa</button>` : 
-                        `<span style="color:gray; font-size:12px">Chỉ xem</span>`}
+                <td style="padding:12px; text-align:center; ${isUserAdmin ? '' : 'display:none'}">
+                    <button onclick="window.deleteUser(${u.id})" style="color:#e74c3c; background:none; border:none; cursor:pointer; font-weight:bold">🗑️ Xóa</button>
                 </td>
             </tr>
         `).join("");

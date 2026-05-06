@@ -49,18 +49,26 @@ async function loadData() {
         showLoading();
         const data = await api.get("/hop-dong");
         const tbody = document.getElementById("hopdong-list-body");
+        const thead = document.querySelector(".hd-table thead tr");
         if (!tbody) return;
 
+        // Ẩn cột Thao tác nếu không phải Admin
+        if (thead && !isUserAdmin) {
+            const thaoTacTh = thead.querySelector('th:last-child');
+            if (thaoTacTh) thaoTacTh.style.display = 'none';
+        }
+
         if (!data || data.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px">Chưa có hợp đồng nào</td></tr>`;
+            const colSpan = isUserAdmin ? 8 : 7;
+            tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:20px">Chưa có hợp đồng nào</td></tr>`;
             return;
         }
 
         tbody.innerHTML = data.map(hd => {
-            const actionButtons = isUserAdmin ? `
+            const actionButtons = `
                 <button onclick="window.openEdit(${hd.maHopDong || hd.id})" style="color:#3498db; background:none; border:none; cursor:pointer; margin-right:5px">✏️ Sửa</button>
                 <button onclick="window.deleteHD(${hd.maHopDong || hd.id})" style="color:#e74c3c; background:none; border:none; cursor:pointer">🗑️ Xóa</button>
-            ` : `<span style="color:gray; font-size:12px">Chỉ xem</span>`;
+            `;
             
             return `
                 <tr style="border-bottom: 1px solid #eee">
@@ -71,7 +79,7 @@ async function loadData() {
                     <td style="padding:12px">${hd.ngayKetThuc || hd.endDate}</td>
                     <td style="padding:12px">${(hd.tienCoc || hd.deposit || 0).toLocaleString()} VNĐ</td>
                     <td style="padding:12px"><span style="background:${hd.trangThai === 'Đang hiệu lực' ? '#28a745' : '#ffc107'}; color:white; padding:4px 8px; border-radius:4px">${hd.trangThai || hd.status}</span></td>
-                    <td style="padding:12px; text-align:center">${actionButtons}</td>
+                    <td style="padding:12px; text-align:center; ${isUserAdmin ? '' : 'display:none'}">${actionButtons}</td>
                 </tr>
             `;
         }).join("");
@@ -82,17 +90,29 @@ async function loadData() {
     }
 }
 
-async function loadSelectOptions(selectedUserId = null, selectedRoomId = null) {
+async function loadSelectOptions(selectedUserId = null, selectedRoomId = null, currentUser = null, currentRoom = null) {
     if (!isUserAdmin) return;
     try {
         const [users, rooms] = await Promise.all([api.get("/users/available"), api.get("/rooms/available")]);
         const userSelect = document.getElementById("selectUser");
         const roomSelect = document.getElementById("selectRoom");
         
-        userSelect.innerHTML = '<option value="">-- Chọn sinh viên --</option>' + 
-            (users || []).map(u => `<option value="${u.id}">${u.name} (ID: ${u.id})</option>`).join('');
-        roomSelect.innerHTML = '<option value="">-- Chọn phòng --</option>' + 
-            (rooms || []).map(r => `<option value="${r.maPhong || r.id}">${r.tenPhong || r.name} (ID: ${r.maPhong || r.id}) (Số lượng: ${(r.users?.length || 0)}/${r.sucChua})</option>`).join('');
+        let userOptions = (users || []).map(u => `<option value="${u.id}">${u.name} (ID: ${u.id})</option>`).join('');
+        let roomOptions = (rooms || []).map(r => `<option value="${r.maPhong || r.id}">${r.tenPhong || r.name} (ID: ${r.maPhong || r.id}) (Số lượng: ${(r.users?.length || 0)}/${r.sucChua})</option>`).join('');
+        
+        // Nếu đang sửa, thêm user cũ vào dropdown (vì user này sẽ được gỡ khỏi room cũ)
+        if (currentUser) {
+            userOptions += `<option value="${currentUser.id}">${currentUser.name} (ID: ${currentUser.id}) - Hiện tại</option>`;
+        }
+        
+        // Nếu đang sửa, thêm room cũ vào dropdown (tính sức chứa = current + 1 vì user sẽ bị gỡ khỏi)
+        if (currentRoom) {
+            const capacity = (currentRoom.users?.length || 0) + 1;
+            roomOptions += `<option value="${currentRoom.maPhong || currentRoom.id}">${currentRoom.tenPhong || currentRoom.name} (ID: ${currentRoom.maPhong || currentRoom.id}) (Số lượng: ${capacity}/${currentRoom.sucChua}) - Hiện tại</option>`;
+        }
+        
+        userSelect.innerHTML = '<option value="">-- Chọn sinh viên --</option>' + userOptions;
+        roomSelect.innerHTML = '<option value="">-- Chọn phòng --</option>' + roomOptions;
         
         if (selectedUserId) userSelect.value = selectedUserId;
         if (selectedRoomId) roomSelect.value = selectedRoomId;
@@ -124,7 +144,8 @@ window.openEdit = async (id) => {
         document.getElementById("tienCoc").value = hd.tienCoc || hd.deposit;
         document.getElementById("trangThai").value = hd.trangThai || hd.status;
         document.getElementById("hdModal").style.display = "flex";
-        loadSelectOptions(hd.user?.id, hd.room?.maPhong || hd.roomId);
+        // Truyền user và room hiện tại để dropdown hiển thị thêm các option này
+        loadSelectOptions(hd.user?.id, hd.room?.maPhong || hd.roomId, hd.user, hd.room);
     } catch (err) {
         showError(err.message);
     }

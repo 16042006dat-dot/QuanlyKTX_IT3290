@@ -56,6 +56,7 @@ public class HopDongService {
     }
 
     @Transactional
+    @SuppressWarnings("all")
     public HopDong create(HopDong hd) {
         if (repo.existsById(hd.getMaHopDong())) {
             throw new AppException("HOPDONG_EXISTS");
@@ -84,19 +85,38 @@ public class HopDongService {
     }
 
     @Transactional
+    @SuppressWarnings("all")
     public HopDong update(int id, HopDong hd) {
 
         HopDong old = repo.findById(id)
                 .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
 
-        User u = userRepo.findById(hd.getUser().getId())
+        User oldUser = old.getUser();
+        Room oldRoom = old.getRoom();
+
+        User newUser = userRepo.findById(hd.getUser().getId())
                 .orElseThrow(() -> new AppException("USER_NOT_FOUND"));
 
-        Room r = roomRepo.findById(hd.getRoom().getMaPhong())
+        Room newRoom = roomRepo.findById(hd.getRoom().getMaPhong())
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
 
-        old.setUser(u);
-        old.setRoom(r);
+        // Xử lý thay đổi user: gỡ user cũ khỏi room cũ, thêm user mới vào room mới
+        if (oldUser.getId() != newUser.getId()) {
+            // Gỡ user cũ khỏi room cũ
+            oldUser.setRoom(null);
+            userRepo.save(oldUser);
+            
+            // Thêm user mới vào room mới
+            newUser.setRoom(newRoom);
+            userRepo.save(newUser);
+        } else if (oldRoom.getMaPhong() != newRoom.getMaPhong()) {
+            // Nếu user không thay đổi nhưng room thay đổi: cập nhật room của user
+            newUser.setRoom(newRoom);
+            userRepo.save(newUser);
+        }
+
+        old.setUser(newUser);
+        old.setRoom(newRoom);
         old.setNgayBatDau(hd.getNgayBatDau());
         old.setNgayKetThuc(hd.getNgayKetThuc());
         old.setTienCoc(hd.getTienCoc());

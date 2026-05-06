@@ -28,11 +28,13 @@ public class RoomService {
         return repo.findAll();
     }
 
+    @SuppressWarnings("all")
     public Room getById(Integer id) {
         return repo.findById(id)
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
     }
 
+    @SuppressWarnings("all")
     public Room create(Room room) {
         if (repo.existsById(room.getMaPhong())) {
             throw new AppException("ROOM_EXISTS");
@@ -41,6 +43,7 @@ public class RoomService {
     }
 
     @Transactional
+    @SuppressWarnings("all")
     public void delete(Integer id) {
         Room r = getById(id);
 
@@ -59,6 +62,7 @@ public class RoomService {
     }
 
     @Transactional
+    @SuppressWarnings("all")
     public Room addUser(Integer roomId, Integer userId) {
 
         Room r = getById(roomId);
@@ -80,6 +84,7 @@ public class RoomService {
     }
 
     @Transactional
+    @SuppressWarnings("all")
     public Room removeUser(Integer roomId, Integer userId) {
 
         User u = userRepo.findById(userId)
