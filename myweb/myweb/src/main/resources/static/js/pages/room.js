@@ -51,6 +51,26 @@ function initEvents() {
         }
     }
 
+    // Phân trang
+    const btnPrevPage = document.getElementById("btnPrevPage");
+    const btnNextPage = document.getElementById("btnNextPage");
+    if (btnPrevPage) {
+        btnPrevPage.onclick = () => {
+            if (currentPage > 0) {
+                currentPage--;
+                loadRooms();
+            }
+        };
+    }
+    if (btnNextPage) {
+        btnNextPage.onclick = () => {
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                loadRooms();
+            }
+        };
+    }
+
     // Sự kiện tìm kiếm
     const searchBtn = document.getElementById("searchBtn");
     if (searchBtn) {
@@ -84,32 +104,40 @@ function initEvents() {
 async function loadRooms() {
     try {
         showLoading();
-        const params = new URLSearchParams();
-        if (searchTenPhong) params.append("searchTenPhong", searchTenPhong);
-        if (searchMaPhong) params.append("searchMaPhong", searchMaPhong);
-        if (minGia) params.append("minGia", minGia);
-        if (maxGia) params.append("maxGia", maxGia);
-        if (filterTinhTrang) params.append("tinhTrang", filterTinhTrang);
-        params.append("page", currentPage);
-        params.append("size", pageSize);
-        params.append("sortBy", sortBy);
-        params.append("sortDir", sortDir);
 
-        const response = await api.get(`/rooms/search?${params.toString()}`);
+        const params = {
+            page: currentPage,
+            size: pageSize,
+            sortBy: sortBy,
+            sortDir: sortDir
+        };
+
+        if (searchTenPhong) params.searchTenPhong = searchTenPhong;
+        if (searchMaPhong) params.searchMaPhong = parseInt(searchMaPhong);
+        if (minGia) params.minGia = parseFloat(minGia);
+        if (maxGia) params.maxGia = parseFloat(maxGia);
+        if (filterTinhTrang) params.tinhTrang = filterTinhTrang;
+
+        const response = await api.getWithParams("/rooms/search", params);
         const rooms = response.content || [];
         totalPages = response.totalPages || 0;
 
         const tbody = document.getElementById("room-list-body");
         const thead = document.querySelector(".room-table thead tr");
+        const pageInfo = document.getElementById("pageInfo");
+
         if (!tbody) return;
+
+        // Cập nhật thông tin phân trang
+        if (pageInfo) {
+            pageInfo.textContent = `Trang ${currentPage + 1} / ${totalPages || 1} (${rooms.length} bản ghi)`;
+        }
 
         // Ẩn cột Thao tác nếu không phải Admin
         if (thead && !isUserAdmin) {
             const thaoTacTh = thead.querySelector('th:last-child');
             if (thaoTacTh) thaoTacTh.style.display = 'none';
         }
-
-        renderPagination();
 
         if (!rooms || rooms.length === 0) {
             const colSpan = isUserAdmin ? 6 : 5;
@@ -125,9 +153,9 @@ async function loadRooms() {
             const deleteBtn = `<button onclick="window.deleteRoom(${r.maPhong})" style="color:#e74c3c; background:none; border:none; cursor:pointer; font-weight:bold">🗑️ Xóa</button>`;
             
             return `
-                <tr>
-                    <td style="padding:12px"><b>${r.maPhong}</b></td>
-                    <td style="padding:12px">${r.tenPhong}</td>
+                <tr style="border-bottom: 1px solid #eee">
+                    <td style="padding:12px"><b>${escapeHtml(r.maPhong)}</b></td>
+                    <td style="padding:12px">${escapeHtml(r.tenPhong)}</td>
                     <td style="padding:12px">${soLuongHienTai} / ${sucChua}</td>
                     <td style="padding:12px">${(r.giaPhong || 0).toLocaleString()} VNĐ</td>
                     <td style="padding:12px">
@@ -149,26 +177,6 @@ async function loadRooms() {
     }
 }
 
-function renderPagination() {
-    const paginationDiv = document.getElementById("pagination");
-    if (!paginationDiv) return;
-    if (totalPages <= 1) {
-        paginationDiv.innerHTML = "";
-        return;
-    }
-    let html = `<div style="display:flex; gap:8px; justify-content:center; margin-top:20px">`;
-    for (let i = 0; i < totalPages; i++) {
-        html += `<button onclick="goToPage(${i})" style="padding:6px 12px; background:${i === currentPage ? '#007bff' : '#e9ecef'}; color:${i === currentPage ? 'white' : 'black'}; border:none; border-radius:4px; cursor:pointer">${i+1}</button>`;
-    }
-    html += `</div>`;
-    paginationDiv.innerHTML = html;
-}
-
-window.goToPage = function(page) {
-    currentPage = page;
-    loadRooms();
-};
-
 // ================= OPEN ROOM MEMBERS =================
 window.openRoomMembers = async (id) => {
     currentRoomId = id;
@@ -183,7 +191,7 @@ window.openRoomMembers = async (id) => {
 
 async function refreshMembers() {
     try {
-        const room = await api.get(`/rooms/${currentRoomId}`); // trả về RoomDetailDTO
+        const room = await api.get(`/rooms/${currentRoomId}`);
         const modalTitle = document.getElementById("modalMemberTitle");
         if (modalTitle) modalTitle.innerText = `Thành viên phòng ${room.tenPhong}`;
         
@@ -193,10 +201,10 @@ async function refreshMembers() {
         if (!tbody) return;
         
         tbody.innerHTML = students.length ? students.map(s => `
-            <tr>
-                <td style="padding:8px">${s.mssv}</td>
-                <td style="padding:8px">${s.name}</td>
-                <td style="padding:8px">${s.className || 'N/A'}</td>
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:8px">${escapeHtml(s.mssv)}</td>
+                <td style="padding:8px">${escapeHtml(s.name)}</td>
+                <td style="padding:8px">${escapeHtml(s.className || 'N/A')}</td>
                 <td style="padding:8px; text-align:center">
                     ${isUserAdmin ? 
                         `<button onclick="window.removeStudentFromRoom('${s.mssv}')" style="color:#e74c3c; background:none; border:none; cursor:pointer">❌ Gỡ</button>` 
@@ -216,7 +224,7 @@ async function loadAvailableStudents() {
         const select = document.getElementById("selectStudentMssv");
         if (select) {
             select.innerHTML = `<option value="">-- Chọn sinh viên --</option>` + 
-                (students || []).map(s => `<option value="${s.mssv}">${s.name} (MSSV: ${s.mssv})</option>`).join("");
+                (students || []).map(s => `<option value="${escapeHtml(s.mssv)}">${escapeHtml(s.name)} (MSSV: ${escapeHtml(s.mssv)})</option>`).join("");
         }
     } catch (err) {
         console.error("Lỗi load students:", err);
@@ -324,5 +332,17 @@ window.closeMemberModal = function() {
     currentRoomId = null; 
 };
 
-// Chạy khởi tạo
+// Helper function
+function escapeHtml(text) {
+    if (!text) return '';
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return String(text).replace(/[&<>"']/g, m => map[m]);
+}
+
 init();
