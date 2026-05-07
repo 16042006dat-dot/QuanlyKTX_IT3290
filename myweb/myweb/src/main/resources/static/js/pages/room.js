@@ -160,7 +160,7 @@ async function loadRooms() {
                     <td style="padding:12px">${(r.giaPhong || 0).toLocaleString()} VNĐ</td>
                     <td style="padding:12px">
                         <span style="padding:4px 8px; border-radius:4px; color:white; background:${isFull ? '#dc3545' : '#28a745'}">
-                            ${isFull ? 'Hết chỗ' : 'Còn trống'}
+                            ${isFull ? 'Đầy' : 'Trống'}
                         </span>
                     </td>
                     <td style="padding:12px; text-align:center; ${isUserAdmin ? '' : 'display:none'}">

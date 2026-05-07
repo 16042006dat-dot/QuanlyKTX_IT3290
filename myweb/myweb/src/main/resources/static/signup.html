@@ -241,12 +241,11 @@
                 <div class="error-message"></div>
             </div>
 
-            <!-- Tên tài khoản -->
+            <!-- Tên đăng nhập (tự động = MSSV) -->
             <div class="form-group">
                 <label>Tên đăng nhập *</label>
-                <input type="text" id="username" placeholder="VD: nguyenvana" required>
-                <div class="error-message"></div>
-                <div class="password-note">Chỉ gồm chữ và số, từ 4-20 ký tự</div>
+                <input type="text" id="username" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
+                <div class="password-note">Tên đăng nhập sẽ tự động là MSSV của bạn</div>
             </div>
 
             <!-- Mật khẩu -->
@@ -292,8 +291,9 @@
                 loadingMsg.style.display = "block";
 
                 // Lấy dữ liệu từ form
+                const mssv = document.getElementById("mssv").value;
                 const signupData = {
-                    mssv: document.getElementById("mssv").value,
+                    mssv: mssv,
                     name: document.getElementById("name").value,
                     className: document.getElementById("className").value,
                     userDate: document.getElementById("userDate").value || null,
@@ -301,7 +301,7 @@
                     userAddress: document.getElementById("userAddress").value || null,
                     sdt: document.getElementById("sdt").value,
                     email: document.getElementById("email").value,
-                    username: document.getElementById("username").value,
+                    username: mssv,  // Username sẽ tự động = MSSV
                     password: document.getElementById("password").value,
                     role: "USER"
                 };
@@ -330,7 +330,6 @@
                 { id: "className", name: "Lớp" },
                 { id: "sdt", name: "Số điện thoại" },
                 { id: "email", name: "Email" },
-                { id: "username", name: "Tên đăng nhập" },
                 { id: "password", name: "Mật khẩu" },
                 { id: "confirmPassword", name: "Xác nhận mật khẩu" }
             ];
@@ -343,6 +342,12 @@
                 el.classList.remove("show");
                 el.textContent = "";
             });
+            document.querySelectorAll(".error").forEach(el => {
+                el.classList.remove("error");
+            });
+
+            // Cập nhật username = MSSV (readonly field)
+            document.getElementById("username").value = document.getElementById("mssv").value;
 
             // Validate each field
             for (const field of fields) {
@@ -364,13 +369,6 @@
             const sdt = document.getElementById("sdt").value;
             if (sdt && !isValidPhone(sdt)) {
                 errorMessages["sdt"] = "Số điện thoại không đúng định dạng (10-11 chữ số)";
-                isValid = false;
-            }
-
-            // Validate username
-            const username = document.getElementById("username").value;
-            if (username && !isValidUsername(username)) {
-                errorMessages["username"] = "Tên đăng nhập phải có 4-20 ký tự, chỉ gồm chữ và số";
                 isValid = false;
             }
 
@@ -420,6 +418,15 @@
                 alertBox.classList.remove("show");
             }, 5000);
         }
+
+        // Cập nhật username khi MSSV thay đổi
+        document.getElementById("mssv").addEventListener("change", () => {
+            document.getElementById("username").value = document.getElementById("mssv").value;
+        });
+
+        document.getElementById("mssv").addEventListener("input", () => {
+            document.getElementById("username").value = document.getElementById("mssv").value;
+        });
     </script>
 </body>
 </html>

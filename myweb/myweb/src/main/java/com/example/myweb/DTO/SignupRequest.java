@@ -4,7 +4,7 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 
 public class SignupRequest {
-    @NotBlank(message = "Tên đăng nhập không được để trống")
+    // Username sẽ tự động = MSSV từ backend, không cần validation
     private String username;
 
     @NotBlank(message = "Mật khẩu không được để trống")

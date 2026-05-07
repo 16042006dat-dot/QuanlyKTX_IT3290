@@ -49,55 +49,63 @@ public class AuthService {
 
     @Transactional
     public Map<String, String> signup(SignupRequest req) {
-        logger.info("Đăng ký: username={}, mssv={}", req.getUsername(), req.getMssv());
-
-        // ⭐ KIỂM TRA STUDENT ĐÃ TỒN TẠI TRONG HỆ THỐNG CHƯA
-        Student existingStudent = studentRepository.findById(req.getMssv())
-            .orElseThrow(() -> new AppException("MSSV không tồn tại trong hệ thống. Vui lòng liên hệ admin để được tạo tài khoản."));
-    
-        // ⭐ KIỂM TRA STUDENT ĐÃ CÓ TÀI KHOẢN CHƯA
-        if (existingStudent.getAccount() != null) {
-            throw new AppException("Sinh viên này đã có tài khoản. Vui lòng đăng nhập bằng MSSV của bạn.");
-        }
+        logger.info("Đăng ký: username={}, mssv={}", req.getMssv(), req.getMssv());
 
         // Kiểm tra username đã tồn tại
         if (accountRepository.existsById(req.getUsername())) {
             throw new AppException("Tên đăng nhập đã được sử dụng");
         }
 
-        // Kiểm tra email trùng (nếu có thay đổi email so với student hiện tại)
-        if (req.getEmail() != null && !req.getEmail().equals(existingStudent.getEmail()) 
-                && studentRepository.findByEmail(req.getEmail()).isPresent()) {
-            throw new AppException("Email đã được sử dụng");
+        // ⭐ TÌM HOẶC TẠO STUDENT NẾU CHƯA TỒN TẠI
+        Student student = studentRepository.findById(req.getMssv())
+            .orElseGet(() -> {
+                // Nếu student chưa tồn tại, tạo mới
+                logger.info("Tạo student mới: {}", req.getMssv());
+                Student newStudent = new Student();
+                newStudent.setMssv(req.getMssv());
+                return newStudent;
+            });
+
+        // ⭐ KIỂM TRA STUDENT ĐÃ CÓ TÀI KHOẢN CHƯA
+        if (student.getAccount() != null) {
+            throw new AppException("Sinh viên này đã có tài khoản. Vui lòng đăng nhập bằng MSSV của bạn.");
         }
 
-        // Kiểm tra sdt trùng
-        if (req.getSdt() != null && !req.getSdt().equals(existingStudent.getSdt()) 
-                && studentRepository.findBySdt(req.getSdt()).isPresent()) {
-            throw new AppException("Số điện thoại đã được sử dụng");
+        // Kiểm tra email trùng (nếu có)
+        if (req.getEmail() != null && (student.getEmail() == null || !req.getEmail().equals(student.getEmail()))) {
+            if (studentRepository.findByEmail(req.getEmail()).isPresent()) {
+                throw new AppException("Email đã được sử dụng");
+            }
         }
 
-        // ⭐ CẬP NHẬT THÔNG TIN CHO STUDENT ĐÃ TỒN TẠI (không tạo mới)
-        existingStudent.setName(req.getName());
-        existingStudent.setClassName(req.getClassName());
-        existingStudent.setUserDate(req.getUserDate());
-        existingStudent.setUserGender(req.getUserGender());
-        existingStudent.setUserAddress(req.getUserAddress());
-        if (req.getSdt() != null) existingStudent.setSdt(req.getSdt());
-        if (req.getEmail() != null) existingStudent.setEmail(req.getEmail());
+        // Kiểm tra sdt trùng (nếu có)
+        if (req.getSdt() != null && (student.getSdt() == null || !req.getSdt().equals(student.getSdt()))) {
+            if (studentRepository.findBySdt(req.getSdt()).isPresent()) {
+                throw new AppException("Số điện thoại đã được sử dụng");
+            }
+        }
 
-        // Tạo Account
+        // ⭐ CẬP NHẬT HOẶC TẠO THÔNG TIN CHO STUDENT
+        student.setName(req.getName());
+        student.setClassName(req.getClassName());
+        student.setUserDate(req.getUserDate());
+        student.setUserGender(req.getUserGender());
+        student.setUserAddress(req.getUserAddress());
+        if (req.getSdt() != null) student.setSdt(req.getSdt());
+        if (req.getEmail() != null) student.setEmail(req.getEmail());
+
+        // Tạo Account với username = MSSV
         Account account = new Account();
-        account.setUsername(req.getUsername());
+        account.setUsername(req.getMssv()); // ⭐ Username = MSSV
         account.setPassword(req.getPassword()); // TODO: mã hóa
         account.setRole(req.getRole() != null ? req.getRole() : "USER");
-        account.setStudent(existingStudent);
+        account.setStudent(student);
 
         // Liên kết hai chiều
-        existingStudent.setAccount(account);
+        student.setAccount(account);
 
         // Lưu (cả student và account)
-        studentRepository.save(existingStudent);
+        studentRepository.save(student);
         accountRepository.save(account);
 
         // Tạo token trả về
