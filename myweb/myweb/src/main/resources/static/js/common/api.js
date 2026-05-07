@@ -46,7 +46,26 @@ export const api = {
         }
     },
 
+    /**
+     * Fetch with query parameters
+     * api.getWithParams("/students", { page: 0, size: 10, searchName: "Nguyen" })
+     */
+    async fetchWithParams(url, params = {}, options = {}) {
+        const queryString = new URLSearchParams(
+            Object.entries(params).reduce((acc, [key, value]) => {
+                if (value !== null && value !== undefined && value !== "") {
+                    acc[key] = value;
+                }
+                return acc;
+            }, {})
+        ).toString();
+        
+        const fullUrl = queryString ? `${url}?${queryString}` : url;
+        return this.fetch(fullUrl, options);
+    },
+
     get: (url) => api.fetch(url, { method: "GET" }),
+    getWithParams: (url, params) => api.fetchWithParams(url, params, { method: "GET" }),
     post: (url, data) => api.fetch(url, { method: "POST", body: JSON.stringify(data) }),
     put: (url, data) => api.fetch(url, { method: "PUT", body: JSON.stringify(data) }),
     delete: (url) => api.fetch(url, { method: "DELETE" })

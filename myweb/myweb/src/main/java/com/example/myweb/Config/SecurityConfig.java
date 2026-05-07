@@ -32,15 +32,14 @@ public class SecurityConfig {
                 // Cho phép OPTIONS request (CORS preflight)
                 .requestMatchers(RequestMethod.OPTIONS.name()).permitAll()
                 
-                // Cho phép login không cần token
-                .requestMatchers("/auth/login").permitAll()
-                
-                // ✅ THÊM /pages/** để cho phép truy cập các file HTML con
-                .requestMatchers("/auth/**", "/login.html", "/index.html", "/", "/js/**", "/css/**", "/pages/**", "/favicon.ico").permitAll()
+                // Cho phép login, signup và các trang tĩnh
+                .requestMatchers("/auth/login", "/auth/signup").permitAll()
+                .requestMatchers("/login.html", "/index.html", "/signup.html", "/").permitAll()
+                .requestMatchers("/js/**", "/css/**", "/pages/**", "/favicon.ico").permitAll()
                 
                 // Phân quyền API
+                .requestMatchers("/students/**").hasAnyRole("ADMIN", "USER")
                 .requestMatchers("/rooms/**").hasAnyRole("ADMIN", "USER")
-                .requestMatchers("/users/**").hasAnyRole("ADMIN", "USER")
                 .requestMatchers("/hop-dong/**").hasAnyRole("ADMIN", "USER")
                 
                 .anyRequest().authenticated()

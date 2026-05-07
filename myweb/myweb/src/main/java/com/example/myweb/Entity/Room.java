@@ -18,35 +18,35 @@ public class Room {
 
     @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
     @JsonIgnoreProperties("room")
-    private List<User> users = new ArrayList<>();
+    private List<Student> students = new ArrayList<>();
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.REMOVE)
     @JsonIgnoreProperties("room")
     private List<HopDong> hopDongs = new ArrayList<>();
 
     // ================= HELPER =================
-    public void addUser(User user) {
+    public void addStudent(Student student) {
 
-        if (users == null) users = new ArrayList<>();
+        if (students == null) students = new ArrayList<>();
 
-        if (users.size() >= sucChua) {
+        if (students.size() >= sucChua) {
             throw new RuntimeException("Phòng đã đầy");
         }
 
-        if (!users.contains(user)) {
-            users.add(user);
+        if (!students.contains(student)) {
+            students.add(student);
         }
 
-        user.setRoom(this); // gọi 1 chiều là đủ
+        student.setRoom(this); // gọi 1 chiều là đủ
     }
 
-    public void removeUser(User user) {
+    public void removeStudent(Student student) {
 
-        if (users != null) {
-            users.remove(user);
+        if (students != null) {
+            students.remove(student);
         }
 
-        user.setRoom(null);
+        student.setRoom(null);
     }
 
     // GETTER SETTER
@@ -55,8 +55,8 @@ public class Room {
 
     public Integer getSucChua() { return sucChua; }
 
-    public List<User> getUsers() { return users; }
-    public void setUsers(List<User> users) { this.users = users; }
+    public List<Student> getStudents() { return students; }
+    public void setStudents(List<Student> students) { this.students = students; }
 
     public String getTenPhong() {
         return tenPhong;

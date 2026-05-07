@@ -2,146 +2,143 @@ package com.example.myweb.Service;
 
 import com.example.myweb.Entity.HopDong;
 import com.example.myweb.Entity.Room;
-import com.example.myweb.Entity.User;
+import com.example.myweb.Entity.Student;
+import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
-import com.example.myweb.Repository.HopDongRepository;
-import com.example.myweb.Repository.RoomRepository;
-import com.example.myweb.Repository.UserRepository;
-
+import com.example.myweb.Mapper.HopDongMapper;
+import com.example.myweb.Repository.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.core.Authentication;
+
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class HopDongService {
 
     private final HopDongRepository repo;
-    private final UserRepository userRepo;
+    private final StudentRepository studentRepo;
     private final RoomRepository roomRepo;
+    private final HopDongMapper mapper;
 
     public HopDongService(HopDongRepository repo,
-                          UserRepository userRepo,
-                          RoomRepository roomRepo) {
+                          StudentRepository studentRepo,
+                          RoomRepository roomRepo,
+                          HopDongMapper mapper) {
         this.repo = repo;
-        this.userRepo = userRepo;
+        this.studentRepo = studentRepo;
         this.roomRepo = roomRepo;
+        this.mapper = mapper;
     }
 
-    public List<HopDong> getAll() {
-    // 1. Lấy thông tin đăng nhập
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    String username = auth.getName(); 
-    
-    // 2. Kiểm tra xem có phải Admin không
-    boolean isAdmin = auth.getAuthorities().stream()
-            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    public List<HopDongSummaryDTO> getAllSummaries() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = auth.getName();
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
-    // 3. Phân luồng xử lý
-    if (isAdmin) {
-        // ADMIN: Trả về tất cả hợp đồng, không cần quan tâm username là chữ hay số
-        return repo.findAll();
-    } else {
-            // STUDENT: Ép kiểu username (MSSV) sang int để lọc
-            try {
-                int mssv = Integer.parseInt(username); 
-                return repo.findByUserId(mssv);
-            } catch (NumberFormatException e) {
-                // Nếu một User thường mà username lại là chữ (sai logic hệ thống)
-                // thì trả về danh sách trống để bảo mật.
-                return List.of(); 
-            }
+        List<HopDong> list;
+        if (isAdmin) {
+            list = repo.findAll();
+        } else {
+            list = repo.findByStudent_Mssv(username);
         }
+        return list.stream().map(mapper::toSummaryDTO).collect(Collectors.toList());
+    }
+
+    public Page<HopDongSummaryDTO> searchAndFilter(HopDongFilterDTO filterDTO) {
+        Specification<HopDong> spec = HopDongSpecification.filter(filterDTO);
+        Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
+                filterDTO.getSortBy());
+        Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
+        Page<HopDong> page = repo.findAll(spec, pageable);
+        return page.map(mapper::toSummaryDTO);
+    }
+
+    public HopDongDetailDTO getDetail(Integer id) {
+        HopDong hd = repo.findById(id)
+                .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
+        return mapper.toDetailDTO(hd);
     }
 
     @Transactional
-    @SuppressWarnings("all")
-    public HopDong create(HopDong hd) {
-        if (repo.existsById(hd.getMaHopDong())) {
+    public HopDongDetailDTO create(CreateHopDongDTO createDTO) {
+        if (repo.existsById(createDTO.getMaHopDong())) {
             throw new AppException("HOPDONG_EXISTS");
         }
 
-        User u = userRepo.findById(hd.getUser().getId())
-                .orElseThrow(() -> new AppException("USER_NOT_FOUND"));
-
-        Room r = roomRepo.findById(hd.getRoom().getMaPhong())
+        Student student = studentRepo.findById(createDTO.getStudentMssv())
+                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+        Room room = roomRepo.findById(createDTO.getRoomMaPhong())
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
 
-        if (u.getRoom() != null) {
+        if (student.getRoom() != null) {
             throw new AppException("USER_HAS_ROOM");
         }
-
-        if (r.getUsers().size() >= r.getSucChua()) {
+        if (room.getStudents().size() >= room.getSucChua()) {
             throw new AppException("ROOM_FULL");
         }
 
-        u.setRoom(r);
+        student.setRoom(room);
+        studentRepo.save(student);
 
-        hd.setUser(u);
-        hd.setRoom(r);
-
-        return repo.save(hd);
+        HopDong hopDong = mapper.toEntity(createDTO);
+        hopDong.setStudent(student);
+        hopDong.setRoom(room);
+        HopDong saved = repo.save(hopDong);
+        return mapper.toDetailDTO(saved);
     }
 
     @Transactional
-    @SuppressWarnings("all")
-    public HopDong update(int id, HopDong hd) {
-
+    public HopDongDetailDTO update(Integer id, CreateHopDongDTO updateDTO) {
         HopDong old = repo.findById(id)
                 .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
 
-        User oldUser = old.getUser();
-        Room oldRoom = old.getRoom();
-
-        User newUser = userRepo.findById(hd.getUser().getId())
-                .orElseThrow(() -> new AppException("USER_NOT_FOUND"));
-
-        Room newRoom = roomRepo.findById(hd.getRoom().getMaPhong())
+        Student newStudent = studentRepo.findById(updateDTO.getStudentMssv())
+                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+        Room newRoom = roomRepo.findById(updateDTO.getRoomMaPhong())
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
 
-        // Xử lý thay đổi user: gỡ user cũ khỏi room cũ, thêm user mới vào room mới
-        if (oldUser.getId() != newUser.getId()) {
-            // Gỡ user cũ khỏi room cũ
-            oldUser.setRoom(null);
-            userRepo.save(oldUser);
-            
-            // Thêm user mới vào room mới
-            newUser.setRoom(newRoom);
-            userRepo.save(newUser);
+        Student oldStudent = old.getStudent();
+        Room oldRoom = old.getRoom();
+
+        if (!oldStudent.getMssv().equals(newStudent.getMssv())) {
+            oldStudent.setRoom(null);
+            studentRepo.save(oldStudent);
+            newStudent.setRoom(newRoom);
+            studentRepo.save(newStudent);
         } else if (oldRoom.getMaPhong() != newRoom.getMaPhong()) {
-            // Nếu user không thay đổi nhưng room thay đổi: cập nhật room của user
-            newUser.setRoom(newRoom);
-            userRepo.save(newUser);
+            newStudent.setRoom(newRoom);
+            studentRepo.save(newStudent);
         }
 
-        old.setUser(newUser);
+        old.setStudent(newStudent);
         old.setRoom(newRoom);
-        old.setNgayBatDau(hd.getNgayBatDau());
-        old.setNgayKetThuc(hd.getNgayKetThuc());
-        old.setTienCoc(hd.getTienCoc());
-        old.setTrangThai(hd.getTrangThai());
+        old.setNgayBatDau(updateDTO.getNgayBatDau());
+        old.setNgayKetThuc(updateDTO.getNgayKetThuc());
+        old.setTienCoc(updateDTO.getTienCoc());
+        old.setTrangThai(updateDTO.getTrangThai());
 
-        return repo.save(old);
+        HopDong updated = repo.save(old);
+        return mapper.toDetailDTO(updated);
     }
 
     @Transactional
-    public void delete(int id) {
-
+    public void delete(Integer id) {
         HopDong hd = repo.findById(id)
                 .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
-
-        User u = hd.getUser();
-        if (u != null) {
-            u.setRoom(null);
-            userRepo.save(u);
+        Student s = hd.getStudent();
+        if (s != null) {
+            s.setRoom(null);
+            studentRepo.save(s);
         }
-
         repo.delete(hd);
-    }
-
-    public HopDong getById(int id) {
-        return repo.findById(id)
-                .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
     }
 }

@@ -11,21 +11,49 @@
     <template id="room-template">
         <div class="room-container">
             <div class="header-flex">
-                <h2 style="margin:0">🏠 Danh sách phòng ký túc xá</h2>
-                <button id="btnOpenAdd" class="btn-primary" style="display:none;">
-                    ➕ Thêm phòng mới
-                </button>
+                <h2>🏠 Danh sách phòng ký túc xá</h2>
+                <button id="btnOpenAdd" class="btn-primary" style="display:none;">➕ Thêm phòng mới</button>
             </div>
-            
+
+            <!-- Thanh tìm kiếm & filter -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>Tên phòng</label>
+                    <input type="text" id="searchTenPhong" placeholder="Tên phòng">
+                </div>
+                <div class="filter-group">
+                    <label>Mã phòng</label>
+                    <input type="number" id="searchMaPhong" placeholder="Mã phòng">
+                </div>
+                <div class="filter-group">
+                    <label>Giá từ</label>
+                    <input type="number" id="minGia" placeholder="Min">
+                </div>
+                <div class="filter-group">
+                    <label>Giá đến</label>
+                    <input type="number" id="maxGia" placeholder="Max">
+                </div>
+                <div class="filter-group">
+                    <label>Trạng thái</label>
+                    <select id="filterTinhTrang">
+                        <option value="">-- Tất cả --</option>
+                        <option value="Trống">Trống</option>
+                        <option value="Đầy">Đầy</option>
+                        <option value="Đang sửa chữa">Đang sửa chữa</option>
+                    </select>
+                </div>
+                <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+            </div>
+
             <div class="table-container">
                 <table class="room-table">
                     <thead>
                         <tr>
-                            <th>Mã phòng</th>
-                            <th>Tên phòng</th>
-                            <th>Số người</th>
-                            <th>Giá phòng</th>
-                            <th>Trạng thái</th>
+                            <th class="sortable" data-sort="maPhong">Mã phòng</th>
+                            <th class="sortable" data-sort="tenPhong">Tên phòng</th>
+                            <th class="sortable" data-sort="soLuongSinhVienHienTai">Số người</th>
+                            <th class="sortable" data-sort="giaPhong">Giá phòng</th>
+                            <th class="sortable" data-sort="tinhTrang">Trạng thái</th>
                             <th style="text-align:center">Thao tác</th>
                         </tr>
                     </thead>
@@ -34,12 +62,15 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Phân trang -->
+            <div id="pagination"></div>
         </div>
 
         <!-- Modal Thêm/Sửa Phòng -->
         <div id="roomModal" class="modal-overlay">
             <div class="modal-box modal-room">
-                <h3 id="roomModalTitle" style="margin-top:0">Thêm phòng mới</h3>
+                <h3 id="roomModalTitle">Thêm phòng mới</h3>
                 <form id="roomForm" class="form-flex">
                     <input type="number" id="maPhong" class="input-field" placeholder="Mã phòng" required>
                     <input type="text" id="tenPhong" class="input-field" placeholder="Tên phòng" required>
@@ -50,9 +81,9 @@
                         <option value="Đầy">Đầy</option>
                         <option value="Đang sửa chữa">Đang sửa chữa</option>
                     </select>
-                    <div class="form-actions" style="display:flex; justify-content: flex-end; gap: 10px; margin-top:10px">
+                    <div class="form-actions">
                         <button type="button" onclick="window.closeRoomModal()">Hủy</button>
-                        <button type="submit" class="btn-primary" style="background:#3498db; color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer">Lưu</button>
+                        <button type="submit" class="btn-primary">Lưu</button>
                     </div>
                 </form>
             </div>
@@ -61,21 +92,21 @@
         <!-- Modal Quản lý Thành viên -->
         <div id="memberModal" class="modal-overlay">
             <div class="modal-box modal-member">
-                <h3 id="modalMemberTitle" style="margin-top:0">Danh sách thành viên</h3>
+                <h3 id="modalMemberTitle">Danh sách thành viên</h3>
                 <div class="member-add-box">
-                    <h4 style="margin-top: 0;">Thêm sinh viên vào phòng</h4>
+                    <h4>Thêm sinh viên vào phòng</h4>
                     <div style="display: flex; gap: 10px;">
-                        <select id="selectUserId" class="input-field" style="flex: 1;">
+                        <select id="selectStudentMssv" class="input-field" style="flex: 1;">
                             <option value="">-- Chọn sinh viên --</option>
                         </select>
-                        <button type="button" onclick="window.handleAddUser()" style="padding:8px 15px; background:#2ecc71; color:white; border:none; border-radius:4px; cursor:pointer">Thêm</button>
+                        <button type="button" onclick="window.handleAddStudent()" class="btn-primary">Thêm</button>
                     </div>
                 </div>
                 <div class="table-container">
                     <table class="room-table">
                         <thead>
-                            <tr style="background:#f8f9fa; text-align:left">
-                                <th>ID SV</th>
+                            <tr>
+                                <th>MSSV</th>
                                 <th>Tên sinh viên</th>
                                 <th>Lớp</th>
                                 <th style="text-align:center">Hành động</th>
@@ -85,7 +116,7 @@
                     </table>
                 </div>
                 <div style="display:flex; justify-content: flex-end; margin-top: 15px;">
-                    <button type="button" onclick="window.closeMemberModal()" style="padding:8px 15px; cursor:pointer">Đóng</button>
+                    <button type="button" onclick="window.closeMemberModal()">Đóng</button>
                 </div>
             </div>
         </div>

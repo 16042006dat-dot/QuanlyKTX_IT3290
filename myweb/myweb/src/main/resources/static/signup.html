@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký</title>
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .auth-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .auth-container h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input.error {
+            border-color: #e74c3c;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .password-note {
+            color: #7f8c8d;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-row .form-group {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 24px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <h1>📝 Đăng Ký</h1>
+
+        <div id="alertBox" class="alert"></div>
+
+        <form id="signupForm">
+            <!-- Mã sinh viên -->
+            <div class="form-group">
+                <label>Mã số sinh viên (MSSV) *</label>
+                <input type="text" id="mssv" placeholder="VD: 21DTA001" required>
+                <div class="error-message"></div>
+            </div>
+
+            <!-- Tên -->
+            <div class="form-group">
+                <label>Tên đầy đủ *</label>
+                <input type="text" id="name" placeholder="VD: Nguyễn Văn A" required>
+                <div class="error-message"></div>
+            </div>
+
+            <!-- Lớp -->
+            <div class="form-group">
+                <label>Lớp *</label>
+                <input type="text" id="className" placeholder="VD: 21DTA" required>
+                <div class="error-message"></div>
+            </div>
+
+            <!-- Ngày sinh, Giới tính -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Ngày sinh</label>
+                    <input type="date" id="userDate">
+                    <div class="error-message"></div>
+                </div>
+                <div class="form-group">
+                    <label>Giới tính</label>
+                    <select id="userGender">
+                        <option value="">-- Chọn --</option>
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                    </select>
+                    <div class="error-message"></div>
+                </div>
+            </div>
+
+            <!-- Địa chỉ -->
+            <div class="form-group">
+                <label>Địa chỉ</label>
+                <input type="text" id="userAddress" placeholder="Địa chỉ nhà riêng">
+                <div class="error-message"></div>
+            </div>
+
+            <!-- Số điện thoại -->
+            <div class="form-group">
+                <label>Số điện thoại *</label>
+                <input type="tel" id="sdt" placeholder="0xxxxxxxxx" required>
+                <div class="error-message"></div>
+                <div class="password-note">Định dạng: 10-11 chữ số, bắt đầu bằng 0 hoặc +84</div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="email" placeholder="example@gmail.com" required>
+                <div class="error-message"></div>
+            </div>
+
+            <!-- Tên tài khoản -->
+            <div class="form-group">
+                <label>Tên đăng nhập *</label>
+                <input type="text" id="username" placeholder="VD: nguyenvana" required>
+                <div class="error-message"></div>
+                <div class="password-note">Chỉ gồm chữ và số, từ 4-20 ký tự</div>
+            </div>
+
+            <!-- Mật khẩu -->
+            <div class="form-group">
+                <label>Mật khẩu *</label>
+                <input type="password" id="password" placeholder="Mật khẩu mạnh" required>
+                <div class="error-message"></div>
+                <div class="password-note">Tối thiểu 6 ký tự, nên có chữ hoa, số, ký tự đặc biệt</div>
+            </div>
+
+            <!-- Xác nhận mật khẩu -->
+            <div class="form-group">
+                <label>Xác nhận mật khẩu *</label>
+                <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu" required>
+                <div class="error-message"></div>
+            </div>
+
+            <button type="submit" id="signupBtn">Đăng ký</button>
+            <div class="loading" id="loadingMsg">⏳ Đang xử lý...</div>
+        </form>
+
+        <div class="login-link">
+            Đã có tài khoản? <a href="/login.html">Đăng nhập</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { api } from "./js/common/api.js";
+
+        const form = document.getElementById("signupForm");
+        const signupBtn = document.getElementById("signupBtn");
+        const loadingMsg = document.getElementById("loadingMsg");
+        const alertBox = document.getElementById("alertBox");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            // Validation
+            if (!validateForm()) return;
+
+            try {
+                signupBtn.disabled = true;
+                loadingMsg.style.display = "block";
+
+                // Lấy dữ liệu từ form
+                const signupData = {
+                    mssv: document.getElementById("mssv").value,
+                    name: document.getElementById("name").value,
+                    className: document.getElementById("className").value,
+                    userDate: document.getElementById("userDate").value || null,
+                    userGender: document.getElementById("userGender").value || null,
+                    userAddress: document.getElementById("userAddress").value || null,
+                    sdt: document.getElementById("sdt").value,
+                    email: document.getElementById("email").value,
+                    username: document.getElementById("username").value,
+                    password: document.getElementById("password").value,
+                    role: "USER"
+                };
+
+                // Call API signup
+                const response = await api.post("/auth/signup", signupData);
+
+                showAlert("Đăng ký thành công! Vui lòng đăng nhập.", "success");
+                
+                setTimeout(() => {
+                    window.location.href = "/login.html";
+                }, 2000);
+
+            } catch (error) {
+                showAlert("Lỗi: " + error.message, "error");
+            } finally {
+                signupBtn.disabled = false;
+                loadingMsg.style.display = "none";
+            }
+        });
+
+        function validateForm() {
+            const fields = [
+                { id: "mssv", name: "MSSV" },
+                { id: "name", name: "Tên" },
+                { id: "className", name: "Lớp" },
+                { id: "sdt", name: "Số điện thoại" },
+                { id: "email", name: "Email" },
+                { id: "username", name: "Tên đăng nhập" },
+                { id: "password", name: "Mật khẩu" },
+                { id: "confirmPassword", name: "Xác nhận mật khẩu" }
+            ];
+
+            let isValid = true;
+            const errorMessages = {};
+
+            // Clear previous errors
+            document.querySelectorAll(".error-message").forEach(el => {
+                el.classList.remove("show");
+                el.textContent = "";
+            });
+
+            // Validate each field
+            for (const field of fields) {
+                const input = document.getElementById(field.id);
+                if (!input.value.trim()) {
+                    errorMessages[field.id] = `${field.name} không được để trống`;
+                    isValid = false;
+                }
+            }
+
+            // Validate email
+            const email = document.getElementById("email").value;
+            if (email && !isValidEmail(email)) {
+                errorMessages["email"] = "Email không đúng định dạng";
+                isValid = false;
+            }
+
+            // Validate phone
+            const sdt = document.getElementById("sdt").value;
+            if (sdt && !isValidPhone(sdt)) {
+                errorMessages["sdt"] = "Số điện thoại không đúng định dạng (10-11 chữ số)";
+                isValid = false;
+            }
+
+            // Validate username
+            const username = document.getElementById("username").value;
+            if (username && !isValidUsername(username)) {
+                errorMessages["username"] = "Tên đăng nhập phải có 4-20 ký tự, chỉ gồm chữ và số";
+                isValid = false;
+            }
+
+            // Validate password
+            const password = document.getElementById("password").value;
+            if (password && password.length < 6) {
+                errorMessages["password"] = "Mật khẩu tối thiểu 6 ký tự";
+                isValid = false;
+            }
+
+            // Validate confirm password
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            if (password !== confirmPassword) {
+                errorMessages["confirmPassword"] = "Mật khẩu xác nhận không khớp";
+                isValid = false;
+            }
+
+            // Display errors
+            for (const [fieldId, message] of Object.entries(errorMessages)) {
+                const errorEl = document.querySelector(`#${fieldId}`).nextElementSibling;
+                if (errorEl && errorEl.classList.contains("error-message")) {
+                    errorEl.textContent = message;
+                    errorEl.classList.add("show");
+                }
+                document.getElementById(fieldId).classList.add("error");
+            }
+
+            return isValid;
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function isValidPhone(phone) {
+            return /^(0|\+84)\d{9}$/.test(phone);
+        }
+
+        function isValidUsername(username) {
+            return /^[a-zA-Z0-9]{4,20}$/.test(username);
+        }
+
+        function showAlert(message, type) {
+            alertBox.textContent = message;
+            alertBox.className = `alert ${type} show`;
+            setTimeout(() => {
+                alertBox.classList.remove("show");
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

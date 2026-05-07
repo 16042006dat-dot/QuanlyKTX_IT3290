@@ -4,23 +4,95 @@
     <meta charset="UTF-8">
     <title>Đăng nhập hệ thống</title>
     <link rel="stylesheet" href="css/base.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        #login-form h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        #login-form input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        #login-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        #btnLogin {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-bottom: 16px;
+        }
+        #btnLogin:hover {
+            background: #5568d3;
+        }
+        #btnLogin:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .signup-link {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .signup-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
-<body style="display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5;">
-
-    <div id="login-form" style="background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 350px;">
-        <h2 style="text-align: center;">ĐĂNG NHẬP</h2>
-        <div style="margin-top: 20px;">
-            <input id="username" type="text" placeholder="Tên đăng nhập" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 5px;">
-            <input id="password" type="password" placeholder="Mật khẩu" style="width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 5px;">
-            <button id="btnLogin" style="width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">Đăng nhập</button>
+<body>
+    <div id="login-form">
+        <h2>🔐 Đăng Nhập</h2>
+        <div>
+            <input id="username" type="text" placeholder="Tên đăng nhập" required>
+            <input id="password" type="password" placeholder="Mật khẩu" required>
+            <button id="btnLogin">Đăng nhập</button>
+            <div class="signup-link">
+                Chưa có tài khoản? <a href="/signup.html">Đăng ký ngay</a>
+            </div>
         </div>
     </div>
 
-    <!-- Quan trọng: Để Script ở cuối cùng, ngay trước thẻ đóng </body> -->
     <script type="module">
         import { api } from "./js/common/api.js";
 
-        // Đảm bảo DOM đã load xong mới gán sự kiện
         document.getElementById("btnLogin").onclick = async () => {
             const user = document.getElementById("username").value;
             const pass = document.getElementById("password").value;
@@ -31,11 +103,8 @@
                 const data = await api.post("/auth/login", { username: user, password: pass });
                 
                 if (data && (data.token || data.accessToken)) {
-                    // Lưu thông tin vào localStorage
                     api.setToken(data.token || data.accessToken, data.role);
                     localStorage.setItem("username", data.username || user);
-                    
-                    // Chuyển hướng sang trang chủ
                     window.location.replace("index.html");
                 }
             } catch (err) {

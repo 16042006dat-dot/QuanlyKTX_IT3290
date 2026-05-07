@@ -1,6 +1,9 @@
 package com.example.myweb.Controller;
 
+import com.example.myweb.DTO.LoginRequest;
+import com.example.myweb.DTO.SignupRequest;
 import com.example.myweb.Service.AuthService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -17,12 +20,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public Map<String, String> login(@RequestBody LoginRequest req) {
-        return service.login(req.username, req.password);
+    public Map<String, String> login(@Valid @RequestBody LoginRequest req) {
+        return service.login(req.getUsername(), req.getPassword());
     }
 
-    static class LoginRequest {
-        public String username;
-        public String password;
+    @PostMapping("/signup")
+    public Map<String, String> signup(@Valid @RequestBody SignupRequest req) {
+        return service.signup(req);
     }
 }

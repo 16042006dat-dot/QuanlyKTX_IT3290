@@ -17,13 +17,13 @@ public class HopDong {
     private String trangThai;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "mssv")
     @JsonIgnoreProperties({"room", "hopDongs"})
-    private User user;
+    private Student student;
 
     @ManyToOne
     @JoinColumn(name = "ma_phong")
-    @JsonIgnoreProperties({"users", "hopDongs"})
+    @JsonIgnoreProperties({"students", "hopDongs"})
     private Room room;
 
     // Getters and Setters
@@ -37,8 +37,8 @@ public class HopDong {
     public void setTienCoc(Double tienCoc) { this.tienCoc = tienCoc; }
     public String getTrangThai() { return trangThai; }
     public void setTrangThai(String trangThai) { this.trangThai = trangThai; }
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
+    public Student getStudent() { return student; }
+    public void setStudent(Student student) { this.student = student; }
     public Room getRoom() { return room; }
     public void setRoom(Room room) { this.room = room; }
 }

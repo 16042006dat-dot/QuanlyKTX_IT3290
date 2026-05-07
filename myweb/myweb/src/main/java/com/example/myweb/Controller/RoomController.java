@@ -1,7 +1,9 @@
 package com.example.myweb.Controller;
 
-import com.example.myweb.Entity.Room;
+import com.example.myweb.DTO.*;
 import com.example.myweb.Service.RoomService;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,53 +14,86 @@ import java.util.List;
 @CrossOrigin("*")
 public class RoomController {
 
-    private final RoomService service;
+    private final RoomService roomservice;
 
-    public RoomController(RoomService service) {
-        this.service = service;
+    public RoomController(RoomService roomservice) {
+        this.roomservice = roomservice;
+    }
+
+    @GetMapping("/search")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public Page<RoomSummaryDTO> search(
+            @RequestParam(required = false) String searchTenPhong,
+            @RequestParam(required = false) Integer searchMaPhong,
+            @RequestParam(required = false) Double minGia,
+            @RequestParam(required = false) Double maxGia,
+            @RequestParam(required = false) String tinhTrang,
+            @RequestParam(defaultValue = "0") Integer page,
+            @RequestParam(defaultValue = "10") Integer size,
+            @RequestParam(defaultValue = "maPhong") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+
+        RoomFilterDTO filterDTO = new RoomFilterDTO();
+        filterDTO.setSearchTenPhong(searchTenPhong);
+        filterDTO.setSearchMaPhong(searchMaPhong);
+        filterDTO.setMinGia(minGia);
+        filterDTO.setMaxGia(maxGia);
+        filterDTO.setTinhTrang(tinhTrang);
+        filterDTO.setPage(page);
+        filterDTO.setSize(size);
+        filterDTO.setSortBy(sortBy);
+        filterDTO.setSortDir(sortDir);
+        
+        return roomservice.searchAndFilter(filterDTO);
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')") // Cả 2 đều xem được danh sách phòng
-    public List<Room> getAll() {
-        return service.getAll();
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public List<RoomSummaryDTO> getAll() {
+        return roomservice.getAllSummaries();
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public Room getById(@PathVariable Integer id) {
-        return service.getById(id);
+    public RoomDetailDTO getById(@PathVariable Integer id) {
+        return roomservice.getDetail(id);
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')") // Chỉ Admin mới được tạo phòng mới
-    public Room create(@RequestBody Room room) {
-        return service.create(room);
+    @PreAuthorize("hasRole('ADMIN')")
+    public RoomDetailDTO create(@Valid @RequestBody CreateRoomDTO createDTO) {
+        return roomservice.create(createDTO);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public RoomDetailDTO update(@PathVariable Integer id, @Valid @RequestBody CreateRoomDTO updateDTO) {
+        return roomservice.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')") // Chỉ Admin mới được xóa phòng
+    @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable Integer id) {
-        service.delete(id);
+        roomservice.delete(id);
     }
 
-    @PostMapping("/{roomId}/add-user/{userId}")
-    @PreAuthorize("hasRole('ADMIN')") // Chỉ Admin (quản lý) mới được xếp người vào phòng
-    public Room addUser(@PathVariable Integer roomId,
-                        @PathVariable Integer userId) {
-        return service.addUser(roomId, userId);
+    @PostMapping("/{roomId}/add-student/{studentMssv}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public RoomDetailDTO addStudent(@PathVariable Integer roomId,
+                                    @PathVariable String studentMssv) {
+        return roomservice.addStudent(roomId, studentMssv);
     }
 
-    @DeleteMapping("/{roomId}/remove-user/{userId}")
-    @PreAuthorize("hasRole('ADMIN')") // Chỉ Admin mới được đuổi/gỡ người khỏi phòng
-    public Room removeUser(@PathVariable Integer roomId,
-                           @PathVariable Integer userId) {
-        return service.removeUser(roomId, userId);
+    @DeleteMapping("/{roomId}/remove-student/{studentMssv}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public RoomDetailDTO removeStudent(@PathVariable Integer roomId,
+                                       @PathVariable String studentMssv) {
+        return roomservice.removeStudent(roomId, studentMssv);
     }
 
     @GetMapping("/available")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')") // Cho phép SV xem phòng nào còn trống để đăng ký
-    public List<Room> available() {
-        return service.availableRooms();
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public List<RoomSummaryDTO> available() {
+        return roomservice.availableRoomsSummary();
     }
 }

@@ -1,102 +1,139 @@
 package com.example.myweb.Service;
 
 import com.example.myweb.Entity.Room;
-import com.example.myweb.Entity.User;
+import com.example.myweb.Entity.Student;
+import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
+import com.example.myweb.Mapper.RoomMapper;
 import com.example.myweb.Repository.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class RoomService {
 
     private final RoomRepository repo;
-    private final UserRepository userRepo;
+    private final StudentRepository studentRepo;
     private final HopDongRepository hopRepo;
+    private final RoomMapper roomMapper;
 
     public RoomService(RoomRepository repo,
-                       UserRepository userRepo,
-                       HopDongRepository hopRepo) {
+                       StudentRepository studentRepo,
+                       HopDongRepository hopRepo,
+                       RoomMapper roomMapper) {
         this.repo = repo;
-        this.userRepo = userRepo;
+        this.studentRepo = studentRepo;
         this.hopRepo = hopRepo;
+        this.roomMapper = roomMapper;
     }
 
-    public List<Room> getAll() {
-        return repo.findAll();
+    // === PUBLIC METHODS (only DTO) ===
+
+    public List<RoomSummaryDTO> getAllSummaries() {
+        return repo.findAll().stream()
+                .map(roomMapper::toSummaryDTO)
+                .collect(Collectors.toList());
     }
 
-    @SuppressWarnings("all")
-    public Room getById(Integer id) {
-        return repo.findById(id)
-                .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
+    public Page<RoomSummaryDTO> searchAndFilter(RoomFilterDTO filterDTO) {
+        Specification<Room> spec = RoomSpecification.filter(filterDTO);
+        Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
+                            filterDTO.getSortBy());
+        Pageable pageable = PageRequest.of(
+            filterDTO.getPage(),
+            filterDTO.getSize(),
+            sort
+        );
+        Page<Room> roomPage = repo.findAll(spec, pageable);
+        return roomPage.map(roomMapper::toSummaryDTO);
     }
 
-    @SuppressWarnings("all")
-    public Room create(Room room) {
-        if (repo.existsById(room.getMaPhong())) {
+    public RoomDetailDTO getDetail(Integer id) {
+        Room room = getRoomEntityById(id);
+        return roomMapper.toDetailDTO(room);
+    }
+    
+    @Transactional
+    public RoomDetailDTO create(CreateRoomDTO createDTO) {
+        if (repo.existsById(createDTO.getMaPhong())) {
             throw new AppException("ROOM_EXISTS");
         }
-        return repo.save(room);
+        Room room = roomMapper.toEntity(createDTO);
+        Room saved = repo.save(room);
+        return roomMapper.toDetailDTO(saved);
     }
 
     @Transactional
-    @SuppressWarnings("all")
+    public RoomDetailDTO update(Integer id, CreateRoomDTO updateDTO) {
+        Room room = getRoomEntityById(id);
+        room.setTenPhong(updateDTO.getTenPhong());
+        room.setSucChua(updateDTO.getSucChua());
+        room.setGiaPhong(updateDTO.getGiaPhong());
+        room.setTinhTrang(updateDTO.getTinhTrang());
+        Room updated = repo.save(room);
+        return roomMapper.toDetailDTO(updated);
+    }
+
+    @Transactional
     public void delete(Integer id) {
-        Room r = getById(id);
-
-        // 1. Gỡ user khỏi phòng (copy list để tránh lỗi)
-        List<User> users = List.copyOf(r.getUsers());
-        for (User u : users) {
-            u.setRoom(null);
+        Room r = getRoomEntityById(id);
+        List<Student> students = List.copyOf(r.getStudents());
+        for (Student s : students) {
+            s.setRoom(null);
         }
-        userRepo.saveAll(users);
-
-        // 2. Xóa hợp đồng (nếu có)
+        studentRepo.saveAll(students);
         hopRepo.deleteAll(r.getHopDongs());
-
-        // 3. Xóa phòng
         repo.delete(r);
     }
 
     @Transactional
-    @SuppressWarnings("all")
-    public Room addUser(Integer roomId, Integer userId) {
+    public RoomDetailDTO addStudent(Integer roomId, String studentMssv) {
+        Room r = getRoomEntityById(roomId);
+        Student s = studentRepo.findById(studentMssv)
+                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
 
-        Room r = getById(roomId);
-        User u = userRepo.findById(userId)
-                .orElseThrow(() -> new AppException("USER_NOT_FOUND"));
-
-        if (u.getRoom() != null) {
-            throw new AppException("USER_HAS_ROOM");
+        if (s.getRoom() != null) {
+            throw new AppException("STUDENT_HAS_ROOM");
         }
-
-        if (r.getUsers().size() >= r.getSucChua()) {
+        if (r.getStudents().size() >= r.getSucChua()) {
             throw new AppException("ROOM_FULL");
         }
 
-        u.setRoom(r);
-        userRepo.save(u);
-
-        return repo.save(r);
+        s.setRoom(r);
+        studentRepo.save(s);
+        // Lấy lại phòng sau khi thay đổi
+        r = getRoomEntityById(roomId);
+        return roomMapper.toDetailDTO(r);
     }
 
     @Transactional
-    @SuppressWarnings("all")
-    public Room removeUser(Integer roomId, Integer userId) {
-
-        User u = userRepo.findById(userId)
-                .orElseThrow(() -> new AppException("USER_NOT_FOUND"));
-
-        u.setRoom(null);
-        userRepo.save(u);
-
-        return getById(roomId);
+    public RoomDetailDTO removeStudent(Integer roomId, String studentMssv) {
+        Student s = studentRepo.findById(studentMssv)
+                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+        s.setRoom(null);
+        studentRepo.save(s);
+        Room r = getRoomEntityById(roomId);
+        return roomMapper.toDetailDTO(r);
     }
 
-    public List<Room> availableRooms() {
-        return repo.findAvailableRooms();
+    public List<RoomSummaryDTO> availableRoomsSummary() {
+        return repo.findAvailableRooms().stream()
+                .map(roomMapper::toSummaryDTO)
+                .collect(Collectors.toList());
+    }
+
+    // === INTERNAL METHOD (for StudentService only) ===
+    // Trả về Entity, không public qua Controller
+    public Room getRoomEntityById(Integer id) {
+        return repo.findById(id)
+                .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
     }
 }
