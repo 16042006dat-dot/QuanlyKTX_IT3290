@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập hệ thống</title>
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        body {
+            background:  url('./img/background.jpg') center/cover no-repeat fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        #login-form h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        #login-form input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        #login-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        #btnLogin {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-bottom: 16px;
+        }
+        #btnLogin:hover {
+            background: #5568d3;
+        }
+        #btnLogin:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .signup-link {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .signup-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div id="login-form">
+        <h2>🔐 Đăng Nhập</h2>
+        <div>
+            <input id="username" type="text" placeholder="Tên đăng nhập" required>
+            <input id="password" type="password" placeholder="Mật khẩu" required>
+            <button id="btnLogin">Đăng nhập</button>
+            <div class="signup-link">
+                Chưa có tài khoản? <a href="/signup.html">Đăng ký ngay</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { api } from "./js/common/api.js";
+
+        document.getElementById("btnLogin").onclick = async () => {
+            const user = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+
+            if (!user || !pass) return alert("Vui lòng nhập đủ thông tin");
+
+            try {
+                const data = await api.post("/auth/login", { username: user, password: pass });
+                
+                if (data && (data.token || data.accessToken)) {
+                    api.setToken(data.token || data.accessToken, data.role);
+                    localStorage.setItem("username", data.username || user);
+                    window.location.replace("index.html");
+                }
+            } catch (err) {
+                alert("Lỗi đăng nhập: " + err.message);
+            }
+        };
+    </script>
+</body>
+</html>

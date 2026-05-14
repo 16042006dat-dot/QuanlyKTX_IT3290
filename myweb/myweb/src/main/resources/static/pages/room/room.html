@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Phòng</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="room.css">
+</head>
+<body>
+    <template id="room-template">
+        <div class="room-container">
+            <div class="header-flex">
+                <h2>🏠 Quản lý phòng ký túc xá</h2>
+                <button id="btnOpenAdd" class="btn-primary" style="display:none;">➕ Thêm phòng mới</button>
+            </div>
+
+            <!-- Thanh tìm kiếm & filter -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>🔍 Tên phòng:</label>
+                    <input type="text" id="searchTenPhong" placeholder="Tên phòng">
+                </div>
+                <div class="filter-group">
+                    <label>🔢 Mã phòng:</label>
+                    <input type="number" id="searchMaPhong" placeholder="Mã phòng">
+                </div>
+                <div class="filter-group">
+                    <label>💰 Giá từ:</label>
+                    <input type="number" id="minGia" placeholder="Tối thiểu">
+                </div>
+                <div class="filter-group">
+                    <label>💰 Giá đến:</label>
+                    <input type="number" id="maxGia" placeholder="Tối đa">
+                </div>
+                <div class="filter-group">
+                    <label>📌 Trạng thái:</label>
+                    <select id="filterTinhTrang">
+                        <option value="">-- Tất cả --</option>
+                        <option value="Trống">Trống</option>
+                        <option value="Đầy">Đầy</option>
+                        <option value="Đang sửa chữa">Đang sửa chữa</option>
+                    </select>
+                </div>
+                <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+            </div>
+
+            <div class="table-container">
+                <table class="room-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="maPhong">Mã phòng</th>
+                            <th class="sortable" data-sort="tenPhong">Tên phòng</th>
+                            <th class="sortable" data-sort="soLuongSinhVienHienTai">Số người</th>
+                            <th class="sortable" data-sort="giaPhong">Giá phòng</th>
+                            <th class="sortable" data-sort="tinhTrang">Trạng thái</th>
+                            <th style="text-align:center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="room-list-body">
+                        <tr><td colspan="6" style="text-align:center; padding:20px">Đang tải dữ liệu......</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Phân trang dạng nút Trang trước / Trang sau -->
+            <div class="pagination">
+                <button id="btnPrevPage" class="page-btn">← Trang trước</button>
+                <span id="pageInfo" class="page-info">Trang 1</span>
+                <button id="btnNextPage" class="page-btn">Trang sau →</button>
+            </div>
+        </div>
+
+        <!-- Modal Thêm/Sửa Phòng -->
+        <div id="roomModal" class="modal-overlay">
+            <div class="modal-box modal-room">
+                <h3 id="roomModalTitle">Thêm phòng mới</h3>
+                <form id="roomForm" class="form-flex">
+                    <input type="number" id="maPhong" class="input-field" placeholder="Mã phòng" required>
+                    <input type="text" id="tenPhong" class="input-field" placeholder="Tên phòng" required>
+                    <input type="number" id="sucChua" class="input-field" placeholder="Sức chứa tối đa" required>
+                    <input type="number" id="giaPhong" class="input-field" placeholder="Giá phòng (VNĐ)" required>
+                    <select id="tinhTrang" class="input-field">
+                        <option value="Trống">Trống</option>
+                        <option value="Đầy">Đầy</option>
+                        <option value="Đang sửa chữa">Đang sửa chữa</option>
+                    </select>
+                    <div class="form-actions">
+                        <button type="button" onclick="window.closeRoomModal()">Hủy</button>
+                        <button type="submit" class="btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Quản lý Thành viên -->
+        <div id="memberModal" class="modal-overlay">
+            <div class="modal-box modal-member">
+                <h3 id="modalMemberTitle">Danh sách thành viên</h3>
+                <div class="member-add-box">
+                    <h4>Thêm sinh viên vào phòng</h4>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="selectStudentMssv" class="input-field" style="flex: 1;">
+                            <option value="">-- Chọn sinh viên --</option>
+                        </select>
+                        <button type="button" onclick="window.handleAddStudent()" class="btn-primary">Thêm</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="room-table">
+                        <thead>
+                            <tr>
+                                <th>MSSV</th>
+                                <th>Tên sinh viên</th>
+                                <th>Lớp</th>
+                                <th style="text-align:center">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="member-list-body"></tbody>
+                     quantum
+                </div>
+                <div style="display:flex; justify-content: flex-end; margin-top: 15px;">
+                    <button type="button" onclick="window.closeMemberModal()">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script type="module" src="../../js/pages/room.js"></script>
+</body>
+</html>

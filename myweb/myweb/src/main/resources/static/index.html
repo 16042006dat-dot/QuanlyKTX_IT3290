@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ thống Quản lý KTX</title>
+    <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+
+    <script type="module">
+        // Import các module cần thiết
+        import { api } from "./js/common/api.js";
+        
+        // Import từ layout.js (vì layout.js đang dùng export)
+        import { checkAuth, renderLayout, logout } from "./js/layout.js";
+        
+        // Đưa logout ra global để button có thể gọi
+        window.handleLogout = logout;
+
+        // 1. Kiểm tra đăng nhập (Nếu chưa login sẽ bị đá về login.html ngay)
+        checkAuth();
+
+        // 2. Vẽ khung giao diện Sidebar + Header
+        renderLayout("Trang chủ Dashboard");
+
+        // 3. Đổ nội dung chính vào phần app-content
+        const contentArea = document.getElementById("app-content");
+        if (contentArea) {
+            contentArea.innerHTML = `
+                <div class="welcome-card">
+                    <h1>Chào mừng Robo Trái Cây 💢</h1>
+                    <p>Đây là hệ thống quản lý ký túc xá.</p>
+                    <hr>
+                    <div id="stats" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;">
+                        <div style="padding: 20px; background: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; text-align: center;">
+                            <h4 style="margin:0">Phòng trống</h4>
+                            <p id="empty-rooms" style="font-size: 24px; font-weight: bold; color: #1976d2;">...</p>
+                        </div>
+                        <div style="padding: 20px; background: #f1f8e9; border: 1px solid #dcedc8; border-radius: 8px; text-align: center;">
+                            <h4 style="margin:0">Sinh viên</h4>
+                            <p id="total-users" style="font-size: 24px; font-weight: bold; color: #388e3c;">...</p>
+                        </div>
+                        <div style="padding: 20px; background: #fff3e0; border: 1px solid #ffe0b2; border-radius: 8px; text-align: center;">
+                            <h4 style="margin:0">Hợp đồng mới</h4>
+                            <p id="new-contracts" style="font-size: 24px; font-weight: bold; color: #f57c00;">...</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 4. Gọi API lấy thống kê thực tế
+        async function loadDashboard() {
+            try {
+                // Ví dụ các API giả định (Bạn có thể sửa lại theo API của bạn)
+                // const rooms = await api.get("/rooms/stats");
+                // document.getElementById("empty-rooms").innerText = rooms.empty;
+                
+                document.getElementById("empty-rooms").innerText = "12"; // Dữ liệu mẫu
+                document.getElementById("total-users").innerText = "150";
+                document.getElementById("new-contracts").innerText = "5";
+            } catch (err) {
+                console.log("Lỗi tải thống kê:", err.message);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>
