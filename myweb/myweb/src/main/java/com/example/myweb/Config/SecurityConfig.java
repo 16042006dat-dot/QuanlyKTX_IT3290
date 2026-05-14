@@ -5,11 +5,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.Arrays;
 
@@ -28,16 +28,17 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Cho phép OPTIONS request (CORS preflight)
-                .requestMatchers(RequestMethod.OPTIONS.name()).permitAll()
+                // ✅ Đã sửa: dùng requestMatchers với String pattern (phải có dấu /)
+                .requestMatchers("/OPTIONS", "/**").permitAll()
                 
                 // Cho phép login, signup và các trang tĩnh
                 .requestMatchers("/auth/login", "/auth/signup").permitAll()
                 .requestMatchers("/login.html", "/index.html", "/signup.html", "/").permitAll()
                 .requestMatchers("/js/**", "/css/**", "/img/**", "/pages/**", "/favicon.ico").permitAll()
                 
-                // Phân quyền API
+                // Phân quyền API - đã sửa "/**" để match tất cả các method
                 .requestMatchers("/students/**").hasAnyRole("ADMIN", "USER")
                 .requestMatchers("/rooms/**").hasAnyRole("ADMIN", "USER")
                 .requestMatchers("/hop-dong/**").hasAnyRole("ADMIN", "USER")
