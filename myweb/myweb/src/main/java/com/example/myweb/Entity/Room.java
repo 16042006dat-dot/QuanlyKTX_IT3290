@@ -24,6 +24,17 @@ public class Room {
     @JsonIgnoreProperties("room")
     private List<HopDong> hopDongs = new ArrayList<>();
 
+    // Thêm vào class Room
+    @ManyToOne
+    @JoinColumn(name = "ma_toa")
+    private ToaNha toaNha;
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL)
+    private List<HoaDon> hoaDons = new ArrayList<>();
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL)
+    private List<ThietBi> thietBis = new ArrayList<>();
+    
     // ================= HELPER =================
     public void addStudent(Student student) {
 

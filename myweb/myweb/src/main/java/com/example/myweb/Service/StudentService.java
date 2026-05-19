@@ -211,7 +211,7 @@ public class StudentService {
         String defaultPassword = createDTO.getPassword() != null && !createDTO.getPassword().isEmpty() 
                                  ? createDTO.getPassword() 
                                  : "123456";
-        account.setPassword(defaultPassword);  // TODO: mã hóa password sau
+        account.setPassword(defaultPassword);
         account.setRole("USER");
         account.setStudent(student);
         
@@ -236,5 +236,16 @@ public class StudentService {
                 .orElseThrow(() -> new AppException("Không tìm thấy tài khoản của sinh viên này"));
         account.setPassword(newPassword);
         accountRepository.save(account);
+    }
+
+    // Thêm method này
+    public Student getStudentByUsername(String username) {
+        return studentRepository.findByAccount_Username(username)
+                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+    }
+
+    public Student getStudentEntityById(String mssv) {
+        return studentRepository.findById(mssv)
+                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
     }
 }

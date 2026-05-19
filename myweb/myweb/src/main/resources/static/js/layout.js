@@ -16,9 +16,11 @@ export const renderLayout = (title) => {
                 
                 <nav style="display: flex; flex-direction: column; gap: 8px;">
                     <a href="/index.html" class="nav-link">🏠 Trang chủ</a>
-                    <a href="/pages/room/room.html" class="nav-link">📦 Quản lý phòng</a>
-                    <a href="/pages/hopdong/hopdong.html" class="nav-link">📜 Hợp đồng</a>
                     <a href="/pages/student/student.html" class="nav-link">🎓 Sinh viên</a>
+                    <a href="/pages/room/room.html" class="nav-link">🏠 Quản lý phòng</a>
+                    <a href="/pages/hopdong/hopdong.html" class="nav-link">📜 Hợp đồng</a>
+                    <a href="/pages/hoadon/hoadon.html" class="nav-link">🧾 Hóa đơn</a>
+                    <a href="/pages/phieuthu/phieuthu.html" class="nav-link">💰 Phiếu thu</a>
                     <button onclick="window.handleLogout()" style="margin-top: 40px; background: #e74c3c; color: white; border: none; padding: 12px; cursor: pointer; border-radius: 6px; font-weight: bold; transition: 0.3s;">
                         🚪 Đăng xuất
                     </button>

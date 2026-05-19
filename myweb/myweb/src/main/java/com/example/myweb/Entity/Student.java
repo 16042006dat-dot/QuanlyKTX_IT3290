@@ -34,6 +34,15 @@ public class Student {
     @JsonIgnoreProperties("student")
     private Account account;
 
+    // Thêm vào class Student
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL)
+    private List<PhieuThu> phieuThus = new ArrayList<>();
+
+    @ElementCollection
+    @CollectionTable(name = "sinh_vien_sdt", joinColumns = @JoinColumn(name = "ma_sv"))
+    @Column(name = "sdt_sv")
+    private List<String> soDienThoais = new ArrayList<>();
+    
     public void setRoom(Room newRoom) {
         if (this.room != null) {
             this.room.getStudents().remove(this);

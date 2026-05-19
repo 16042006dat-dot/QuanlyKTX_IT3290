@@ -15,6 +15,8 @@ public interface StudentRepository extends JpaRepository<Student, String>, JpaSp
     List<Student> findByClassName(String className);
     List<Student> findByRoom_MaPhong(Integer maPhong);
     
+    Optional<Student> findByAccount_Username(String username);
+
     default boolean hasActiveContract(String mssv) {
         return findById(mssv)
             .map(student -> student.getHopDongs().stream()
