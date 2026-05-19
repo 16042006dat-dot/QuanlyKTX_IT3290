@@ -190,7 +190,7 @@ async function loadRoomOptions(selectedRoomId = null) {
         const rooms = await api.get("/rooms/available");
         const roomSelect = document.getElementById("selectRoom");
         
-        let roomOptions = (rooms || []).map(r => `<option value="${r.maPhong}">${escapeHtml(r.tenPhong)} (ID: ${r.maPhong}) - ${(r.users?.length || 0)}/${r.sucChua} người</option>`).join('');
+        let roomOptions = (rooms || []).map(r => `<option value="${r.maPhong}">${escapeHtml(r.tenPhong)} (ID: ${r.maPhong}) - ${(r.soLuongSinhVienHienTai || 0)}/${r.sucChua} người</option>`).join('');
         
         roomSelect.innerHTML = '<option value="">-- Chọn phòng --</option>' + roomOptions;
         
