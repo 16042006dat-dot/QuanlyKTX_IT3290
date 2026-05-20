@@ -22,10 +22,10 @@ public interface HopDongMapper {
 
     @Mapping(target = "student", ignore = true)
     @Mapping(target = "room", ignore = true)
-    HopDong toEntity(CreateHopDongDTO dto);
+    HopDong toEntity(HopDongCreateDTO dto);
 
     @Mapping(target = "maHopDong", ignore = true)
     @Mapping(target = "student", ignore = true)
     @Mapping(target = "room", ignore = true)
-    void updateEntityFromDTO(CreateHopDongDTO dto, @MappingTarget HopDong hopDong);
+    void updateEntityFromDTO(HopDongCreateDTO dto, @MappingTarget HopDong hopDong);
 }

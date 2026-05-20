@@ -27,7 +27,7 @@ public class NhanVien {
     @JoinColumn(name = "ma_nguoi_phu_trach")
     private NhanVien nguoiPhuTrach;
 
-    @OneToMany(mappedBy = "nguoiPhuTrach")
+    @OneToMany(mappedBy = "nguoiPhuTrach", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<NhanVien> nhanVienDuocQuanLy = new ArrayList<>();
 
     @OneToMany(mappedBy = "quanLy")
@@ -37,4 +37,16 @@ public class NhanVien {
     @CollectionTable(name = "nhan_vien_sdt", joinColumns = @JoinColumn(name = "ma_nv"))
     @Column(name = "sdt_nv")
     private List<String> soDienThoais = new ArrayList<>();
+
+    // Helper method - thêm nhân viên cấp dưới
+    public void addNhanVienCapDuoi(NhanVien nv) {
+        nhanVienDuocQuanLy.add(nv);
+        nv.setNguoiPhuTrach(this);
+    }
+
+    public String getFullName() {
+        return (hoNv != null ? hoNv : "") + " " + 
+               (tenDemNv != null ? tenDemNv : "") + " " + 
+               (tenNv != null ? tenNv : "").trim();
+    }
 }

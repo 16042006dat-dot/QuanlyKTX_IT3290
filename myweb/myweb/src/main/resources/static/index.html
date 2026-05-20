@@ -31,22 +31,40 @@
                     <h1>Chào mừng ${getUsername()} 💢</h1>
                     <p>Đây là hệ thống quản lý ký túc xá.</p>
                     <hr>
-                    <div id="stats" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px;">
+                    
+                    <!-- Hàng 1: 4 thống kê chính -->
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px;">
                         <div style="padding: 20px; background: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">Phòng trống</h4>
-                            <p id="empty-rooms" style="font-size: 24px; font-weight: bold; color: #1976d2;">...</p>
+                            <h4 style="margin:0">🏠 Phòng trống</h4>
+                            <p id="empty-rooms" style="font-size: 24px; font-weight: bold; color: #1976d2; margin: 10px 0 0 0;">...</p>
                         </div>
                         <div style="padding: 20px; background: #f1f8e9; border: 1px solid #dcedc8; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">Sinh viên</h4>
-                            <p id="total-users" style="font-size: 24px; font-weight: bold; color: #388e3c;">...</p>
+                            <h4 style="margin:0">🎓 Sinh viên</h4>
+                            <p id="total-users" style="font-size: 24px; font-weight: bold; color: #388e3c; margin: 10px 0 0 0;">...</p>
                         </div>
                         <div style="padding: 20px; background: #fff3e0; border: 1px solid #ffe0b2; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">Hợp đồng mới</h4>
-                            <p id="new-contracts" style="font-size: 24px; font-weight: bold; color: #f57c00;">...</p>
+                            <h4 style="margin:0">📜 Hợp đồng</h4>
+                            <p id="new-contracts" style="font-size: 24px; font-weight: bold; color: #f57c00; margin: 10px 0 0 0;">...</p>
                         </div>
                         <div style="padding: 20px; background: #f3e5f5; border: 1px solid #e1bee7; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">Hóa đơn chờ</h4>
-                            <p id="pending-bills" style="font-size: 24px; font-weight: bold; color: #9b59b6;">...</p>
+                            <h4 style="margin:0">🧾 Hóa đơn chờ</h4>
+                            <p id="pending-bills" style="font-size: 24px; font-weight: bold; color: #9b59b6; margin: 10px 0 0 0;">...</p>
+                        </div>
+                    </div>
+
+                    <!-- Hàng 2: 3 thống kê nhân viên, tòa nhà, phụ huynh -->
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;">
+                        <div style="padding: 20px; background: #e8eaf6; border: 1px solid #c5cae9; border-radius: 8px; text-align: center;">
+                            <h4 style="margin:0">👥 Nhân viên</h4>
+                            <p id="total-nhanvien" style="font-size: 24px; font-weight: bold; color: #3949ab; margin: 10px 0 0 0;">...</p>
+                        </div>
+                        <div style="padding: 20px; background: #e0f7fa; border: 1px solid #b2ebf2; border-radius: 8px; text-align: center;">
+                            <h4 style="margin:0">🏢 Tòa nhà</h4>
+                            <p id="total-toanha" style="font-size: 24px; font-weight: bold; color: #00838f; margin: 10px 0 0 0;">...</p>
+                        </div>
+                        <div style="padding: 20px; background: #fce4ec; border: 1px solid #f8bbd0; border-radius: 8px; text-align: center;">
+                            <h4 style="margin:0">👪 Phụ huynh</h4>
+                            <p id="total-phuhuynh" style="font-size: 24px; font-weight: bold; color: #c2185b; margin: 10px 0 0 0;">...</p>
                         </div>
                     </div>
                 </div>
@@ -56,21 +74,33 @@
         // 4. Gọi API lấy thống kê thực tế
         async function loadDashboard() {
             try {
-                // Gọi API thống kê phòng trống
+                // Phòng trống
                 const rooms = await api.get("/rooms/available");
                 document.getElementById("empty-rooms").innerText = rooms?.length || 0;
                 
-                // Gọi API thống kê sinh viên
+                // Sinh viên
                 const students = await api.get("/students/search?page=0&size=1");
                 document.getElementById("total-users").innerText = students?.totalElements || 0;
                 
-                // Gọi API thống kê hợp đồng mới (trong tháng)
+                // Hợp đồng
                 const contracts = await api.get("/hop-dong/search?page=0&size=1");
                 document.getElementById("new-contracts").innerText = contracts?.totalElements || 0;
                 
-                // Gọi API thống kê hóa đơn chờ thanh toán
+                // Hóa đơn chờ thanh toán
                 const bills = await api.get("/hoa-don/search?trangThaiHoaDon=PENDING&page=0&size=1");
                 document.getElementById("pending-bills").innerText = bills?.totalElements || 0;
+                
+                // Nhân viên
+                const nhanViens = await api.get("/nhan-vien/search?page=0&size=1");
+                document.getElementById("total-nhanvien").innerText = nhanViens?.totalElements || 0;
+                
+                // Tòa nhà
+                const toaNhas = await api.get("/toa-nha/search?page=0&size=1");
+                document.getElementById("total-toanha").innerText = toaNhas?.totalElements || 0;
+                
+                // Phụ huynh
+                const phuHuynhs = await api.get("/phu-huynh/search?page=0&size=1");
+                document.getElementById("total-phuhuynh").innerText = phuHuynhs?.totalElements || 0;
                 
             } catch (err) {
                 console.log("Lỗi tải thống kê:", err.message);
@@ -79,6 +109,9 @@
                 document.getElementById("total-users").innerText = "0";
                 document.getElementById("new-contracts").innerText = "0";
                 document.getElementById("pending-bills").innerText = "0";
+                document.getElementById("total-nhanvien").innerText = "0";
+                document.getElementById("total-toanha").innerText = "0";
+                document.getElementById("total-phuhuynh").innerText = "0";
             }
         }
 

@@ -7,7 +7,8 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, uses = StudentMapper.class)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        uses = {StudentMapper.class})
 public interface RoomMapper {
 
     @Mapping(target = "soLuongSinhVienHienTai", expression = "java(room.getStudents() != null ? room.getStudents().size() : 0)")
@@ -18,10 +19,16 @@ public interface RoomMapper {
 
     @Mapping(target = "students", ignore = true)
     @Mapping(target = "hopDongs", ignore = true)
-    Room toEntity(CreateRoomDTO dto);
+    @Mapping(target = "toaNha", ignore = true)
+    @Mapping(target = "hoaDons", ignore = true)
+    @Mapping(target = "thietBis", ignore = true)
+    Room toEntity(RoomCreateDTO dto);
 
     @Mapping(target = "maPhong", ignore = true)
     @Mapping(target = "students", ignore = true)
     @Mapping(target = "hopDongs", ignore = true)
-    void updateEntityFromDTO(CreateRoomDTO dto, @MappingTarget Room room);
+    @Mapping(target = "toaNha", ignore = true)
+    @Mapping(target = "hoaDons", ignore = true)
+    @Mapping(target = "thietBis", ignore = true)
+    void updateEntityFromDTO(RoomCreateDTO dto, @MappingTarget Room room);
 }

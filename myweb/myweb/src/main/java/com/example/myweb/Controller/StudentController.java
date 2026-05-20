@@ -58,13 +58,13 @@ public class StudentController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public StudentDetailDTO create(@Valid @RequestBody CreateStudentDTO createDTO) {
+    public StudentDetailDTO create(@Valid @RequestBody StudentCreateDTO createDTO) {
         return studentService.create(createDTO);
     }
 
     @PutMapping("/{mssv}")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public StudentDetailDTO update(@PathVariable String mssv, @Valid @RequestBody CreateStudentDTO updateDTO) {
+    public StudentDetailDTO update(@PathVariable String mssv, @Valid @RequestBody StudentCreateDTO updateDTO) {
         return studentService.update(mssv, updateDTO);
     }
 

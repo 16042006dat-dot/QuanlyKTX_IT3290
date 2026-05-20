@@ -21,6 +21,9 @@ export const renderLayout = (title) => {
                     <a href="/pages/hopdong/hopdong.html" class="nav-link">📜 Hợp đồng</a>
                     <a href="/pages/hoadon/hoadon.html" class="nav-link">🧾 Hóa đơn</a>
                     <a href="/pages/phieuthu/phieuthu.html" class="nav-link">💰 Phiếu thu</a>
+                    <a href="/pages/nhanvien/nhanvien.html" class="nav-link">👥 Nhân viên</a>
+                    <a href="/pages/toanha/toanha.html" class="nav-link">🏢 Tòa nhà</a>
+                    <a href="/pages/phuhuynh/phuhuynh.html" class="nav-link">👪 Phụ huynh</a>
                     <button onclick="window.handleLogout()" style="margin-top: 40px; background: #e74c3c; color: white; border: none; padding: 12px; cursor: pointer; border-radius: 6px; font-weight: bold; transition: 0.3s;">
                         🚪 Đăng xuất
                     </button>

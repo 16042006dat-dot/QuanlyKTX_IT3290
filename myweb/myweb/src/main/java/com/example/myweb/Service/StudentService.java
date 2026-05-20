@@ -102,7 +102,7 @@ public class StudentService {
     }
 
     @Transactional
-    public StudentDetailDTO update(String mssv, CreateStudentDTO updateDTO) {
+    public StudentDetailDTO update(String mssv, StudentCreateDTO updateDTO) {
         Student student = studentRepository.findById(mssv)
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
 
@@ -174,7 +174,7 @@ public class StudentService {
     }
 
     @Transactional
-    public StudentDetailDTO create(CreateStudentDTO createDTO) {
+    public StudentDetailDTO create(StudentCreateDTO createDTO) {
         // Kiểm tra MSSV đã tồn tại
         if (studentRepository.existsById(createDTO.getMssv())) {
             throw new AppException("STUDENT_ID_EXISTS");

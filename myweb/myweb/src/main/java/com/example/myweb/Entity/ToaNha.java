@@ -21,12 +21,14 @@ public class ToaNha {
 
     private String tenToa;
     private Integer soTang;
+
+    @Column(name = "ngay_bd")
     private LocalDate ngayBD;
 
     @ManyToOne
     @JoinColumn(name = "ma_nv")
     private NhanVien quanLy;
 
-    @OneToMany(mappedBy = "toaNha")
+    @OneToMany(mappedBy = "toaNha", cascade = CascadeType.ALL)
     private List<Room> rooms = new ArrayList<>();
 }

@@ -2,10 +2,16 @@ package com.example.myweb.Entity;
 
 import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "students")
 public class Student {
@@ -16,6 +22,7 @@ public class Student {
     private String className;
     private LocalDate userDate;
     private String userGender;
+    
     @Column(length = 500)
     private String userAddress;
     private String sdt;
@@ -34,7 +41,6 @@ public class Student {
     @JsonIgnoreProperties("student")
     private Account account;
 
-    // Thêm vào class Student
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL)
     private List<PhieuThu> phieuThus = new ArrayList<>();
 
@@ -43,6 +49,12 @@ public class Student {
     @Column(name = "sdt_sv")
     private List<String> soDienThoais = new ArrayList<>();
     
+    @ManyToOne
+    @JoinColumn(name = "ma_ph")
+    @JsonIgnoreProperties("students")
+    private PhuHuynh phuHuynh;
+
+    // Helper method đồng bộ 2 chiều với Room
     public void setRoom(Room newRoom) {
         if (this.room != null) {
             this.room.getStudents().remove(this);
@@ -52,36 +64,4 @@ public class Student {
             newRoom.getStudents().add(this);
         }
     }
-
-    public String getMssv() { return mssv; }
-    public void setMssv(String mssv) { this.mssv = mssv; }
-
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-
-    public Room getRoom() { return room; }
-
-    public String getClassName() { return className; }
-    public void setClassName(String className) { this.className = className; }
-
-    public LocalDate getUserDate() { return userDate; }
-    public void setUserDate(LocalDate userDate) { this.userDate = userDate; }
-
-    public String getUserGender() { return userGender; }
-    public void setUserGender(String userGender) { this.userGender = userGender; }
-
-    public String getUserAddress() { return userAddress; }
-    public void setUserAddress(String userAddress) { this.userAddress = userAddress; }
-
-    public String getSdt() { return sdt; }
-    public void setSdt(String sdt) { this.sdt = sdt; }
-
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-
-    public List<HopDong> getHopDongs() { return hopDongs; }
-    public void setHopDongs(List<HopDong> hopDongs) { this.hopDongs = hopDongs; }
-
-    public Account getAccount() { return account; }
-    public void setAccount(Account account) { this.account = account; }
 }

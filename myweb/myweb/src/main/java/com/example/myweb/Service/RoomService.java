@@ -62,7 +62,7 @@ public class RoomService {
     }
     
     @Transactional
-    public RoomDetailDTO create(CreateRoomDTO createDTO) {
+    public RoomDetailDTO create(RoomCreateDTO createDTO) {
         if (repo.existsById(createDTO.getMaPhong())) {
             throw new AppException("ROOM_EXISTS");
         }
@@ -72,7 +72,7 @@ public class RoomService {
     }
 
     @Transactional
-    public RoomDetailDTO update(Integer id, CreateRoomDTO updateDTO) {
+    public RoomDetailDTO update(Integer id, RoomCreateDTO updateDTO) {
         Room room = getRoomEntityById(id);
         room.setTenPhong(updateDTO.getTenPhong());
         room.setSucChua(updateDTO.getSucChua());

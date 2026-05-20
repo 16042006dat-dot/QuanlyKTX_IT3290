@@ -61,13 +61,13 @@ public class RoomController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public RoomDetailDTO create(@Valid @RequestBody CreateRoomDTO createDTO) {
+    public RoomDetailDTO create(@Valid @RequestBody RoomCreateDTO createDTO) {
         return roomservice.create(createDTO);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public RoomDetailDTO update(@PathVariable Integer id, @Valid @RequestBody CreateRoomDTO updateDTO) {
+    public RoomDetailDTO update(@PathVariable Integer id, @Valid @RequestBody RoomCreateDTO updateDTO) {
         return roomservice.update(id, updateDTO);
     }
 

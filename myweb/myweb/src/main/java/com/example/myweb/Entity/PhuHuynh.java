@@ -18,18 +18,27 @@ public class PhuHuynh {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer maPh;
 
-    private String hoPh;
-    private String tenDemPh;
-    private String tenPh;
+    private String fullName;  // ⭐ GỘP HỌ TÊN: "Nguyễn Văn A"
     private String diaChi;
     private String ngheNghiep;
 
-    @OneToOne
-    @JoinColumn(name = "ma_sv")
-    private Student student;
+    // ⭐ 1 phụ huynh có nhiều con (nhiều sinh viên)
+    @OneToMany(mappedBy = "phuHuynh", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Student> students = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(name = "phu_huynh_sdt", joinColumns = @JoinColumn(name = "ma_ph"))
     @Column(name = "sdt_ph")
     private List<String> soDienThoais = new ArrayList<>();
+
+    // Helper method
+    public void addStudent(Student student) {
+        students.add(student);
+        student.setPhuHuynh(this);
+    }
+
+    public void removeStudent(Student student) {
+        students.remove(student);
+        student.setPhuHuynh(null);
+    }
 }
