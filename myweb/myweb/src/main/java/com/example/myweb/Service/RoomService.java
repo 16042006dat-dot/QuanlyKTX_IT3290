@@ -136,4 +136,17 @@ public class RoomService {
         return repo.findById(id)
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
     }
+
+    // Thêm vào RoomService.java
+    public List<RoomSummaryDTO> getRoomsWithoutToaNha() {
+        return repo.findAll().stream()
+                .filter(room -> room.getToaNha() == null)
+                .map(roomMapper::toSummaryDTO)
+                .collect(Collectors.toList());
+    }
+
+    // Thêm vào RoomService.java
+    public Room saveRoom(Room room) {
+        return repo.save(room);
+    }
 }

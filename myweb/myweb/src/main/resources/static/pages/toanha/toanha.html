@@ -75,10 +75,14 @@
 
         <!-- Modal Chi tiết Tòa nhà -->
         <div id="detailModal" class="modal-overlay">
-            <div class="modal-box modal-toanha" style="width: 550px;">
-                <h3 id="detailModalTitle">Chi tiết tòa nhà</h3>
+            <div class="modal-box modal-toanha" style="width: 700px; max-width: 90%;">
+                <div style="display: flex; border-bottom: 1px solid #ddd; margin-bottom: 15px;">
+                    <button id="tabInfo" class="tab-btn active" style="flex:1; padding:10px; background:none; border:none; cursor:pointer; font-weight:bold;">📋 Thông tin</button>
+                    <button id="tabRooms" class="tab-btn" style="flex:1; padding:10px; background:none; border:none; cursor:pointer; font-weight:bold;">🏠 Quản lý phòng</button>
+                </div>
                 <div id="detailContent"></div>
-                <div class="form-actions">
+                <div id="roomsContent" style="display: none;"></div>
+                <div class="form-actions" style="margin-top: 15px;">
                     <button type="button" onclick="window.closeDetailModal()">Đóng</button>
                 </div>
             </div>

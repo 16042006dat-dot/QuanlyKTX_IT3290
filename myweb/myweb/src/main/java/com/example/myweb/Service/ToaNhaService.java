@@ -1,5 +1,6 @@
 package com.example.myweb.Service;
 
+import com.example.myweb.Entity.Room;
 import com.example.myweb.Entity.ToaNha;
 import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
@@ -22,13 +23,16 @@ public class ToaNhaService {
     private final ToaNhaRepository toaNhaRepository;
     private final NhanVienService nhanVienService;
     private final ToaNhaMapper toaNhaMapper;
+    private final RoomService roomservice;
 
     public ToaNhaService(ToaNhaRepository toaNhaRepository,
                          NhanVienService nhanVienService,
-                         ToaNhaMapper toaNhaMapper) {
+                         ToaNhaMapper toaNhaMapper,
+                         RoomService roomservice) {
         this.toaNhaRepository = toaNhaRepository;
         this.nhanVienService = nhanVienService;
         this.toaNhaMapper = toaNhaMapper;
+        this.roomservice = roomservice;
     }
 
     private boolean isAdmin() {
@@ -95,5 +99,34 @@ public class ToaNhaService {
         }
         
         toaNhaRepository.delete(toaNha);
+    }
+
+    // Thêm vào ToaNhaService.java
+    @Transactional
+    public ToaNhaDetailDTO addRoom(Integer toaNhaId, Integer roomId) {
+        ToaNha toaNha = toaNhaRepository.findById(toaNhaId)
+                .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
+        Room room = roomservice.getRoomEntityById(roomId);
+        
+        if (room.getToaNha() != null) {
+            throw new AppException("Phòng đã thuộc tòa nhà khác");
+        }
+        
+        room.setToaNha(toaNha);
+        roomservice.saveRoom(room);
+        
+        return toaNhaMapper.toDetailDTO(toaNha);
+    }
+
+    @Transactional
+    public ToaNhaDetailDTO removeRoom(Integer toaNhaId, Integer roomId) {
+        ToaNha toaNha = toaNhaRepository.findById(toaNhaId)
+                .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
+        Room room = roomservice.getRoomEntityById(roomId);
+        
+        room.setToaNha(null);
+        roomservice.saveRoom(room);
+        
+        return toaNhaMapper.toDetailDTO(toaNha);
     }
 }

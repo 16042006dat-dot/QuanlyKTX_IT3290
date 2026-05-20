@@ -79,4 +79,17 @@ public class ToaNhaController {
     public void delete(@PathVariable Integer id) {
         toaNhaService.delete(id);
     }
+
+    // Thêm vào ToaNhaController.java
+    @PostMapping("/{id}/add-room/{roomId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ToaNhaDetailDTO addRoom(@PathVariable Integer id, @PathVariable Integer roomId) {
+        return toaNhaService.addRoom(id, roomId);
+    }
+
+    @DeleteMapping("/{id}/remove-room/{roomId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ToaNhaDetailDTO removeRoom(@PathVariable Integer id, @PathVariable Integer roomId) {
+        return toaNhaService.removeRoom(id, roomId);
+    }
 }

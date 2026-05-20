@@ -96,4 +96,12 @@ public class RoomController {
     public List<RoomSummaryDTO> available() {
         return roomservice.availableRoomsSummary();
     }
+
+    // Thêm vào RoomController.java
+    @GetMapping("/without-toanha")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<RoomSummaryDTO> getRoomsWithoutToaNha() {
+        return roomservice.getRoomsWithoutToaNha();
+    }
+
 }
