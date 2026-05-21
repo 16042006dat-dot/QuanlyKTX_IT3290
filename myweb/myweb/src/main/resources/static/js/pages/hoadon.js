@@ -13,7 +13,7 @@ let sortBy = "maHoaDon";
 let sortDir = "asc";
 
 // Biến lọc
-let searchTenPhong = "";
+let searchMaHoaDon = "";
 let searchMaPhong = "";
 let filterTrangThai = "";
 let filterTuNgay = "";
@@ -77,7 +77,7 @@ function initEvents() {
     const searchBtn = document.getElementById("searchBtn");
     if (searchBtn) {
         searchBtn.onclick = () => {
-            searchTenPhong = document.getElementById("searchTenPhong")?.value || "";
+            searchMaHoaDon = document.getElementById("searchMaHoaDon")?.value || "";
             searchMaPhong = document.getElementById("searchMaPhong")?.value || "";
             filterTrangThai = document.getElementById("filterTrangThai")?.value || "";
             filterTuNgay = document.getElementById("filterTuNgay")?.value || "";
@@ -114,7 +114,7 @@ async function loadData() {
             sortDir: sortDir
         };
 
-        if (searchTenPhong) params.tenPhong = searchTenPhong;
+        if (searchMaHoaDon) params.maHoaDon = searchMaHoaDon;
         if (searchMaPhong) params.maPhong = parseInt(searchMaPhong);
         if (filterTrangThai) params.trangThaiHoaDon = filterTrangThai;
         if (filterTuNgay) params.tuNgay = filterTuNgay;
@@ -167,7 +167,7 @@ async function loadData() {
             return `
                 <tr style="border-bottom: 1px solid #eee">
                     <td style="padding:12px"><b>#${escapeHtml(hd.maHoaDon)}</b></td>
-                    <td style="padding:12px">${escapeHtml(hd.tenPhong || 'N/A')}</td>
+                    <td style="padding:12px">${escapeHtml(hd.maPhong || 'N/A')}</td>
                     <td style="padding:12px">${escapeHtml(hd.ngayLap || '')}</td>
                     <td style="padding:12px">${escapeHtml(hd.soNuoc || 0)}</td>
                     <td style="padding:12px">${escapeHtml(hd.soDien || 0)}</td>

@@ -21,9 +21,9 @@ public class HoaDonSpecification {
                     cb.equal(root.get("room").get("maPhong"), filterDTO.getMaPhong()));
             }
 
-            if (filterDTO.getTenPhong() != null && !filterDTO.getTenPhong().isEmpty()) {
+            if (filterDTO.getMaHoaDon() != null ) {
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(root.get("room").get("tenPhong")), "%" + filterDTO.getTenPhong().toLowerCase() + "%"));
+                    cb.equal(root.get("maHoaDon"), filterDTO.getMaHoaDon()));
             }
 
             if (filterDTO.getTuNgay() != null) {

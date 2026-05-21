@@ -8,7 +8,7 @@ import java.time.LocalDate;
 public class HoaDonFilterDTO {
     private String trangThaiHoaDon;
     private Integer maPhong;
-    private String tenPhong;
+    private Integer maHoaDon;
     private LocalDate tuNgay;
     private LocalDate denNgay;
     

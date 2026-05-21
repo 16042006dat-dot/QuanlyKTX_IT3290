@@ -23,7 +23,7 @@ public class HoaDonController {
     public Page<HoaDonSummaryDTO> search(
             @RequestParam(required = false) String trangThaiHoaDon,
             @RequestParam(required = false) Integer maPhong,
-            @RequestParam(required = false) String tenPhong,
+            @RequestParam(required = false) Integer maHoaDon,
             @RequestParam(required = false) String tuNgay,
             @RequestParam(required = false) String denNgay,
             @RequestParam(defaultValue = "0") Integer page,
@@ -34,7 +34,7 @@ public class HoaDonController {
         HoaDonFilterDTO filterDTO = new HoaDonFilterDTO();
         filterDTO.setTrangThaiHoaDon(trangThaiHoaDon);
         filterDTO.setMaPhong(maPhong);
-        filterDTO.setTenPhong(tenPhong);
+        filterDTO.setMaHoaDon(maHoaDon);
         if (tuNgay != null && !tuNgay.isEmpty()) {
             filterDTO.setTuNgay(java.time.LocalDate.parse(tuNgay));
         }

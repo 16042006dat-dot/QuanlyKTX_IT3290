@@ -21,25 +21,10 @@ public class StudentSpecification {
                     cb.like(cb.lower(root.get("mssv")), "%" + filterDTO.getSearchMssv().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getMaPhong() != null || filterDTO.getMinGia() != null || 
-                filterDTO.getMaxGia() != null || filterDTO.getTrangThai() != null) {
-                
-                Join<Object, Object> roomJoin = root.join("room", JoinType.LEFT);
-
-                if (filterDTO.getMaPhong() != null) {
-                    predicate = cb.and(predicate, cb.equal(roomJoin.get("maPhong"), filterDTO.getMaPhong()));
-                }
-                if (filterDTO.getMinGia() != null) {
-                    predicate = cb.and(predicate, cb.greaterThanOrEqualTo(roomJoin.get("giaPhong"), filterDTO.getMinGia()));
-                }
-                if (filterDTO.getMaxGia() != null) {
-                    predicate = cb.and(predicate, cb.lessThanOrEqualTo(roomJoin.get("giaPhong"), filterDTO.getMaxGia()));
-                }
-                if (filterDTO.getTrangThai() != null && !filterDTO.getTrangThai().trim().isEmpty()) {
-                    predicate = cb.and(predicate, cb.equal(roomJoin.get("tinhTrang"), filterDTO.getTrangThai()));
-                }
+            if (filterDTO.getMaPhong() != null) {
+                predicate = cb.and(predicate,
+                    cb.equal(root.get("room").get("maPhong"), filterDTO.getMaPhong()));
             }
-
             return predicate;
         };
     }

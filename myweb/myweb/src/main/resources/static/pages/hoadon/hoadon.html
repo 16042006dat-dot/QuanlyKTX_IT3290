@@ -18,8 +18,8 @@
             <!-- Thanh tìm kiếm & filter -->
             <div class="filter-bar">
                 <div class="filter-group">
-                    <label>🏠 Tên phòng:</label>
-                    <input type="text" id="searchTenPhong" placeholder="Nhập tên phòng">
+                    <label>🏠 Mã hóa đơn:</label>
+                    <input type="text" id="searchMaHoaDon" placeholder="Nhập mã hóa đơn">
                 </div>
                 <div class="filter-group">
                     <label>🔢 Mã phòng:</label>
@@ -50,7 +50,7 @@
                     <thead>
                         <tr>
                             <th class="sortable" data-sort="maHoaDon">Mã HĐ</th>
-                            <th class="sortable" data-sort="tenPhong">Phòng</th>
+                            <th class="sortable" data-sort="maPhong">Phòng</th>
                             <th class="sortable" data-sort="ngayLap">Ngày lập</th>
                             <th class="sortable" data-sort="soNuoc">Số nước (m³)</th>
                             <th class="sortable" data-sort="soDien">Số điện (kWh)</th>
@@ -67,9 +67,9 @@
 
             <!-- Phân trang dạng nút Trang trước / Trang sau -->
             <div class="pagination">
-                <button id="btnPrevPage" class="page-btn">← Trang trước</button>
+                <button id="btnPrevPage" class="page-btn">◀️</button>
                 <span id="pageInfo" class="page-info">Trang 1</span>
-                <button id="btnNextPage" class="page-btn">Trang sau →</button>
+                <button id="btnNextPage" class="page-btn">▶️</button>
             </div>
         </div>
 
