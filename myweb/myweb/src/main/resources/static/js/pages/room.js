@@ -156,7 +156,7 @@ async function loadRooms() {
                 <tr style="border-bottom: 1px solid #eee">
                     <td style="padding:12px"><b>${escapeHtml(r.maPhong)}</b></td>
                     <td style="padding:12px">${escapeHtml(r.tenPhong)}</td>
-                    <td style="padding:12px">${soLuongHienTai} / ${sucChua}</td>
+                    <td style="padding:12px">${soLuongHienTai} / ${escapeHtml(r.sucChua)}</td>
                     <td style="padding:12px">${(r.giaPhong || 0).toLocaleString()} VNĐ</td>
                     <td style="padding:12px">
                         <span style="padding:4px 8px; border-radius:4px; color:white; background:${isFull ? '#dc3545' : '#28a745'}">
