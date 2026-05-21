@@ -69,7 +69,7 @@ public class HopDongService {
     }
 
     @Transactional
-    public HopDongDetailDTO create(CreateHopDongDTO createDTO) {
+    public HopDongDetailDTO create(HopDongCreateDTO createDTO) {
         if (repo.existsById(createDTO.getMaHopDong())) {
             throw new AppException("HOPDONG_EXISTS");
         }
@@ -97,7 +97,7 @@ public class HopDongService {
     }
 
     @Transactional
-    public HopDongDetailDTO update(Integer id, CreateHopDongDTO updateDTO) {
+    public HopDongDetailDTO update(Integer id, HopDongCreateDTO updateDTO) {
         HopDong old = repo.findById(id)
                 .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
 

@@ -97,7 +97,7 @@ public class AuthService {
         // Tạo Account với username = MSSV
         Account account = new Account();
         account.setUsername(req.getMssv()); // ⭐ Username = MSSV
-        account.setPassword(req.getPassword()); // TODO: mã hóa
+        account.setPassword(req.getPassword()); 
         account.setRole(req.getRole() != null ? req.getRole() : "USER");
         account.setStudent(student);
 

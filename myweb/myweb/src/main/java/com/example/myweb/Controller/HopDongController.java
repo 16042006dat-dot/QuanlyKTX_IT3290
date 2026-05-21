@@ -59,14 +59,14 @@ public class HopDongController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public HopDongDetailDTO create(@Valid @RequestBody CreateHopDongDTO createDTO) {
+    public HopDongDetailDTO create(@Valid @RequestBody HopDongCreateDTO createDTO) {
         return service.create(createDTO);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public HopDongDetailDTO update(@PathVariable Integer id,
-                                   @Valid @RequestBody CreateHopDongDTO updateDTO) {
+                                   @Valid @RequestBody HopDongCreateDTO updateDTO) {
         return service.update(id, updateDTO);
     }
 

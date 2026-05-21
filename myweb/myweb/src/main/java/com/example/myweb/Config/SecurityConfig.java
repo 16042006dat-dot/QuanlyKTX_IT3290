@@ -42,7 +42,11 @@ public class SecurityConfig {
                 .requestMatchers("/students/**").hasAnyRole("ADMIN", "USER")
                 .requestMatchers("/rooms/**").hasAnyRole("ADMIN", "USER")
                 .requestMatchers("/hop-dong/**").hasAnyRole("ADMIN", "USER")
-                
+                .requestMatchers("/hoa-don/**").hasAnyRole("ADMIN", "USER")
+                .requestMatchers("/phieu-thu/**").hasAnyRole("ADMIN", "USER")
+                .requestMatchers("/nhan-vien/**").hasAnyRole("ADMIN", "USER")
+                .requestMatchers("/toa-nha/**").hasAnyRole("ADMIN", "USER")
+                .requestMatchers("/phu-huynh/**").hasAnyRole("ADMIN", "USER")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

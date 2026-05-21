@@ -181,13 +181,13 @@ async function loadSelectOptions(selectedUserId = null, selectedRoomId = null, c
         const roomSelect = document.getElementById("selectRoom");
         
         let userOptions = (users || []).map(u => `<option value="${escapeHtml(u.mssv)}">${escapeHtml(u.name)} (MSSV: ${escapeHtml(u.mssv)})</option>`).join('');
-        let roomOptions = (rooms || []).map(r => `<option value="${r.maPhong}">${escapeHtml(r.tenPhong)} (ID: ${r.maPhong}) (Số lượng: ${(r.users?.length || 0)}/${r.sucChua})</option>`).join('');
+        let roomOptions = (rooms || []).map(r => `<option value="${r.maPhong}">${escapeHtml(r.tenPhong)} (ID: ${r.maPhong}) (Số lượng: ${(r.soLuongSinhVienHienTai || 0)}/${r.sucChua})</option>`).join('');
         
         if (currentUser) {
             userOptions += `<option value="${escapeHtml(currentUser.mssv)}">${escapeHtml(currentUser.name)} (MSSV: ${escapeHtml(currentUser.mssv)}) - Hiện tại</option>`;
         }
         if (currentRoom) {
-            const capacity = (currentRoom.users?.length || 0) + 1;
+            const capacity = (currentRoom.soLuongSinhVienHienTai || 0);
             roomOptions += `<option value="${currentRoom.maPhong}">${escapeHtml(currentRoom.tenPhong)} (ID: ${currentRoom.maPhong}) (Số lượng: ${capacity}/${currentRoom.sucChua}) - Hiện tại</option>`;
         }
         
@@ -226,7 +226,7 @@ window.openEdit = async (id) => {
         document.getElementById("hdModal").style.display = "flex";
         
         const currentStudent = hd.student ? { mssv: hd.student.mssv, name: hd.student.name } : null;
-        const currentRoom = hd.room ? { maPhong: hd.room.maPhong, tenPhong: hd.room.tenPhong, users: [], sucChua: hd.room.sucChua } : null;
+        const currentRoom = hd.room ? { maPhong: hd.room.maPhong, tenPhong: hd.room.tenPhong, soLuongSinhVienHienTai: hd.room.soLuongSinhVienHienTai || 0, sucChua: hd.room.sucChua } : null;
         loadSelectOptions(currentStudent?.mssv, currentRoom?.maPhong, currentStudent, currentRoom);
     } catch (err) {
         showError(err.message);

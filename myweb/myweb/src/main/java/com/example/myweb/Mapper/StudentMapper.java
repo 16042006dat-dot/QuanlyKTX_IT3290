@@ -22,11 +22,11 @@ public interface StudentMapper {
     @Mapping(target = "room", ignore = true)
     @Mapping(target = "hopDongs", ignore = true)
     @Mapping(target = "account", ignore = true)
-    Student toEntity(CreateStudentDTO dto);
+    Student toEntity(StudentCreateDTO dto);
 
     @Mapping(target = "mssv", ignore = true)
     @Mapping(target = "room", ignore = true)
     @Mapping(target = "hopDongs", ignore = true)
     @Mapping(target = "account", ignore = true)
-    void updateEntityFromDTO(CreateStudentDTO dto, @MappingTarget Student student);
+    void updateEntityFromDTO(StudentCreateDTO dto, @MappingTarget Student student);
 }

@@ -102,7 +102,7 @@ public class StudentService {
     }
 
     @Transactional
-    public StudentDetailDTO update(String mssv, CreateStudentDTO updateDTO) {
+    public StudentDetailDTO update(String mssv, StudentCreateDTO updateDTO) {
         Student student = studentRepository.findById(mssv)
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
 
@@ -174,7 +174,7 @@ public class StudentService {
     }
 
     @Transactional
-    public StudentDetailDTO create(CreateStudentDTO createDTO) {
+    public StudentDetailDTO create(StudentCreateDTO createDTO) {
         // Kiểm tra MSSV đã tồn tại
         if (studentRepository.existsById(createDTO.getMssv())) {
             throw new AppException("STUDENT_ID_EXISTS");
@@ -211,7 +211,7 @@ public class StudentService {
         String defaultPassword = createDTO.getPassword() != null && !createDTO.getPassword().isEmpty() 
                                  ? createDTO.getPassword() 
                                  : "123456";
-        account.setPassword(defaultPassword);  // TODO: mã hóa password sau
+        account.setPassword(defaultPassword);
         account.setRole("USER");
         account.setStudent(student);
         
@@ -236,5 +236,16 @@ public class StudentService {
                 .orElseThrow(() -> new AppException("Không tìm thấy tài khoản của sinh viên này"));
         account.setPassword(newPassword);
         accountRepository.save(account);
+    }
+
+    // Thêm method này
+    public Student getStudentByUsername(String username) {
+        return studentRepository.findByAccount_Username(username)
+                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+    }
+
+    public Student getStudentEntityById(String mssv) {
+        return studentRepository.findById(mssv)
+                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
     }
 }

@@ -62,7 +62,7 @@ public class RoomService {
     }
     
     @Transactional
-    public RoomDetailDTO create(CreateRoomDTO createDTO) {
+    public RoomDetailDTO create(RoomCreateDTO createDTO) {
         if (repo.existsById(createDTO.getMaPhong())) {
             throw new AppException("ROOM_EXISTS");
         }
@@ -72,7 +72,7 @@ public class RoomService {
     }
 
     @Transactional
-    public RoomDetailDTO update(Integer id, CreateRoomDTO updateDTO) {
+    public RoomDetailDTO update(Integer id, RoomCreateDTO updateDTO) {
         Room room = getRoomEntityById(id);
         room.setTenPhong(updateDTO.getTenPhong());
         room.setSucChua(updateDTO.getSucChua());
@@ -135,5 +135,18 @@ public class RoomService {
     public Room getRoomEntityById(Integer id) {
         return repo.findById(id)
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
+    }
+
+    // Thêm vào RoomService.java
+    public List<RoomSummaryDTO> getRoomsWithoutToaNha() {
+        return repo.findAll().stream()
+                .filter(room -> room.getToaNha() == null)
+                .map(roomMapper::toSummaryDTO)
+                .collect(Collectors.toList());
+    }
+
+    // Thêm vào RoomService.java
+    public Room saveRoom(Room room) {
+        return repo.save(room);
     }
 }
