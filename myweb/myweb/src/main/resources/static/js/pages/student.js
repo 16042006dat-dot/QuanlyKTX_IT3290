@@ -13,8 +13,6 @@ let sortDir = "asc";
 let searchName = "";
 let searchMssv = "";
 let maPhong = "";
-let minGia = "";
-let maxGia = "";
 let trangThai = "";
 
 let editMode = false;
@@ -105,8 +103,6 @@ async function loadStudents() {
         searchName = document.getElementById("searchName")?.value || "";
         searchMssv = document.getElementById("searchMssv")?.value || "";
         maPhong = document.getElementById("filterRoom")?.value || "";
-        minGia = document.getElementById("minPrice")?.value || "";
-        maxGia = document.getElementById("maxPrice")?.value || "";
         trangThai = document.getElementById("filterStatus")?.value || "";
 
         const params = {
@@ -119,8 +115,6 @@ async function loadStudents() {
         if (searchName) params.searchName = searchName;
         if (searchMssv) params.searchMssv = searchMssv;
         if (maPhong) params.maPhong = parseInt(maPhong);
-        if (minGia) params.minGia = parseFloat(minGia);
-        if (maxGia) params.maxGia = parseFloat(maxGia);
         if (trangThai) params.trangThai = trangThai;
 
         const result = await api.getWithParams("/students", params);
@@ -135,17 +129,17 @@ async function loadStudents() {
         }
 
         if (!result.content || result.content.length === 0) {
-            const colSpan = isUserAdmin ? 6 : 5;
+            const colSpan = isUserAdmin ? 5 : 4;
             tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:20px">Không có dữ liệu</td></tr>`;
             return;
         }
 
         tbody.innerHTML = result.content.map(student => `
-            <tr>
-                <td><b>${escapeHtml(student.mssv)}</b></td>
-                <td>${escapeHtml(student.name || '')}</td>
-                <td>${escapeHtml(student.className || 'N/A')}</td>
-                <td>${escapeHtml(student.tenPhong || 'Chưa xếp')}</td>
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b>${escapeHtml(student.mssv)}</b></td>
+                <td style="padding:12px">${escapeHtml(student.name || '')}</td>
+                <td style="padding:12px">${escapeHtml(student.className || 'N/A')}</td>
+                <td style="padding:12px">${escapeHtml(student.maPhong || 'Chưa xếp')}</td>
                 <td class="action-buttons">
                     <button onclick="window.viewStudentDetail('${student.mssv}')" class="btn-view">👁️ Chi tiết</button>
                     ${isUserAdmin ? `<button onclick="window.deleteStudent('${student.mssv}')" class="btn-delete">🗑️ Xóa</button>` : ''}
@@ -165,7 +159,7 @@ async function performSearch() {
 }
 
 function clearFilter() {
-    const ids = ["searchName", "searchMssv", "filterRoom", "minPrice", "maxPrice", "filterStatus"];
+    const ids = ["searchName", "searchMssv", "filterRoom", "filterStatus"];
     ids.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = "";
@@ -185,8 +179,13 @@ function openModal(mode) {
         editMssv = null;
         formSection.style.display = "block";
         detailSection.style.display = "none";
-        document.getElementById("studentForm").reset();
-        document.getElementById("mssv").disabled = false;
+        const form = document.getElementById("studentForm");
+        if (form) form.reset();
+        const mssvInput = document.getElementById("mssv");
+        if (mssvInput) {
+            mssvInput.disabled = false;
+            mssvInput.readOnly = false;
+        }
         const submitBtn = document.querySelector("#studentForm button[type='submit']");
         if (submitBtn) submitBtn.textContent = "Thêm mới";
         modal.style.display = "flex";
@@ -214,26 +213,20 @@ window.viewStudentDetail = async (mssv) => {
         if (detailContent) {
             detailContent.innerHTML = `
                 <div class="detail-info">
-                    <p><strong>Mã sinh viên:</strong> ${escapeHtml(student.mssv)}</p>
-                    <p><strong>Tên:</strong> ${escapeHtml(student.name)}</p>
+                    <p><strong>Mã số sinh viên:</strong> ${escapeHtml(student.mssv)}</p>
+                    <p><strong>Họ tên:</strong> ${escapeHtml(student.name)}</p>
                     <p><strong>Lớp:</strong> ${escapeHtml(student.className)}</p>
                     <p><strong>Ngày sinh:</strong> ${student.userDate || 'N/A'}</p>
                     <p><strong>Giới tính:</strong> ${escapeHtml(student.userGender || 'N/A')}</p>
                     <p><strong>Địa chỉ:</strong> ${escapeHtml(student.userAddress || 'N/A')}</p>
                     <p><strong>Số điện thoại:</strong> ${escapeHtml(student.sdt || 'N/A')}</p>
                     <p><strong>Email:</strong> ${escapeHtml(student.email || 'N/A')}</p>
-                    <p><strong>Phòng:</strong> ${escapeHtml(student.tenPhong || 'Chưa xếp')}</p>
+                    <p><strong>Phòng:</strong> ${escapeHtml(student.maPhong || 'Chưa xếp')}</p>
                 </div>
-                ${isUserAdmin ? `
-                    <div class="detail-actions">
-                        <button onclick="window.editStudent('${student.mssv}')" class="btn-edit">✏️ Sửa</button>
-                        <button onclick="window.closeModal()" class="btn-close">Đóng</button>
-                    </div>
-                ` : `
-                    <div class="detail-actions">
-                        <button onclick="window.closeModal()" class="btn-close">Đóng</button>
-                    </div>
-                `}
+                <div class="detail-actions">
+                    ${isUserAdmin ? `<button onclick="window.editStudent('${student.mssv}')" class="btn-edit">✏️ Sửa</button>` : ''}
+                    <button onclick="window.closeModal()" class="btn-close">Đóng</button>
+                </div>
             `;
         }
         openModal("detail");
@@ -249,16 +242,35 @@ window.editStudent = async (mssv) => {
         showLoading();
         const student = await api.get(`/students/${mssv}`);
 
-        document.getElementById("mssv").value = student.mssv;
-        document.getElementById("mssv").disabled = true;
-        document.getElementById("name").value = student.name;
-        document.getElementById("className").value = student.className;
-        document.getElementById("userDate").value = student.userDate || "";
-        document.getElementById("userGender").value = student.userGender || "";
-        document.getElementById("userAddress").value = student.userAddress || "";
-        document.getElementById("sdt").value = student.sdt || "";
-        document.getElementById("email").value = student.email || "";
-        document.getElementById("maPhong").value = student.maPhong || "";
+        // ⭐ KHÔNG CHO SỬA MSSV - khóa ô input lại
+        const mssvInput = document.getElementById("mssv");
+        if (mssvInput) {
+            mssvInput.value = student.mssv;
+            mssvInput.disabled = true;
+            mssvInput.readOnly = true;
+        }
+        
+        const nameEl = document.getElementById("name");
+        if (nameEl) nameEl.value = student.name || "";
+        
+        const classNameEl = document.getElementById("className");
+        if (classNameEl) classNameEl.value = student.className || "";
+        
+        const userDateEl = document.getElementById("userDate");
+        if (userDateEl) userDateEl.value = student.userDate || "";
+        
+        const userGenderEl = document.getElementById("userGender");
+        if (userGenderEl) userGenderEl.value = student.userGender || "";
+        
+        const userAddressEl = document.getElementById("userAddress");
+        if (userAddressEl) userAddressEl.value = student.userAddress || "";
+        
+        const sdtEl = document.getElementById("sdt");
+        if (sdtEl) sdtEl.value = student.sdt || "";
+        
+        const emailEl = document.getElementById("email");
+        if (emailEl) emailEl.value = student.email || "";
+        
 
         editMode = true;
         editMssv = mssv;
@@ -292,13 +304,20 @@ async function saveStudent(e) {
         userAddress: document.getElementById("userAddress")?.value || null,
         sdt: document.getElementById("sdt")?.value || null,
         email: document.getElementById("email")?.value || null,
-        maPhong: document.getElementById("maPhong")?.value ? parseInt(document.getElementById("maPhong").value) : null,
         password: document.getElementById("password")?.value || null
     };
+
+    // Validate required fields
+    if (!studentData.mssv || !studentData.name || !studentData.className) {
+        showError("Vui lòng điền đầy đủ thông tin bắt buộc (MSSV, Họ tên, Lớp)");
+        return;
+    }
 
     try {
         showLoading();
         if (editMode && editMssv) {
+            // ⭐ KHI SỬA: XÓA MSSV KHỎI DATA ĐỂ TRÁNH GỬI LÊN BACKEND
+            delete studentData.mssv;
             await api.put(`/students/${editMssv}`, studentData);
             showSuccess("Cập nhật sinh viên thành công!");
         } else {
@@ -308,7 +327,15 @@ async function saveStudent(e) {
         closeModal();
         await loadStudents();
     } catch (err) {
-        showError("Lỗi: " + err.message);
+        let errorMessage = err.message;
+        if (errorMessage.includes("STUDENT_ID_EXISTS")) {
+            errorMessage = "Mã số sinh viên đã tồn tại!";
+        } else if (errorMessage.includes("Email")) {
+            errorMessage = "Email đã được sử dụng!";
+        } else if (errorMessage.includes("Số điện thoại")) {
+            errorMessage = "Số điện thoại đã được sử dụng!";
+        }
+        showError("Lỗi: " + errorMessage);
     } finally {
         hideLoading();
     }

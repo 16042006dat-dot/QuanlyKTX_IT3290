@@ -18,7 +18,7 @@
             <div class="filter-section">
                 <div class="filter-row">
                     <div class="filter-group">
-                        <label>🔍 Tìm tên:</label>
+                        <label>🔍 Tên:</label>
                         <input type="text" id="searchName" placeholder="Nhập tên...">
                     </div>
                     <div class="filter-group">
@@ -28,16 +28,8 @@
                 </div>
                 <div class="filter-row">
                     <div class="filter-group">
-                        <label>🏠 Mã phòng:</label>
+                        <label>🏠 Phòng:</label>
                         <input type="number" id="filterRoom" placeholder="Mã phòng">
-                    </div>
-                    <div class="filter-group">
-                        <label>💰 Giá từ:</label>
-                        <input type="number" id="minPrice" placeholder="Tối thiểu">
-                    </div>
-                    <div class="filter-group">
-                        <label>💰 Giá đến:</label>
-                        <input type="number" id="maxPrice" placeholder="Tối đa">
                     </div>
                     <div class="filter-group">
                         <label>📌 Trạng thái phòng:</label>
@@ -45,7 +37,7 @@
                             <option value="">-- Tất cả --</option>
                             <option value="Trống">Trống</option>
                             <option value="Đầy">Đầy</option>
-                            <option value="Đang sửa chữa">Đang sửa chữa</option>
+                            <option value="Sửa chữa">Sửa chữa</option>
                         </select>
                     </div>
                 </div>
@@ -63,7 +55,7 @@
                         <th class="sortable" data-sort="mssv">MSSV</th>
                         <th class="sortable" data-sort="name">Tên</th>
                         <th class="sortable" data-sort="className">Lớp</th>
-                        <th class="sortable" data-sort="tenPhong">Phòng</th>
+                        <th class="sortable" data-sort="room">Phòng</th>
                         <th>Hành động</th>
                     </tr>
                 </thead>
@@ -74,9 +66,9 @@
         </div>
 
         <div class="pagination">
-            <button id="btnPrevPage" class="page-btn">← Trang trước</button>
+            <button id="btnPrevPage" class="page-btn">◀️</button>
             <span id="pageInfo" class="page-info">Trang 1</span>
-            <button id="btnNextPage" class="page-btn">Trang sau →</button>
+            <button id="btnNextPage" class="page-btn">▶️</button>
         </div>
 
         <!-- Modal Thêm/Sửa/Xem -->
@@ -85,15 +77,14 @@
                 <div id="studentFormSection" style="display: none;">
                     <h2>📝 Thông tin sinh viên</h2>
                     <form id="studentForm" class="student-form">
-                        <div><label>Mã số sinh viên *</label><input type="text" id="mssv" required></div>
-                        <div><label>Họ tên *</label><input type="text" id="name" required></div>
-                        <div><label>Lớp *</label><input type="text" id="className" required></div>
+                        <div><label>Mã số sinh viên</label><input type="text" id="mssv" required></div>
+                        <div><label>Họ tên</label><input type="text" id="name" required></div>
+                        <div><label>Lớp</label><input type="text" id="className" required></div>
                         <div><label>Ngày sinh</label><input type="date" id="userDate"></div>
                         <div><label>Giới tính</label><select id="userGender"><option value="">-- Chọn --</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div>
                         <div><label>Địa chỉ</label><textarea id="userAddress" rows="2"></textarea></div>
-                        <div><label>Số điện thoại</label><input type="tel" id="sdt" placeholder="0xxxxxxxxx"></div>
-                        <div><label>Email</label><input type="email" id="email"></div>
-                        <div><label>Mã phòng (tùy chọn)</label><input type="number" id="maPhong" placeholder="Mã phòng"></div>
+                        <div><label>Số điện thoại</label><input type="tel" id="sdt" placeholder="0123456789"></div>
+                        <div><label>Email</label><input type="email" id="email" placeholder="user@gmail.com"></div>
                         <div>
                             <label>Mật khẩu (để trống = mặc định 123456)</label>
                             <input type="password" id="password" placeholder="Nhập mật khẩu (tùy chọn)">
