@@ -11,7 +11,6 @@ import org.mapstruct.ReportingPolicy;
 public interface StudentMapper {
 
     @Mapping(target = "maPhong", source = "room.maPhong")
-    @Mapping(target = "tenPhong", source = "room.tenPhong")
     StudentSummaryDTO toSummaryDTO(Student student);
 
     @Mapping(target = "maPhong", source = "room.maPhong")
