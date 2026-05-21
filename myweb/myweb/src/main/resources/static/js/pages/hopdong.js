@@ -154,11 +154,11 @@ async function loadData() {
                     <td style="padding:12px"><b>#${escapeHtml(hd.maHopDong)}</b></td>
                     <td style="padding:12px">${escapeHtml(hd.studentName || 'N/A')}</td>
                     <td style="padding:12px">${escapeHtml(hd.studentMssv || 'N/A')}</td>
-                    <td style="padding:12px">${escapeHtml(hd.roomTenPhong || 'N/A')}</td>
+                    <td style="padding:12px">${escapeHtml(hd.roomMaPhong || 'N/A')}</td>
                     <td style="padding:12px">${escapeHtml(hd.ngayBatDau || '')}</td>
                     <td style="padding:12px">${escapeHtml(hd.ngayKetThuc || '')}</td>
-                    <td style="padding:12px">${(hd.tienCoc || 0).toLocaleString()} VNĐ</td>
-                    <td style="padding:12px"><span style="background:${hd.trangThai === 'Đang hiệu lực' ? '#28a745' : '#ffc107'}; color:white; padding:4px 8px; border-radius:4px">${escapeHtml(hd.trangThai || 'Chưa rõ')}</span></td>
+                    <td style="padding:12px">${(hd.tienCoc || 0).toLocaleString('vi-VN')} VNĐ</td>
+                    <td style="padding:12px"><span style="background:${hd.trangThai === 'Hiệu lực' ? '#28a745' : '#ffc107'}; color:white; padding:4px 8px; border-radius:4px">${escapeHtml(hd.trangThai || 'Chưa rõ')}</span></td>
                     <td style="padding:12px; text-align:center; ${isUserAdmin ? '' : 'display:none'}">${actionButtons}</td>
                 </tr>
             `;

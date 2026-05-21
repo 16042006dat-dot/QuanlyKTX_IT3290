@@ -18,6 +18,10 @@
             <!-- Thanh tìm kiếm & filter -->
             <div class="filter-bar">
                 <div class="filter-group">
+                    <label>🔍 Mã hợp đồng:</label>
+                    <input type="number" id="searchMaHopDong" placeholder="Mã hợp đồng">
+                </div>
+                <div class="filter-group">
                     <label>🔍 Tên sinh viên:</label>
                     <input type="text" id="searchStudentName" placeholder="Nhập tên sinh viên">
                 </div>
@@ -33,8 +37,8 @@
                     <label>📌 Trạng thái:</label>
                     <select id="filterTrangThai">
                         <option value="">-- Tất cả --</option>
-                        <option value="Đang hiệu lực">Đang hiệu lực</option>
-                        <option value="Đã thanh lý">Đã thanh lý</option>
+                        <option value="Đang hiệu lực">Hiệu lực</option>
+                        <option value="Đã thanh lý">Thanh lý</option>
                     </select>
                 </div>
                 <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
@@ -47,7 +51,7 @@
                             <th class="sortable" data-sort="maHopDong">Mã HD</th>
                             <th class="sortable" data-sort="studentName">Sinh viên</th>
                             <th class="sortable" data-sort="studentMssv">MSSV</th>
-                            <th class="sortable" data-sort="roomTenPhong">Phòng</th>
+                            <th class="sortable" data-sort="roomMaPhong">Phòng</th>
                             <th class="sortable" data-sort="ngayBatDau">Ngày bắt đầu</th>
                             <th class="sortable" data-sort="ngayKetThuc">Ngày kết thúc</th>
                             <th class="sortable" data-sort="tienCoc">Tiền cọc</th>
@@ -63,9 +67,9 @@
 
             <!-- Phân trang dạng nút Trang trước / Trang sau -->
             <div class="pagination">
-                <button id="btnPrevPage" class="page-btn">← Trang trước</button>
+                <button id="btnPrevPage" class="page-btn">◀️</button>
                 <span id="pageInfo" class="page-info">Trang 1</span>
-                <button id="btnNextPage" class="page-btn">Trang sau →</button>
+                <button id="btnNextPage" class="page-btn">▶️</button>
             </div>
         </div>
 
@@ -95,8 +99,8 @@
                     
                     <label>Trạng thái:</label>
                     <select id="trangThai">
-                        <option value="Đang hiệu lực">Đang hiệu lực</option>
-                        <option value="Đã thanh lý">Đã thanh lý</option>
+                        <option value="Đang hiệu lực">Hiệu lực</option>
+                        <option value="Đã thanh lý">Thanh lý</option>
                     </select>
                     
                     <div class="form-actions">

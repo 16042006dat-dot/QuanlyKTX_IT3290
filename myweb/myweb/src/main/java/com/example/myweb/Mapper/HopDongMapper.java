@@ -13,7 +13,7 @@ public interface HopDongMapper {
 
     @Mapping(target = "studentName", source = "student.name")
     @Mapping(target = "studentMssv", source = "student.mssv")
-    @Mapping(target = "roomTenPhong", source = "room.tenPhong")
+    @Mapping(target = "roomMaPhong", source = "room.maPhong")
     HopDongSummaryDTO toSummaryDTO(HopDong hopDong);
 
     @Mapping(target = "student", source = "student")

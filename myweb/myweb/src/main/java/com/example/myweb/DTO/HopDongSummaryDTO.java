@@ -15,5 +15,6 @@ public class HopDongSummaryDTO {
     private String trangThai;
     private String studentName;
     private String studentMssv;
-    private String roomTenPhong;
+    private Integer roomMaPhong;
+    private Double tienCoc;
 }
