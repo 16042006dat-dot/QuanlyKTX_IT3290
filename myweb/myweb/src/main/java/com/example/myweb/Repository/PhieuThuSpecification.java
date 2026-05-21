@@ -11,6 +11,16 @@ public class PhieuThuSpecification {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
 
+            if(filterDTO.getMaPhieu() != null ) {
+                predicate = cb.and(predicate,
+                    cb.equal(root.get("maPhieu"), filterDTO.getMaPhieu()));
+            }
+
+            if (filterDTO.getNgayDong() != null ) {
+                predicate = cb.and(predicate,
+                    cb.equal(root.get("ngayDong"), filterDTO.getNgayDong()));
+            }
+
             if (filterDTO.getTrangThaiPhieuThu() != null && !filterDTO.getTrangThaiPhieuThu().isEmpty()) {
                 predicate = cb.and(predicate,
                     cb.equal(root.get("trangThaiPhieuThu"), filterDTO.getTrangThaiPhieuThu()));
@@ -31,6 +41,7 @@ public class PhieuThuSpecification {
                     cb.equal(root.get("hoaDon").get("maHoaDon"), filterDTO.getMaHoaDon()));
             }
 
+            
             return predicate;
         };
     }

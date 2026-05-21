@@ -28,7 +28,7 @@ public class PhieuThuService {
     private final StudentService studentService;
     private final HoaDonService hoaDonService;
     private final PhieuThuMapper phieuThuMapper;
-    private final HoaDonMapper hoaDonMapper;  // ⭐ THÊM
+    private final HoaDonMapper hoaDonMapper;
 
     public PhieuThuService(PhieuThuRepository phieuThuRepository,
                            StudentService studentService,
@@ -40,6 +40,30 @@ public class PhieuThuService {
         this.hoaDonService = hoaDonService;
         this.phieuThuMapper = phieuThuMapper;
         this.hoaDonMapper = hoaDonMapper;
+    }
+
+    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
+    private String mapSortField(String sortBy) {
+        if (sortBy == null) return "maPhieu";
+        
+        switch (sortBy) {
+            case "maPhieu":
+                return "maPhieu";
+            case "soTienPhaiDong":
+                return "soTienPhaiDong";
+            case "trangThaiPhieuThu":
+                return "trangThaiPhieuThu";
+            case "ngayDong":
+                return "ngayDong";
+            case "studentMssv":
+                return "student.mssv";
+            case "studentName":
+                return "student.name";
+            case "maHoaDon":
+                return "hoaDon.maHoaDon";  // ⭐ Ánh xạ qua hoaDon
+            default:
+                return "maPhieu";
+        }
     }
 
     private boolean isAdmin() {
@@ -54,11 +78,15 @@ public class PhieuThuService {
         return auth.getName();
     }
 
-    // Tìm kiếm + phân trang (phân quyền)
+    // ⭐ SỬA METHOD NÀY - THÊM ÁNH XẠ SORT
     public Page<PhieuThuSummaryDTO> searchAndFilter(PhieuThuFilterDTO filterDTO) {
         Specification<PhieuThu> spec = PhieuThuSpecification.filter(filterDTO);
+        
+        // Ánh xạ sort field từ DTO sang Entity
+        String sortBy = mapSortField(filterDTO.getSortBy());
+        
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
-                            filterDTO.getSortBy());
+                            sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         
         Page<PhieuThu> page;
@@ -80,7 +108,7 @@ public class PhieuThuService {
         return page.map(phieuThuMapper::toSummaryDTO);
     }
 
-    // Lấy chi tiết phiếu thu (kiểm tra quyền) - KHÔNG MAP HOA DON Ở MAPPER
+    // Lấy chi tiết phiếu thu
     public PhieuThuDetailDTO getDetail(Integer id) {
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("PHIEU_THU_NOT_FOUND"));
@@ -95,7 +123,6 @@ public class PhieuThuService {
         
         PhieuThuDetailDTO detailDTO = phieuThuMapper.toDetailDTO(phieuThu);
         
-        // ⭐ TỰ TAY MAP THÔNG TIN HÓA ĐƠN (tránh circular reference)
         if (detailDTO != null && phieuThu.getHoaDon() != null) {
             HoaDonSummaryDTO hoaDonSummary = hoaDonMapper.toSummaryDTO(phieuThu.getHoaDon());
             detailDTO.setHoaDon(hoaDonSummary);
@@ -110,7 +137,6 @@ public class PhieuThuService {
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("PHIEU_THU_NOT_FOUND"));
         
-        // Kiểm tra quyền: chỉ sinh viên đó hoặc admin mới được thanh toán
         String currentUser = getCurrentUsername();
         boolean isOwner = phieuThu.getStudent().getAccount() != null && 
                           phieuThu.getStudent().getAccount().getUsername().equals(currentUser);
@@ -126,7 +152,6 @@ public class PhieuThuService {
         phieuThu.setTrangThaiPhieuThu("PAID");
         phieuThu.setNgayDong(LocalDate.now());
         
-        // Kiểm tra nếu tất cả phiếu thu của hóa đơn đã được thanh toán
         HoaDon hoaDon = phieuThu.getHoaDon();
         if (hoaDon != null) {
             boolean allPaid = hoaDon.getPhieuThus().stream()
@@ -141,7 +166,7 @@ public class PhieuThuService {
         return getDetail(saved.getMaPhieu());
     }
 
-    // Admin tạo phiếu thu thủ công (nếu cần)
+    // Admin tạo phiếu thu thủ công
     @Transactional
     public PhieuThuDetailDTO create(PhieuThuCreateDTO createDTO) {
         if (!isAdmin()) {

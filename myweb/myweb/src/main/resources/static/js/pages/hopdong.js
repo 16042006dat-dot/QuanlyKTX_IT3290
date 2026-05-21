@@ -13,6 +13,7 @@ let sortBy = "maHopDong";
 let sortDir = "asc";
 
 // Biến lọc
+let searchMaHopDong = "";
 let searchStudentName = "";
 let searchStudentMssv = "";
 let searchRoomMaPhong = "";
@@ -76,6 +77,7 @@ function initEvents() {
     const searchBtn = document.getElementById("searchBtn");
     if (searchBtn) {
         searchBtn.onclick = () => {
+            searchMaHopDong = document.getElementById("searchMaHopDong")?.value || "";
             searchStudentName = document.getElementById("searchStudentName")?.value || "";
             searchStudentMssv = document.getElementById("searchStudentMssv")?.value || "";
             searchRoomMaPhong = document.getElementById("searchRoomMaPhong")?.value || "";
@@ -112,6 +114,7 @@ async function loadData() {
             sortDir: sortDir
         };
 
+        if (searchMaHopDong) params.searchMaHopDong = parseInt(searchMaHopDong);
         if (searchStudentName) params.searchStudentName = searchStudentName;
         if (searchStudentMssv) params.searchStudentMssv = searchStudentMssv;
         if (searchRoomMaPhong) params.searchRoomMaPhong = parseInt(searchRoomMaPhong);

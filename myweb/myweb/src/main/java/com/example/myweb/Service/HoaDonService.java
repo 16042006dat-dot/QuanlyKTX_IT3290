@@ -32,7 +32,7 @@ public class HoaDonService {
     private final RoomService roomService;
     private final StudentService studentService;
     private final HoaDonMapper hoaDonMapper;
-    private final PhieuThuMapper phieuThuMapper;  // ⭐ THÊM
+    private final PhieuThuMapper phieuThuMapper;
 
     public HoaDonService(HoaDonRepository hoaDonRepository,
                          PhieuThuRepository phieuThuRepository,
@@ -60,11 +60,39 @@ public class HoaDonService {
         return auth.getName();
     }
 
-    // Tìm kiếm + phân trang
+    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
+    private String mapSortField(String sortBy) {
+        if (sortBy == null) return "maHoaDon";
+        
+        switch (sortBy) {
+            case "maHoaDon":
+                return "maHoaDon";
+            case "maPhong":
+                return "room.maPhong";      // ⭐ Ánh xạ sang room.maPhong
+            case "ngayLap":
+                return "ngayLap";
+            case "soNuoc":
+                return "soNuoc";
+            case "soDien":
+                return "soDien";
+            case "trangThaiHoaDon":
+                return "trangThaiHoaDon";
+            case "tongTien":
+                return "maHoaDon";          // ⭐ Không sort được, dùng mặc định
+            default:
+                return "maHoaDon";
+        }
+    }
+
+    // Tìm kiếm + phân trang (ĐÃ SỬA)
     public Page<HoaDonSummaryDTO> searchAndFilter(HoaDonFilterDTO filterDTO) {
         Specification<HoaDon> spec = HoaDonSpecification.filter(filterDTO);
+        
+        // ⭐ ÁNH XẠ SORT FIELD TRƯỚC KHI SORT
+        String sortBy = mapSortField(filterDTO.getSortBy());
+        
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
-                            filterDTO.getSortBy());
+                            sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         Page<HoaDon> page = hoaDonRepository.findAll(spec, pageable);
         return page.map(hoaDonMapper::toSummaryDTO);
@@ -75,7 +103,6 @@ public class HoaDonService {
         HoaDon hoaDon = hoaDonRepository.findById(id)
                 .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
 
-        // Nếu không phải admin, chỉ xem hóa đơn của phòng mình ở
         if (!isAdmin()) {
             String currentUser = getCurrentUsername();
             boolean isInRoom = hoaDon.getRoom().getStudents().stream()
@@ -87,7 +114,6 @@ public class HoaDonService {
 
         HoaDonDetailDTO detailDTO = hoaDonMapper.toDetailDTO(hoaDon);
         
-        // ⭐ TỰ TAY MAP DANH SÁCH PHIẾU THU (tránh circular reference)
         if (detailDTO != null && hoaDon.getPhieuThus() != null) {
             List<PhieuThuSummaryDTO> phieuThuList = hoaDon.getPhieuThus().stream()
                     .map(pt -> phieuThuMapper.toSummaryDTO(pt))
@@ -104,44 +130,38 @@ public class HoaDonService {
                 .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
     }
 
-    // Tạo hóa đơn mới - TỰ ĐỘNG TẠO PHIẾU THU CHO TỪNG SINH VIÊN
+    // Tạo hóa đơn mới
     @Transactional
     public HoaDonDetailDTO create(HoaDonCreateDTO createDTO) {
-        // Lấy phòng
         Room room = roomService.getRoomEntityById(createDTO.getMaPhong());
         
-        // Tạo hóa đơn
         HoaDon hoaDon = hoaDonMapper.toEntity(createDTO);
         hoaDon.setRoom(room);
         hoaDon.setTrangThaiHoaDon(createDTO.getTrangThaiHoaDon() != null ? createDTO.getTrangThaiHoaDon() : "PENDING");
         
-        // Tính toán chi phí
-        double giaNuoc = 15000; // 15k/m3
-        double giaDien = 3000;  // 3k/kWh
+        double giaNuoc = 15000;
+        double giaDien = 3000;
         double tongTienDichVu = (createDTO.getSoNuoc() * giaNuoc) + (createDTO.getSoDien() * giaDien);
         
-        // Lấy danh sách sinh viên trong phòng
         List<Student> students = room.getStudents();
         if (students.isEmpty()) {
             throw new AppException("Phòng không có sinh viên, không thể tạo hóa đơn");
         }
         
-        // Chia đều chi phí dịch vụ cho các sinh viên
         double tienMoiSinhVien = tongTienDichVu / students.size();
         
-        // Tạo phiếu thu cho từng sinh viên
         for (Student student : students) {
             PhieuThu phieuThu = new PhieuThu();
             phieuThu.setStudent(student);
             phieuThu.setHoaDon(hoaDon);
-            phieuThu.setSoTienPhaiDong(tienMoiSinhVien + room.getGiaPhong()); // Tiền phòng + tiền dịch vụ
+            phieuThu.setSoTienPhaiDong(tienMoiSinhVien + room.getGiaPhong());
             phieuThu.setTrangThaiPhieuThu("PENDING");
             phieuThu.setNgayDong(null);
             hoaDon.addPhieuThu(phieuThu);
         }
         
         HoaDon saved = hoaDonRepository.save(hoaDon);
-        return getDetail(saved.getMaHoaDon());  // Gọi lại để có cả danh sách phiếu thu
+        return getDetail(saved.getMaHoaDon());
     }
 
     // Cập nhật hóa đơn (chỉ admin)
@@ -154,7 +174,6 @@ public class HoaDonService {
         HoaDon hoaDon = hoaDonRepository.findById(id)
                 .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
         
-        // Cập nhật các field
         hoaDon.setSoNuoc(updateDTO.getSoNuoc());
         hoaDon.setSoDien(updateDTO.getSoDien());
         hoaDon.setNgayLap(updateDTO.getNgayLap());
@@ -162,14 +181,10 @@ public class HoaDonService {
             hoaDon.setTrangThaiHoaDon(updateDTO.getTrangThaiHoaDon());
         }
         
-        // Cập nhật phòng nếu thay đổi
         if (updateDTO.getMaPhong() != null && !updateDTO.getMaPhong().equals(hoaDon.getRoom().getMaPhong())) {
             Room newRoom = roomService.getRoomEntityById(updateDTO.getMaPhong());
             hoaDon.setRoom(newRoom);
         }
-        
-        // Recalculate phieu thu if needed
-        // (Có thể thêm logic tính lại tiền cho phiếu thu)
         
         HoaDon updated = hoaDonRepository.save(hoaDon);
         return getDetail(updated.getMaHoaDon());
@@ -185,10 +200,7 @@ public class HoaDonService {
         HoaDon hoaDon = hoaDonRepository.findById(id)
                 .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
         
-        // Xóa tất cả phiếu thu liên quan trước
         phieuThuRepository.deleteAll(hoaDon.getPhieuThus());
-        
-        // Xóa hóa đơn
         hoaDonRepository.delete(hoaDon);
     }
 }

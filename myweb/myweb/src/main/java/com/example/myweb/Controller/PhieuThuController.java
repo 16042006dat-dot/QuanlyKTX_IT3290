@@ -3,6 +3,9 @@ package com.example.myweb.Controller;
 import com.example.myweb.DTO.*;
 import com.example.myweb.Service.PhieuThuService;
 import jakarta.validation.Valid;
+
+import java.time.LocalDate;
+
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -21,10 +24,12 @@ public class PhieuThuController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<PhieuThuSummaryDTO> search(
+            @RequestParam(required = false) Integer maPhieu,
             @RequestParam(required = false) String trangThaiPhieuThu,
             @RequestParam(required = false) String studentMssv,
             @RequestParam(required = false) String studentName,
             @RequestParam(required = false) Integer maHoaDon,
+            @RequestParam(required = false) String ngayDong,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
             @RequestParam(defaultValue = "maPhieu") String sortBy,
@@ -35,11 +40,19 @@ public class PhieuThuController {
         filterDTO.setStudentMssv(studentMssv);
         filterDTO.setStudentName(studentName);
         filterDTO.setMaHoaDon(maHoaDon);
+        filterDTO.setMaPhieu(maPhieu);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
 
+        if (ngayDong != null && !ngayDong.isEmpty()) {
+            try {
+                filterDTO.setNgayDong(LocalDate.parse(ngayDong));
+            } catch (Exception e) {
+                // Bỏ qua nếu parse lỗi
+            }
+        }
         return phieuThuService.searchAndFilter(filterDTO);
     }
 

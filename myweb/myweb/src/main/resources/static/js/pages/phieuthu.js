@@ -13,10 +13,12 @@ let sortBy = "maPhieu";
 let sortDir = "asc";
 
 // Biến lọc
+let searchMaPhieu = "";
 let searchStudentName = "";
 let searchStudentMssv = "";
 let searchMaHoaDon = "";
 let filterTrangThai = "";
+let searchNgayDong = "";
 
 async function init() {
     // ⭐ SỬA LẠI: Tìm đúng template id
@@ -71,9 +73,11 @@ function initEvents() {
     const searchBtn = document.getElementById("searchBtn");
     if (searchBtn) {
         searchBtn.onclick = () => {
+            searchMaPhieu = document.getElementById("searchMaPhieu")?.value || "";
             searchStudentName = document.getElementById("searchStudentName")?.value || "";
             searchStudentMssv = document.getElementById("searchStudentMssv")?.value || "";
             searchMaHoaDon = document.getElementById("searchMaHoaDon")?.value || "";
+            searchNgayDong = document.getElementById("searchNgayDong")?.value || "";
             filterTrangThai = document.getElementById("filterTrangThai")?.value || "";
             currentPage = 0;
             loadData();
@@ -106,12 +110,13 @@ async function loadData() {
             sortBy: sortBy,
             sortDir: sortDir
         };
-
+        
+        if (searchMaPhieu) params.maPhieu = parseInt(searchMaPhieu);
         if (searchStudentName) params.studentName = searchStudentName;
         if (searchStudentMssv) params.studentMssv = searchStudentMssv;
         if (searchMaHoaDon) params.maHoaDon = parseInt(searchMaHoaDon);
         if (filterTrangThai) params.trangThaiPhieuThu = filterTrangThai;
-
+        if (searchNgayDong) params.ngayDong = searchNgayDong;
         const response = await api.getWithParams("/phieu-thu/search", params);
         const data = response.content || [];
         totalPages = response.totalPages || 0;

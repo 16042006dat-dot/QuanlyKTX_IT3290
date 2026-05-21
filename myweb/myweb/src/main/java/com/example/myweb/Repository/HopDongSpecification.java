@@ -15,6 +15,11 @@ public class HopDongSpecification {
             Join<Object, Object> studentJoin = root.join("student", JoinType.LEFT);
             Join<Object, Object> roomJoin = root.join("room", JoinType.LEFT);
 
+            if (filterDTO.getSearchMaHopDong() != null) {
+                predicate = cb.and(predicate,
+                        cb.equal(root.get("maHopDong"), filterDTO.getSearchMaHopDong()));
+            }
+            
             if (filterDTO.getSearchStudentName() != null && !filterDTO.getSearchStudentName().trim().isEmpty()) {
                 predicate = cb.and(predicate,
                         cb.like(cb.lower(studentJoin.get("name")), "%" + filterDTO.getSearchStudentName().toLowerCase() + "%"));
@@ -35,6 +40,7 @@ public class HopDongSpecification {
                         cb.equal(root.get("trangThai"), filterDTO.getTrangThai()));
             }
 
+            
             return predicate;
         };
     }

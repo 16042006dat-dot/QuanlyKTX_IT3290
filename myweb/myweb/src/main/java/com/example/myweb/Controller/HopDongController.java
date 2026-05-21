@@ -23,6 +23,7 @@ public class HopDongController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<HopDongSummaryDTO> search(
+            @RequestParam(required = false) Integer searchMaHopDong,
             @RequestParam(required = false) String searchStudentName,
             @RequestParam(required = false) String searchStudentMssv,
             @RequestParam(required = false) Integer searchRoomMaPhong,
@@ -33,6 +34,7 @@ public class HopDongController {
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         HopDongFilterDTO filterDTO = new HopDongFilterDTO();
+        filterDTO.setSearchMaHopDong(searchMaHopDong);
         filterDTO.setSearchStudentName(searchStudentName);
         filterDTO.setSearchStudentMssv(searchStudentMssv);
         filterDTO.setSearchRoomMaPhong(searchRoomMaPhong);

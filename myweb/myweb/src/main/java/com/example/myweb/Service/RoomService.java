@@ -35,6 +35,28 @@ public class RoomService {
         this.roomMapper = roomMapper;
     }
 
+    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
+    private String mapSortField(String sortBy) {
+        if (sortBy == null) return "maPhong";
+        
+        switch (sortBy) {
+            case "maPhong":
+                return "maPhong";
+            case "tenPhong":
+                return "tenPhong";
+            case "sucChua":
+                return "sucChua";
+            case "giaPhong":
+                return "giaPhong";
+            case "tinhTrang":
+                return "tinhTrang";
+            case "soLuongSinhVienHienTai":
+                return "sucChua";  // ⭐ Ánh xạ sang sucChua (sức chứa)
+            default:
+                return "maPhong";
+        }
+    }
+
     // === PUBLIC METHODS (only DTO) ===
 
     public List<RoomSummaryDTO> getAllSummaries() {
@@ -43,10 +65,15 @@ public class RoomService {
                 .collect(Collectors.toList());
     }
 
+    // ⭐ SỬA METHOD NÀY - THÊM ÁNH XẠ SORT
     public Page<RoomSummaryDTO> searchAndFilter(RoomFilterDTO filterDTO) {
         Specification<Room> spec = RoomSpecification.filter(filterDTO);
+        
+        // Ánh xạ sort field từ DTO sang Entity
+        String sortBy = mapSortField(filterDTO.getSortBy());
+        
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
-                            filterDTO.getSortBy());
+                            sortBy);
         Pageable pageable = PageRequest.of(
             filterDTO.getPage(),
             filterDTO.getSize(),
@@ -109,7 +136,6 @@ public class RoomService {
 
         s.setRoom(r);
         studentRepo.save(s);
-        // Lấy lại phòng sau khi thay đổi
         r = getRoomEntityById(roomId);
         return roomMapper.toDetailDTO(r);
     }
@@ -130,14 +156,12 @@ public class RoomService {
                 .collect(Collectors.toList());
     }
 
-    // === INTERNAL METHOD (for StudentService only) ===
-    // Trả về Entity, không public qua Controller
+    // === INTERNAL METHOD ===
     public Room getRoomEntityById(Integer id) {
         return repo.findById(id)
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
     }
 
-    // Thêm vào RoomService.java
     public List<RoomSummaryDTO> getRoomsWithoutToaNha() {
         return repo.findAll().stream()
                 .filter(room -> room.getToaNha() == null)
@@ -145,7 +169,6 @@ public class RoomService {
                 .collect(Collectors.toList());
     }
 
-    // Thêm vào RoomService.java
     public Room saveRoom(Room room) {
         return repo.save(room);
     }

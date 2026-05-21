@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class HopDongFilterDTO {
+    private Integer searchMaHopDong;
     private String searchStudentName;
     private String searchStudentMssv;
     private Integer searchRoomMaPhong;

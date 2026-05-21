@@ -38,6 +38,30 @@ public class HopDongService {
         this.mapper = mapper;
     }
 
+    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
+    private String mapSortField(String sortBy) {
+        if (sortBy == null) return "maHopDong";
+        
+        switch (sortBy) {
+            case "maHopDong":
+                return "maHopDong";
+            case "studentName":
+                return "student.name";
+            case "studentMssv":
+                return "student.mssv";
+            case "roomMaPhong":
+                return "room.maPhong";
+            case "ngayBatDau":
+                return "ngayBatDau";
+            case "ngayKetThuc":
+                return "ngayKetThuc";
+            case "trangThai":
+                return "trangThai";
+            default:
+                return "maHopDong";
+        }
+    }
+
     public List<HopDongSummaryDTO> getAllSummaries() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
@@ -53,10 +77,15 @@ public class HopDongService {
         return list.stream().map(mapper::toSummaryDTO).collect(Collectors.toList());
     }
 
+    // ⭐ SỬA METHOD NÀY - THÊM ÁNH XẠ SORT
     public Page<HopDongSummaryDTO> searchAndFilter(HopDongFilterDTO filterDTO) {
         Specification<HopDong> spec = HopDongSpecification.filter(filterDTO);
+        
+        // Ánh xạ sort field từ DTO sang Entity
+        String sortBy = mapSortField(filterDTO.getSortBy());
+        
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
-                filterDTO.getSortBy());
+                sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         Page<HopDong> page = repo.findAll(spec, pageable);
         return page.map(mapper::toSummaryDTO);
