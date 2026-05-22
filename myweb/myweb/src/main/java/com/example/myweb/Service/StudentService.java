@@ -40,18 +40,35 @@ public class StudentService {
         this.studentMapper = studentMapper;
     }
 
+    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
+    private String mapSortField(String sortBy) {
+        if (sortBy == null) return "mssv";
+        
+        switch (sortBy) {
+            case "mssv":
+                return "mssv";
+            case "name":
+                return "name";
+            case "className":
+                return "className";  // ⭐ THÊM DÒNG NÀY
+            case "maPhong":
+                return "room.maPhong";
+            default:
+                return "mssv";
+        }
+    }
+
     public List<StudentSummaryDTO> getAll() {
         return studentRepository.findAll().stream()
             .map(studentMapper::toSummaryDTO)
             .collect(Collectors.toList());
     }
 
-    // ⭐ SỬA: PHÂN QUYỀN - USER CHỈ XEM CHÍNH MÌNH
+    // ⭐ SỬA METHOD NÀY - THÊM ÁNH XẠ SORT
     public Page<StudentSummaryDTO> searchAndFilter(StudentFilterDTO filterDTO) {
         // Nếu không phải admin, chỉ lấy thông tin của chính user đó
         if (!isAdmin()) {
             String currentUsername = getCurrentUsername();
-            // Lấy student theo username
             Student currentStudent = studentRepository.findByAccount_Username(currentUsername)
                     .orElse(null);
             if (currentStudent != null) {
@@ -62,8 +79,12 @@ public class StudentService {
         }
         
         Specification<Student> spec = StudentSpecification.filter(filterDTO);
+        
+        // ⭐ ÁNH XẠ SORT FIELD
+        String sortBy = mapSortField(filterDTO.getSortBy());
+        
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
-                            filterDTO.getSortBy());
+                            sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         Page<Student> studentPage = studentRepository.findAll(spec, pageable);
         return studentPage.map(studentMapper::toSummaryDTO);
@@ -85,7 +106,6 @@ public class StudentService {
         Student student = studentRepository.findById(mssv)
             .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
         
-        // Kiểm tra quyền
         if (!isAdmin()) {
             String currentUser = getCurrentUsername();
             Account account = student.getAccount();
@@ -218,7 +238,6 @@ public class StudentService {
         return studentMapper.toDetailDTO(student);
     }
 
-    // ⭐ ADMIN RESET MẬT KHẨU CHO SINH VIÊN
     @Transactional
     public void resetPassword(String mssv, String newPassword) {
         if (!isAdmin()) {
@@ -231,7 +250,6 @@ public class StudentService {
         accountRepository.save(account);
     }
     
-    // ⭐ SINH VIÊN TỰ ĐỔI MẬT KHẨU
     @Transactional
     public void changePassword(String oldPassword, String newPassword) {
         String username = getCurrentUsername();

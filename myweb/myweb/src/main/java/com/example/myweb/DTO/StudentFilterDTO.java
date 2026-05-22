@@ -6,10 +6,8 @@ import lombok.Data;
 public class StudentFilterDTO {
     private String searchName;
     private String searchMssv;
-    private Integer maPhong;
-    private Double minGia;
-    private Double maxGia;
-    private String trangThai;
+    private Integer searchIdRoom;
+    private String searchClass;
     private Integer page = 0;
     private Integer size = 10;
     private String sortBy = "mssv";

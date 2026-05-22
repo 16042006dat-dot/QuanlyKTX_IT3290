@@ -27,10 +27,8 @@ public class StudentController {
     public Page<StudentSummaryDTO> search(
             @RequestParam(required = false) String searchName,
             @RequestParam(required = false) String searchMssv,
-            @RequestParam(required = false) Integer maPhong,
-            @RequestParam(required = false) Double minGia,
-            @RequestParam(required = false) Double maxGia,
-            @RequestParam(required = false) String trangThai,
+            @RequestParam(required = false) Integer searchIdRoom,
+            @RequestParam(required = false) String searchClass,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
             @RequestParam(defaultValue = "mssv") String sortBy,
@@ -39,10 +37,8 @@ public class StudentController {
         StudentFilterDTO filterDTO = new StudentFilterDTO();
         filterDTO.setSearchName(searchName);
         filterDTO.setSearchMssv(searchMssv);
-        filterDTO.setMaPhong(maPhong);
-        filterDTO.setMinGia(minGia);
-        filterDTO.setMaxGia(maxGia);
-        filterDTO.setTrangThai(trangThai);
+        filterDTO.setSearchIdRoom(searchIdRoom);
+        filterDTO.setSearchClass(searchClass);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);

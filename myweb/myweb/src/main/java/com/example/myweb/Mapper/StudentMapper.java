@@ -12,7 +12,6 @@ public interface StudentMapper {
 
     // ⭐ THÊM mapping tenPhong
     @Mapping(target = "maPhong", source = "room.maPhong")
-    @Mapping(target = "tenPhong", source = "room.tenPhong")  // ⭐ THÊM DÒNG NÀY
     StudentSummaryDTO toSummaryDTO(Student student);
 
     @Mapping(target = "maPhong", source = "room.maPhong")

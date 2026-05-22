@@ -21,10 +21,16 @@ public class StudentSpecification {
                     cb.like(cb.lower(root.get("mssv")), "%" + filterDTO.getSearchMssv().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getMaPhong() != null) {
+            if (filterDTO.getSearchIdRoom() != null) {
                 predicate = cb.and(predicate,
-                    cb.equal(root.get("room").get("maPhong"), filterDTO.getMaPhong()));
+                    cb.equal(root.get("room").get("maPhong"), filterDTO.getSearchIdRoom()));
             }
+
+            if (filterDTO.getSearchClass() != null && !filterDTO.getSearchClass().trim().isEmpty()) {
+                predicate = cb.and(predicate,
+                    cb.like(cb.lower(root.get("className")), "%" + filterDTO.getSearchClass().toLowerCase() + "%"));
+            }
+
             return predicate;
         };
     }
