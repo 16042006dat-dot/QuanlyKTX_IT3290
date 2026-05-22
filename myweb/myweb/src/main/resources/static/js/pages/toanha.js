@@ -14,6 +14,7 @@ let sortBy = "maToa";
 let sortDir = "asc";
 let searchTenToa = "";
 let searchNguoiQuanLy = "";
+let searchMaToa = "";
 
 async function init() {
     const template = document.getElementById("toanha-template");
@@ -74,6 +75,7 @@ function initEvents() {
         searchBtn.onclick = () => {
             searchTenToa = document.getElementById("searchTenToa")?.value || "";
             searchNguoiQuanLy = document.getElementById("searchNguoiQuanLy")?.value || "";
+            searchMaToa = document.getElementById("searchMaToa")?.value || "";
             currentPage = 0;
             loadData();
         };
@@ -118,7 +120,7 @@ async function loadData() {
             sortBy: sortBy,
             sortDir: sortDir
         };
-
+        if(searchMaToa) params.maToa = searchMaToa;
         if (searchTenToa) params.searchTenToa = searchTenToa;
         if (searchNguoiQuanLy) params.nguoiQuanLy = searchNguoiQuanLy;
 
@@ -153,9 +155,9 @@ async function loadData() {
                 <tr style="border-bottom: 1px solid #eee">
                     <td style="padding:12px"><b>${escapeHtml(tn.maToa)}</b></td>
                     <td style="padding:12px">${escapeHtml(tn.tenToa)}</td>
-                    <td style="padding:12px">${escapeHtml(tn.soTang)}</td>
+                    <td style="padding:12px">${escapeHtml(tn.soTang || 0)}</td>
                     <td style="padding:12px">${escapeHtml(tn.nguoiQuanLy || 'N/A')}</td>
-                    <td style="padding:12px">${escapeHtml(tn.soPhong || 0)}</td>
+                    <td style="padding:12px">${tn.soPhong !== undefined && tn.soPhong !== null ? tn.soPhong : 0}</td>
                     <td style="padding:12px; text-align:center">${actionButtons}</td>
                 </tr>
             `;

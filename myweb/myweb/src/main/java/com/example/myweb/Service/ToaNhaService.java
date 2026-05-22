@@ -23,27 +23,51 @@ public class ToaNhaService {
     private final ToaNhaRepository toaNhaRepository;
     private final NhanVienService nhanVienService;
     private final ToaNhaMapper toaNhaMapper;
-    private final RoomService roomservice;
+    private final RoomService roomService;  // ⭐ SỬA TÊN: roomservice → roomService
 
     public ToaNhaService(ToaNhaRepository toaNhaRepository,
                          NhanVienService nhanVienService,
                          ToaNhaMapper toaNhaMapper,
-                         RoomService roomservice) {
+                         RoomService roomService) {
         this.toaNhaRepository = toaNhaRepository;
         this.nhanVienService = nhanVienService;
         this.toaNhaMapper = toaNhaMapper;
-        this.roomservice = roomservice;
+        this.roomService = roomService;
     }
 
     private boolean isAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
         return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
+    private String mapSortField(String sortBy) {
+        if (sortBy == null) return "maToa";
+        
+        switch (sortBy) {
+            case "maToa":
+                return "maToa";
+            case "tenToa":
+                return "tenToa";
+            case "soTang":
+                return "soTang";
+            case "nguoiQuanLy":
+                return "quanLy.fullName"; 
+            default:
+                return "maToa";
+        }
+    }
+
+    // ⭐ SỬA METHOD NÀY - THÊM ÁNH XẠ SORT
     public Page<ToaNhaSummaryDTO> searchAndFilter(ToaNhaFilterDTO filterDTO) {
         Specification<ToaNha> spec = ToaNhaSpecification.filter(filterDTO);
+        
+        // Ánh xạ sort field từ DTO sang Entity
+        String sortBy = mapSortField(filterDTO.getSortBy());
+        
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
-                            filterDTO.getSortBy());
+                            sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         Page<ToaNha> page = toaNhaRepository.findAll(spec, pageable);
         return page.map(toaNhaMapper::toSummaryDTO);
@@ -101,19 +125,18 @@ public class ToaNhaService {
         toaNhaRepository.delete(toaNha);
     }
 
-    // Thêm vào ToaNhaService.java
     @Transactional
     public ToaNhaDetailDTO addRoom(Integer toaNhaId, Integer roomId) {
         ToaNha toaNha = toaNhaRepository.findById(toaNhaId)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
-        Room room = roomservice.getRoomEntityById(roomId);
+        Room room = roomService.getRoomEntityById(roomId);
         
         if (room.getToaNha() != null) {
             throw new AppException("Phòng đã thuộc tòa nhà khác");
         }
         
         room.setToaNha(toaNha);
-        roomservice.saveRoom(room);
+        roomService.saveRoom(room);
         
         return toaNhaMapper.toDetailDTO(toaNha);
     }
@@ -122,10 +145,10 @@ public class ToaNhaService {
     public ToaNhaDetailDTO removeRoom(Integer toaNhaId, Integer roomId) {
         ToaNha toaNha = toaNhaRepository.findById(toaNhaId)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
-        Room room = roomservice.getRoomEntityById(roomId);
+        Room room = roomService.getRoomEntityById(roomId);
         
         room.setToaNha(null);
-        roomservice.saveRoom(room);
+        roomService.saveRoom(room);
         
         return toaNhaMapper.toDetailDTO(toaNha);
     }

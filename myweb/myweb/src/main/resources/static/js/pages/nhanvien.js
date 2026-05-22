@@ -14,6 +14,7 @@ let sortBy = "maNv";
 let sortDir = "asc";
 let searchTen = "";
 let filterChucVu = "";
+let searchMaNv = "";
 
 async function init() {
     const template = document.getElementById("nhanvien-template");
@@ -72,6 +73,7 @@ function initEvents() {
     const searchBtn = document.getElementById("searchBtn");
     if (searchBtn) {
         searchBtn.onclick = () => {
+            searchMaNv = document.getElementById("searchMaNv")?.value || "";
             searchTen = document.getElementById("searchTen")?.value || "";
             filterChucVu = document.getElementById("filterChucVu")?.value || "";
             currentPage = 0;
@@ -120,6 +122,7 @@ async function loadData() {
         };
 
         if (searchTen) params.searchTen = searchTen;
+        if (searchMaNv) params.searchMaNv = searchMaNv;
         if (filterChucVu) params.chucVu = filterChucVu;
 
         const response = await api.getWithParams("/nhan-vien/search", params);
@@ -173,6 +176,8 @@ function openModalAdd() {
     editId = null;
     document.getElementById("modalTitle").innerText = "Thêm nhân viên mới";
     document.getElementById("nvForm").reset();
+    document.getElementById("maNv").disabled = false;
+    document.getElementById("maNv").value = "";
     document.getElementById("nvModal").style.display = "flex";
 }
 
@@ -183,9 +188,9 @@ window.editNhanVien = async (id) => {
         isEditMode = true;
         editId = id;
         document.getElementById("modalTitle").innerText = "Cập nhật nhân viên #" + nv.maNv;
-        document.getElementById("hoNv").value = nv.hoNv || "";
-        document.getElementById("tenDemNv").value = nv.tenDemNv || "";
-        document.getElementById("tenNv").value = nv.tenNv || "";
+        document.getElementById("maNv").value = nv.maNv;
+        document.getElementById("maNv").disabled = true;
+        document.getElementById("fullName").value = nv.fullName || "";
         document.getElementById("chucVu").value = nv.chucVu || "";
         document.getElementById("maNguoiPhuTrach").value = nv.nguoiPhuTrach?.maNv || "";
         document.getElementById("soDienThoais").value = (nv.soDienThoais || []).join(", ");
@@ -248,17 +253,30 @@ async function saveNhanVien(e) {
     if (!isUserAdmin) return;
 
     const formData = {
-        hoNv: document.getElementById("hoNv").value,
-        tenDemNv: document.getElementById("tenDemNv").value,
-        tenNv: document.getElementById("tenNv").value,
+        maNv: document.getElementById("maNv").value ? Number(document.getElementById("maNv").value) : null,
+        fullName: document.getElementById("fullName").value,
         chucVu: document.getElementById("chucVu").value,
         maNguoiPhuTrach: document.getElementById("maNguoiPhuTrach").value ? Number(document.getElementById("maNguoiPhuTrach").value) : null,
         soDienThoais: document.getElementById("soDienThoais").value.split(",").map(s => s.trim()).filter(s => s)
     };
 
+    if (!formData.maNv) {
+        showError("Vui lòng nhập mã nhân viên");
+        return;
+    }
+    if (!formData.fullName) {
+        showError("Vui lòng nhập họ tên");
+        return;
+    }
+    if (!formData.chucVu) {
+        showError("Vui lòng chọn chức vụ");
+        return;
+    }
+
     try {
         showLoading();
         if (isEditMode && editId) {
+            delete formData.maNv;
             await api.put(`/nhan-vien/${editId}`, formData);
             showSuccess("Cập nhật nhân viên thành công!");
         } else {
@@ -268,7 +286,11 @@ async function saveNhanVien(e) {
         window.closeModal();
         await loadData();
     } catch (err) {
-        showError("Lỗi: " + err.message);
+        let errorMsg = err.message;
+        if (errorMsg.includes("NHAN_VIEN_EXISTS") || errorMsg.includes("Duplicate entry")) {
+            errorMsg = "Mã nhân viên đã tồn tại!";
+        }
+        showError("Lỗi: " + errorMsg);
     } finally {
         hideLoading();
     }

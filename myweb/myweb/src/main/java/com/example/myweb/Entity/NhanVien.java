@@ -15,12 +15,10 @@ import java.util.List;
 public class NhanVien {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // ⭐ BỎ @GeneratedValue - user tự nhập mã
     private Integer maNv;
 
-    private String hoNv;
-    private String tenDemNv;
-    private String tenNv;
+    private String fullName;
     private String chucVu;
 
     @ManyToOne
@@ -38,15 +36,8 @@ public class NhanVien {
     @Column(name = "sdt_nv")
     private List<String> soDienThoais = new ArrayList<>();
 
-    // Helper method - thêm nhân viên cấp dưới
     public void addNhanVienCapDuoi(NhanVien nv) {
         nhanVienDuocQuanLy.add(nv);
         nv.setNguoiPhuTrach(this);
-    }
-
-    public String getFullName() {
-        return (hoNv != null ? hoNv : "") + " " + 
-               (tenDemNv != null ? tenDemNv : "") + " " + 
-               (tenNv != null ? tenNv : "").trim();
     }
 }

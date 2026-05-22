@@ -21,6 +21,7 @@ public class ToaNhaController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<ToaNhaSummaryDTO> search(
+            @RequestParam(required = false) Integer maToa,
             @RequestParam(required = false) String searchTenToa,
             @RequestParam(required = false) String nguoiQuanLy,
             @RequestParam(defaultValue = "0") Integer page,
@@ -29,6 +30,7 @@ public class ToaNhaController {
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         ToaNhaFilterDTO filterDTO = new ToaNhaFilterDTO();
+        filterDTO.setSearchmaToa(maToa);
         filterDTO.setSearchTenToa(searchTenToa);
         filterDTO.setNguoiQuanLy(nguoiQuanLy);
         filterDTO.setPage(page);

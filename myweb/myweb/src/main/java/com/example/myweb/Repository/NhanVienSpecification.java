@@ -10,11 +10,14 @@ public class NhanVienSpecification {
     public static Specification<NhanVien> filter(NhanVienFilterDTO filterDTO) {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
+            
+            if (filterDTO.getSearchMaNv() != null && !filterDTO.getSearchMaNv().isEmpty()) {
+                predicate = cb.and(predicate, cb.equal(root.get("maNv"), filterDTO.getSearchMaNv()));
+            }
 
             if (filterDTO.getSearchTen() != null && !filterDTO.getSearchTen().isEmpty()) {
-                Predicate ho = cb.like(cb.lower(root.get("hoNv")), "%" + filterDTO.getSearchTen().toLowerCase() + "%");
-                Predicate ten = cb.like(cb.lower(root.get("tenNv")), "%" + filterDTO.getSearchTen().toLowerCase() + "%");
-                predicate = cb.and(predicate, cb.or(ho, ten));
+                predicate = cb.and(predicate, 
+                    cb.like(cb.lower(root.get("fullName")), "%" + filterDTO.getSearchTen().toLowerCase() + "%"));
             }
 
             if (filterDTO.getChucVu() != null && !filterDTO.getChucVu().isEmpty()) {

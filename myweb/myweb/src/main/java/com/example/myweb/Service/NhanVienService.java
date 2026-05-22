@@ -27,6 +27,17 @@ public class NhanVienService {
         this.nhanVienMapper = nhanVienMapper;
     }
 
+    private String mapSortField(String sortBy) {
+        if (sortBy == null) return "maNv";
+        switch (sortBy) {
+            case "maNv": return "maNv";
+            case "fullName": return "fullName";
+            case "chucVu": return "chucVu";
+            case "nguoiPhuTrachName": return "nguoiPhuTrach.fullName";
+            default: return "maNv";
+        }
+    }
+
     private boolean isAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
@@ -34,8 +45,8 @@ public class NhanVienService {
 
     public Page<NhanVienSummaryDTO> searchAndFilter(NhanVienFilterDTO filterDTO) {
         Specification<NhanVien> spec = NhanVienSpecification.filter(filterDTO);
-        Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
-                            filterDTO.getSortBy());
+        String sortBy = mapSortField(filterDTO.getSortBy());
+        Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         Page<NhanVien> page = nhanVienRepository.findAll(spec, pageable);
         return page.map(nhanVienMapper::toSummaryDTO);
@@ -49,9 +60,16 @@ public class NhanVienService {
 
     @Transactional
     public NhanVienDetailDTO create(NhanVienCreateDTO createDTO) {
+        // ⭐ KIỂM TRA MÃ NHÂN VIÊN ĐÃ TỒN TẠI
+        if (nhanVienRepository.existsById(createDTO.getMaNv())) {
+            throw new AppException("Mã nhân viên đã tồn tại");
+        }
+        
         NhanVien nv = nhanVienMapper.toEntity(createDTO);
         
-        // Set người phụ trách
+        // ⭐ DEBUG: In ra để kiểm tra
+        System.out.println("Creating NhanVien with maNv: " + nv.getMaNv());
+        
         if (createDTO.getMaNguoiPhuTrach() != null) {
             NhanVien nguoiPhuTrach = nhanVienRepository.findById(createDTO.getMaNguoiPhuTrach())
                     .orElseThrow(() -> new AppException("NGUOI_PHU_TRACH_NOT_FOUND"));
@@ -71,7 +89,9 @@ public class NhanVienService {
         NhanVien nv = nhanVienRepository.findById(id)
                 .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
         
-        nhanVienMapper.updateEntity(updateDTO, nv);
+        nv.setFullName(updateDTO.getFullName());
+        nv.setChucVu(updateDTO.getChucVu());
+        nv.setSoDienThoais(updateDTO.getSoDienThoais());
         
         if (updateDTO.getMaNguoiPhuTrach() != null) {
             NhanVien nguoiPhuTrach = nhanVienRepository.findById(updateDTO.getMaNguoiPhuTrach())
@@ -94,7 +114,6 @@ public class NhanVienService {
         NhanVien nv = nhanVienRepository.findById(id)
                 .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
         
-        // Kiểm tra có nhân viên cấp dưới không
         if (!nv.getNhanVienDuocQuanLy().isEmpty()) {
             throw new AppException("Không thể xóa nhân viên đang quản lý người khác");
         }
@@ -102,11 +121,8 @@ public class NhanVienService {
         nhanVienRepository.delete(nv);
     }
 
-    // Helper method
     public NhanVien getNhanVienEntityById(Integer id) {
         return nhanVienRepository.findById(id)
                 .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
     }
-
-    
 }

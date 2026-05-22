@@ -21,6 +21,7 @@ public class NhanVienController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<NhanVienSummaryDTO> search(
+            @RequestParam(required = false) String searchMaNv,
             @RequestParam(required = false) String searchTen,
             @RequestParam(required = false) String chucVu,
             @RequestParam(required = false) Integer maNguoiPhuTrach,
@@ -30,6 +31,7 @@ public class NhanVienController {
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         NhanVienFilterDTO filterDTO = new NhanVienFilterDTO();
+        filterDTO.setSearchMaNv(searchMaNv);
         filterDTO.setSearchTen(searchTen);
         filterDTO.setChucVu(chucVu);
         filterDTO.setMaNguoiPhuTrach(maNguoiPhuTrach);

@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class NhanVienFilterDTO {
+    private String searchMaNv;
     private String searchTen;
     private String chucVu;
     private Integer maNguoiPhuTrach;

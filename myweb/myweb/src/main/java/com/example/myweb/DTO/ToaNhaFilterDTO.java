@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class ToaNhaFilterDTO {
+    private Integer searchmaToa;
     private String searchTenToa;
     private String nguoiQuanLy;
     
