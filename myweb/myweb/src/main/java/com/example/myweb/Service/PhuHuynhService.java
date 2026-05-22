@@ -37,13 +37,23 @@ public class PhuHuynhService {
 
     private boolean isAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
         return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    private String mapSortField(String sortBy) {
+        if (sortBy == null) return "maPh";
+        switch (sortBy) {
+            case "maPh": return "maPh";
+            case "fullName": return "fullName";
+            default: return "maPh";
+        }
     }
 
     public Page<PhuHuynhSummaryDTO> searchAndFilter(PhuHuynhFilterDTO filterDTO) {
         Specification<PhuHuynh> spec = PhuHuynhSpecification.filter(filterDTO);
-        Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
-                            filterDTO.getSortBy());
+        String sortBy = mapSortField(filterDTO.getSortBy());
+        Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         Page<PhuHuynh> page = phuHuynhRepository.findAll(spec, pageable);
         return page.map(phuHuynhMapper::toSummaryDTO);
@@ -61,25 +71,11 @@ public class PhuHuynhService {
             throw new AppException("Chỉ admin mới có quyền tạo phụ huynh");
         }
 
+        if (phuHuynhRepository.existsById(createDTO.getMaPh())) {
+            throw new AppException("Mã phụ huynh đã tồn tại");
+        }
+
         PhuHuynh ph = phuHuynhMapper.toEntity(createDTO);
-
-        // Thêm danh sách sinh viên (con)
-        List<Student> students = new ArrayList<>();
-        for (String mssv : createDTO.getStudentMssvs()) {
-            Student student = studentService.getStudentEntityById(mssv);
-            
-            // Kiểm tra sinh viên đã có phụ huynh chưa
-            if (student.getPhuHuynh() != null) {
-                throw new AppException("Sinh viên " + mssv + " đã có phụ huynh");
-            }
-            students.add(student);
-        }
-        
-        ph.setStudents(students);
-        for (Student student : students) {
-            student.setPhuHuynh(ph);
-        }
-
         PhuHuynh saved = phuHuynhRepository.save(ph);
         return phuHuynhMapper.toDetailDTO(saved);
     }
@@ -98,22 +94,6 @@ public class PhuHuynhService {
         ph.setNgheNghiep(updateDTO.getNgheNghiep());
         ph.setSoDienThoais(updateDTO.getSoDienThoais());
 
-        // Cập nhật danh sách con
-        // Xóa quan hệ cũ
-        for (Student student : ph.getStudents()) {
-            student.setPhuHuynh(null);
-        }
-        ph.getStudents().clear();
-
-        // Thêm quan hệ mới
-        for (String mssv : updateDTO.getStudentMssvs()) {
-            Student student = studentService.getStudentEntityById(mssv);
-            if (student.getPhuHuynh() != null && !student.getPhuHuynh().getMaPh().equals(id)) {
-                throw new AppException("Sinh viên " + mssv + " đã có phụ huynh khác");
-            }
-            ph.addStudent(student);
-        }
-
         PhuHuynh saved = phuHuynhRepository.save(ph);
         return phuHuynhMapper.toDetailDTO(saved);
     }
@@ -127,11 +107,45 @@ public class PhuHuynhService {
         PhuHuynh ph = phuHuynhRepository.findById(id)
                 .orElseThrow(() -> new AppException("PHU_HUYNH_NOT_FOUND"));
 
-        // Xóa quan hệ với sinh viên
         for (Student student : ph.getStudents()) {
             student.setPhuHuynh(null);
+            studentService.saveStudent(student);
         }
 
         phuHuynhRepository.delete(ph);
+    }
+
+    // ⭐ THÊM CON
+    @Transactional
+    public PhuHuynhDetailDTO addStudent(Integer phId, String studentMssv) {
+        PhuHuynh ph = phuHuynhRepository.findById(phId)
+                .orElseThrow(() -> new AppException("PHU_HUYNH_NOT_FOUND"));
+        Student student = studentService.getStudentEntityById(studentMssv);
+
+        if (student.getPhuHuynh() != null) {
+            throw new AppException("Sinh viên đã có phụ huynh khác");
+        }
+
+        ph.addStudent(student);
+        studentService.saveStudent(student);
+
+        return phuHuynhMapper.toDetailDTO(ph);
+    }
+
+    // ⭐ GỠ CON
+    @Transactional
+    public PhuHuynhDetailDTO removeStudent(Integer phId, String studentMssv) {
+        PhuHuynh ph = phuHuynhRepository.findById(phId)
+                .orElseThrow(() -> new AppException("PHU_HUYNH_NOT_FOUND"));
+        Student student = studentService.getStudentEntityById(studentMssv);
+
+        if (student.getPhuHuynh() == null || !student.getPhuHuynh().getMaPh().equals(phId)) {
+            throw new AppException("Sinh viên không thuộc phụ huynh này");
+        }
+
+        ph.removeStudent(student);
+        studentService.saveStudent(student);
+
+        return phuHuynhMapper.toDetailDTO(ph);
     }
 }

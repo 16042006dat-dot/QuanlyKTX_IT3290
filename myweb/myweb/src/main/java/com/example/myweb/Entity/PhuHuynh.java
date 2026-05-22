@@ -15,14 +15,13 @@ import java.util.List;
 public class PhuHuynh {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // ⭐ BỎ @GeneratedValue - user tự nhập mã
     private Integer maPh;
 
-    private String fullName;  // ⭐ GỘP HỌ TÊN: "Nguyễn Văn A"
+    private String fullName;
     private String diaChi;
     private String ngheNghiep;
 
-    // ⭐ 1 phụ huynh có nhiều con (nhiều sinh viên)
     @OneToMany(mappedBy = "phuHuynh", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Student> students = new ArrayList<>();
 
@@ -31,7 +30,6 @@ public class PhuHuynh {
     @Column(name = "sdt_ph")
     private List<String> soDienThoais = new ArrayList<>();
 
-    // Helper method
     public void addStudent(Student student) {
         students.add(student);
         student.setPhuHuynh(this);

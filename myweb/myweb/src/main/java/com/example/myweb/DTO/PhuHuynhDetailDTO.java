@@ -9,6 +9,6 @@ public class PhuHuynhDetailDTO {
     private String fullName;
     private String diaChi;
     private String ngheNghiep;
-    private List<StudentSummaryDTO> students;  // ⭐ Danh sách con (sinh viên)
+    private List<StudentSummaryDTO> students;
     private List<String> soDienThoais;
 }

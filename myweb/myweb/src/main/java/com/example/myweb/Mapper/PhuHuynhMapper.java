@@ -11,14 +11,12 @@ import org.mapstruct.ReportingPolicy;
         uses = {StudentMapper.class})
 public interface PhuHuynhMapper {
 
-    @Mapping(target = "soCon", expression = "java(ph.getStudents() != null ? ph.getStudents().size() : 0)")
-    @Mapping(target = "danhSachCon", expression = "java(ph.getStudents() != null ? ph.getStudents().stream().map(s -> s.getName()).collect(java.util.stream.Collectors.joining(\", \")) : \"\")")
+    // Summary chỉ có mã và tên
     PhuHuynhSummaryDTO toSummaryDTO(PhuHuynh ph);
 
     @Mapping(target = "students", source = "students")
     PhuHuynhDetailDTO toDetailDTO(PhuHuynh ph);
 
-    @Mapping(target = "maPh", ignore = true)
     @Mapping(target = "students", ignore = true)
     PhuHuynh toEntity(PhuHuynhCreateDTO dto);
 

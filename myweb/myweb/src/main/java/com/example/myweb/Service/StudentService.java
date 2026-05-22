@@ -248,4 +248,10 @@ public class StudentService {
         return studentRepository.findById(mssv)
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
     }
+
+    // Trong StudentService.java, thêm method này:
+    @Transactional
+    public Student saveStudent(Student student) {
+        return studentRepository.save(student);
+    }
 }

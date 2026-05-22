@@ -81,4 +81,18 @@ public class PhuHuynhController {
     public void delete(@PathVariable Integer id) {
         phuHuynhService.delete(id);
     }
+
+    // ⭐ THÊM CON
+    @PostMapping("/{id}/add-student/{mssv}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public PhuHuynhDetailDTO addStudent(@PathVariable Integer id, @PathVariable String mssv) {
+        return phuHuynhService.addStudent(id, mssv);
+    }
+
+    // ⭐ GỠ CON
+    @DeleteMapping("/{id}/remove-student/{mssv}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public PhuHuynhDetailDTO removeStudent(@PathVariable Integer id, @PathVariable String mssv) {
+        return phuHuynhService.removeStudent(id, mssv);
+    }
 }

@@ -124,8 +124,7 @@ async function loadData() {
         }
 
         if (!data || data.length === 0) {
-            const colSpan = isUserAdmin ? 5 : 4;
-            tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:20px">Không có phụ huynh nào</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:20px">Không có phụ huynh nào</td></tr>`;
             return;
         }
 
@@ -141,10 +140,8 @@ async function loadData() {
                 <tr style="border-bottom: 1px solid #eee">
                     <td style="padding:12px"><b>${escapeHtml(ph.maPh)}</b></td>
                     <td style="padding:12px">${escapeHtml(ph.fullName)}</td>
-                    <td style="padding:12px">${ph.soCon || 0}</td>
-                    <td style="padding:12px">${escapeHtml(ph.danhSachCon || '---')}</td>
                     <td style="padding:12px; text-align:center">${actionButtons}</td>
-                </td>
+                </tr>
             `;
         }).join("");
     } catch (err) {
@@ -160,6 +157,8 @@ function openModalAdd() {
     editId = null;
     document.getElementById("modalTitle").innerText = "Thêm phụ huynh mới";
     document.getElementById("phForm").reset();
+    document.getElementById("maPh").disabled = false;
+    document.getElementById("maPh").value = "";
     document.getElementById("phModal").style.display = "flex";
 }
 
@@ -170,10 +169,11 @@ window.editPhuHuynh = async (id) => {
         isEditMode = true;
         editId = id;
         document.getElementById("modalTitle").innerText = "Cập nhật phụ huynh #" + ph.maPh;
+        document.getElementById("maPh").value = ph.maPh;
+        document.getElementById("maPh").disabled = true;
         document.getElementById("fullName").value = ph.fullName || "";
         document.getElementById("diaChi").value = ph.diaChi || "";
         document.getElementById("ngheNghiep").value = ph.ngheNghiep || "";
-        document.getElementById("studentMssvs").value = (ph.students || []).map(s => s.mssv).join(", ");
         document.getElementById("soDienThoais").value = (ph.soDienThoais || []).join(", ");
         document.getElementById("phModal").style.display = "flex";
     } catch (err) {
@@ -185,43 +185,121 @@ window.viewDetail = async (id) => {
     try {
         showLoading();
         const ph = await api.get(`/phu-huynh/${id}`);
-
+        
+        // Lấy danh sách sinh viên chưa có phụ huynh
+        const allStudents = await api.get("/students/search?page=0&size=100");
+        const availableStudents = (allStudents.content || []).filter(s => !s.phuHuynh);
+        
         const detailContent = document.getElementById("detailContent");
-        if (detailContent) {
-            let conHtml = '';
-            if (ph.students && ph.students.length > 0) {
-                conHtml = `
-                    <div style="margin-top: 15px;">
-                        <h4>📋 Danh sách con</h4>
-                        <table style="width:100%; border-collapse:collapse;">
-                            <thead><tr><th style="text-align:left">MSSV</th><th style="text-align:left">Họ tên</th><th style="text-align:left">Lớp</th><th style="text-align:left">Phòng</th></tr></thead>
-                            <tbody>
-                                ${ph.students.map(s => `
-                                    <tr><td>${escapeHtml(s.mssv)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.className)}</td><td>${escapeHtml(s.tenPhong || '---')}</td></tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                `;
-            }
-
-            detailContent.innerHTML = `
-                <div class="detail-info">
-                    <p><strong>Mã phụ huynh:</strong> ${ph.maPh}</p>
-                    <p><strong>Họ tên:</strong> ${escapeHtml(ph.fullName)}</p>
-                    <p><strong>Địa chỉ:</strong> ${escapeHtml(ph.diaChi || '---')}</p>
-                    <p><strong>Nghề nghiệp:</strong> ${escapeHtml(ph.ngheNghiep || '---')}</p>
-                    <p><strong>Số điện thoại:</strong> ${(ph.soDienThoais || []).join(", ") || '---'}</p>
-                    <p><strong>Số con:</strong> ${ph.students?.length || 0}</p>
-                </div>
-                ${conHtml}
-            `;
-        }
-
-        document.getElementById("detailModalTitle").innerText = `Chi tiết phụ huynh #${ph.maPh}`;
+        const studentsContent = document.getElementById("studentsContent");
+        
+        if (!detailContent || !studentsContent) return;
+        
+        // Tab thông tin
+        detailContent.innerHTML = `
+            <div class="detail-info">
+                <p><strong>Mã phụ huynh:</strong> ${ph.maPh}</p>
+                <p><strong>Họ tên:</strong> ${escapeHtml(ph.fullName)}</p>
+                <p><strong>Địa chỉ:</strong> ${escapeHtml(ph.diaChi || '---')}</p>
+                <p><strong>Nghề nghiệp:</strong> ${escapeHtml(ph.ngheNghiep || '---')}</p>
+                <p><strong>Số điện thoại:</strong> ${(ph.soDienThoais || []).join(", ") || '---'}</p>
+            </div>
+        `;
+        
+        // Tab quản lý con
+        let studentsHtml = `
+            <div style="margin-bottom: 15px; display: flex; gap: 10px; align-items: center;">
+                <select id="selectStudentToAdd" style="flex:1; padding:8px; border:1px solid #ddd; border-radius:4px;">
+                    <option value="">-- Chọn sinh viên để thêm làm con --</option>
+                    ${availableStudents.map(s => `<option value="${s.mssv}">${escapeHtml(s.name)} (MSSV: ${s.mssv}) - ${escapeHtml(s.className)}</option>`).join('')}
+                </select>
+                <button onclick="window.addStudentToPhuHuynh(${ph.maPh})" class="btn-primary" style="padding:8px 15px;">➕ Thêm con</button>
+            </div>
+            <div style="max-height: 400px; overflow-y: auto;">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead><tr><th>MSSV</th><th>Họ tên</th><th>Lớp</th><th>Phòng</th><th style="text-align:center">Thao tác</th></tr></thead>
+                    <tbody id="studentsInPhBody">
+                        ${ph.students && ph.students.length ? ph.students.map(s => `
+                            <tr>
+                                <td>${s.mssv}</td>
+                                <td>${escapeHtml(s.name)}</td>
+                                <td>${escapeHtml(s.className)}</td>
+                                <td>${escapeHtml(s.tenPhong || '---')}</td>
+                                <td style="text-align:center"><button onclick="window.removeStudentFromPhuHuynh(${ph.maPh}, '${s.mssv}')" style="color:#e74c3c; background:none; border:none; cursor:pointer">❌ Gỡ</button></td>
+                            </tr>
+                        `).join('') : '<tr><td colspan="5" style="text-align:center">Chưa có con nào</td></tr>'}
+                    </tbody>
+                </table>
+            </div>
+        `;
+        studentsContent.innerHTML = studentsHtml;
+        
         document.getElementById("detailModal").style.display = "flex";
+        
+        // Tab switching
+        const tabInfo = document.getElementById("tabInfo");
+        const tabStudents = document.getElementById("tabStudents");
+        
+        if (tabInfo && tabStudents) {
+            tabInfo.onclick = () => {
+                tabInfo.classList.add("active");
+                tabStudents.classList.remove("active");
+                detailContent.style.display = "block";
+                studentsContent.style.display = "none";
+            };
+            tabStudents.onclick = () => {
+                tabStudents.classList.add("active");
+                tabInfo.classList.remove("active");
+                detailContent.style.display = "none";
+                studentsContent.style.display = "block";
+            };
+        }
+        
+        detailContent.style.display = "block";
+        studentsContent.style.display = "none";
+        
+        if (!document.getElementById('tab-style')) {
+            const style = document.createElement('style');
+            style.id = 'tab-style';
+            style.textContent = `.tab-btn.active { border-bottom: 2px solid #3498db; color: #3498db; }`;
+            document.head.appendChild(style);
+        }
+        
     } catch (err) {
         showError("Lỗi tải chi tiết: " + err.message);
+    } finally {
+        hideLoading();
+    }
+};
+
+window.addStudentToPhuHuynh = async (phId) => {
+    const studentMssv = document.getElementById("selectStudentToAdd")?.value;
+    if (!studentMssv) return showError("Chọn sinh viên để thêm");
+    try {
+        showLoading();
+        await api.post(`/phu-huynh/${phId}/add-student/${studentMssv}`);
+        showSuccess("Đã thêm con");
+        window.closeDetailModal();
+        await window.viewDetail(phId);
+        await loadData();
+    } catch (err) {
+        showError(err.message);
+    } finally {
+        hideLoading();
+    }
+};
+
+window.removeStudentFromPhuHuynh = async (phId, mssv) => {
+    if (!confirm("Gỡ sinh viên này khỏi phụ huynh?")) return;
+    try {
+        showLoading();
+        await api.delete(`/phu-huynh/${phId}/remove-student/${mssv}`);
+        showSuccess("Đã gỡ con");
+        window.closeDetailModal();
+        await window.viewDetail(phId);
+        await loadData();
+    } catch (err) {
+        showError(err.message);
     } finally {
         hideLoading();
     }
@@ -232,16 +310,26 @@ async function savePhuHuynh(e) {
     if (!isUserAdmin) return;
 
     const formData = {
+        maPh: document.getElementById("maPh").value ? Number(document.getElementById("maPh").value) : null,
         fullName: document.getElementById("fullName").value,
         diaChi: document.getElementById("diaChi").value,
         ngheNghiep: document.getElementById("ngheNghiep").value,
-        studentMssvs: document.getElementById("studentMssvs").value.split(",").map(s => s.trim()).filter(s => s),
         soDienThoais: document.getElementById("soDienThoais").value.split(",").map(s => s.trim()).filter(s => s)
     };
+
+    if (!formData.maPh) {
+        showError("Vui lòng nhập mã phụ huynh");
+        return;
+    }
+    if (!formData.fullName) {
+        showError("Vui lòng nhập họ tên");
+        return;
+    }
 
     try {
         showLoading();
         if (isEditMode && editId) {
+            delete formData.maPh;
             await api.put(`/phu-huynh/${editId}`, formData);
             showSuccess("Cập nhật phụ huynh thành công!");
         } else {
@@ -251,7 +339,11 @@ async function savePhuHuynh(e) {
         window.closeModal();
         await loadData();
     } catch (err) {
-        showError("Lỗi: " + err.message);
+        let errorMsg = err.message;
+        if (errorMsg.includes("exists") || errorMsg.includes("Duplicate")) {
+            errorMsg = "Mã phụ huynh đã tồn tại!";
+        }
+        showError("Lỗi: " + errorMsg);
     } finally {
         hideLoading();
     }
