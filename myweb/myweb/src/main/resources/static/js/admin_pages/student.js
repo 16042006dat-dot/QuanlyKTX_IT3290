@@ -3,7 +3,6 @@ import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.j
 import { checkAuth, renderLayout, isAdmin, getUsername } from "../layout.js";
 
 const isUserAdmin = isAdmin();
-const currentUsername = getUsername();
 let currentPage = 0;
 let pageSize = 10;
 let totalPages = 0;
@@ -16,7 +15,6 @@ let searchIdRoom = "";
 let searchClass = "";
 
 let currentStudent = null;
-let currentMode = "view";
 
 async function init() {
     const template = document.getElementById("student-template");
@@ -73,7 +71,6 @@ function initEvents() {
 }
 
 function openAddPanel() {
-    if (!isUserAdmin) { showError("Bạn không có quyền thêm sinh viên"); return; }
     document.getElementById("detailPanel").style.display = "none";
     currentStudent = null;
     document.getElementById("addStudentForm").reset();
@@ -129,8 +126,8 @@ async function loadStudents() {
         const params = { page: currentPage, size: pageSize, sortBy, sortDir };
         if (searchName) params.searchName = searchName;
         if (searchMssv) params.searchMssv = searchMssv;
-        if (searchIdRoom) params.searchIdRoom = parseInt(searchIdRoom);
-        if (searchClass) params.searchClass = searchClass;
+        if (searchIdRoom) params.maPhong = parseInt(searchIdRoom);
+        if (searchClass) params.className = searchClass;
 
         const result = await api.getWithParams("/students", params);
         totalPages = result.totalPages || 0;
@@ -156,11 +153,9 @@ async function loadStudents() {
             row.querySelector(".student-room").textContent = student.maPhong ? escapeHtml(student.maPhong) : 'Chưa xếp';
             const btnView = row.querySelector(".btn-view");
             btnView.onclick = () => window.viewStudentDetail(student.mssv);
-            if (isUserAdmin) {
-                const btnDelete = row.querySelector(".btn-delete");
-                btnDelete.style.display = "inline-block";
-                btnDelete.onclick = () => window.deleteStudent(student.mssv);
-            }
+            const btnDelete = row.querySelector(".btn-delete");
+            btnDelete.style.display = "inline-block";
+            btnDelete.onclick = () => window.deleteStudent(student.mssv);
             tbody.appendChild(row);
         });
         
@@ -207,7 +202,6 @@ function renderViewMode() {
     detailPanel.innerHTML = '';
     detailPanel.appendChild(clone);
     
-    // Điền dữ liệu
     detailPanel.querySelector('.view-mssv').textContent = escapeHtml(currentStudent.mssv);
     detailPanel.querySelector('.view-name').textContent = escapeHtml(currentStudent.name);
     detailPanel.querySelector('.view-class').textContent = escapeHtml(currentStudent.className);
@@ -217,13 +211,6 @@ function renderViewMode() {
     detailPanel.querySelector('.view-phone').textContent = escapeHtml(currentStudent.sdt || 'N/A');
     detailPanel.querySelector('.view-email').textContent = escapeHtml(currentStudent.email || 'N/A');
     detailPanel.querySelector('.view-room').textContent = currentStudent.maPhong ? escapeHtml(currentStudent.maPhong) : 'Chưa xếp';
-    
-    const canEdit = isUserAdmin || (currentStudent.mssv === currentUsername);
-    const btnEdit = detailPanel.querySelector('.btn-show-edit');
-    const btnChangePwd = detailPanel.querySelector('.btn-show-changepwd');
-    
-    if (btnEdit) btnEdit.style.display = canEdit ? 'inline-block' : 'none';
-    if (btnChangePwd) btnChangePwd.style.display = canEdit ? 'inline-block' : 'none';
     
     detailPanel.querySelector('.btn-show-edit').onclick = () => renderEditMode();
     detailPanel.querySelector('.btn-show-changepwd').onclick = () => renderChangePwdMode();
@@ -241,7 +228,6 @@ function renderEditMode() {
     detailPanel.innerHTML = '';
     detailPanel.appendChild(clone);
     
-    // Điền dữ liệu
     detailPanel.querySelector('.edit-mssv').value = currentStudent.mssv;
     detailPanel.querySelector('.edit-name').value = currentStudent.name || '';
     detailPanel.querySelector('.edit-class').value = currentStudent.className || '';
@@ -328,19 +314,12 @@ async function handleChangePassword(e) {
     
     try {
         showLoading();
-        if (isUserAdmin && currentStudent.mssv !== currentUsername) {
-            await api.put(`/students/${currentStudent.mssv}/reset-password`, { password: newPassword });
-            showSuccess(`Đã reset mật khẩu cho sinh viên ${currentStudent.mssv} thành công!`);
-        } else {
-            await api.put("/students/change-password", { oldPassword: currentPassword, newPassword });
-            showSuccess("Đổi mật khẩu thành công! Vui lòng đăng nhập lại.");
-            setTimeout(() => {
-                localStorage.clear();
-                window.location.href = "/login.html";
-            }, 1500);
-            return;
-        }
-        renderViewMode();
+        await api.put("/students/change-password", { oldPassword: currentPassword, newPassword });
+        showSuccess("Đổi mật khẩu thành công! Vui lòng đăng nhập lại.");
+        setTimeout(() => {
+            localStorage.clear();
+            window.location.href = "/login.html";
+        }, 1500);
     } catch (err) {
         showError("Lỗi: " + err.message);
     } finally {

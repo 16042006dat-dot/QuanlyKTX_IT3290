@@ -5,6 +5,31 @@ export const renderLayout = (title) => {
     const isUserAdmin = isAdmin();
     const username = getUsername();
 
+    // ⭐ XÂY DỰNG MENU THEO QUYỀN
+    let menuItems = `
+        <a href="/index.html" class="nav-link">🏠 Trang chủ</a>
+    `;
+    
+    if (isUserAdmin) {
+        // MENU DÀNH CHO ADMIN
+        menuItems += `
+            <a href="/admin_pages/student/student.html" class="nav-link">🎓 Sinh viên</a>
+            <a href="/admin_pages/room/room.html" class="nav-link">🏠 Quản lý phòng</a>
+            <a href="/admin_pages/hopdong/hopdong.html" class="nav-link">📜 Hợp đồng</a>
+            <a href="/admin_pages/hoadon/hoadon.html" class="nav-link">🧾 Hóa đơn</a>
+            <a href="/admin_pages/phieuthu/phieuthu.html" class="nav-link">💰 Phiếu thu</a>
+            <a href="/admin_pages/nhanvien/nhanvien.html" class="nav-link">👥 Nhân viên</a>
+            <a href="/admin_pages/toanha/toanha.html" class="nav-link">🏢 Tòa nhà</a>
+            <a href="/admin_pages/phuhuynh/phuhuynh.html" class="nav-link">👪 Phụ huynh</a>
+        `;
+    } else {
+        // MENU DÀNH CHO USER (SINH VIÊN)
+        menuItems += `
+            <a href="/student_pages/student/student_user.html" class="nav-link">👤 Thông tin của tôi</a>
+            <a href="/student_pages/phieuthu/phieuthu.html" class="nav-link">💰 Phiếu thu của tôi</a>
+        `;
+    }
+
     const layoutHTML = `
         <div class="app-container" style="display: flex; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
             <div class="sidebar" style="width: 260px; background: #2c3e50; color: white; padding: 20px; flex-shrink: 0; box-shadow: 2px 0 5px rgba(0,0,0,0.1);">
@@ -15,15 +40,7 @@ export const renderLayout = (title) => {
                 <hr style="border: 0; border-top: 1px solid #3e4f5f; margin-bottom: 20px;">
                 
                 <nav style="display: flex; flex-direction: column; gap: 8px;">
-                    <a href="/index.html" class="nav-link">🏠 Trang chủ</a>
-                    <a href="/pages/student/student.html" class="nav-link">🎓 Sinh viên</a>
-                    <a href="/pages/room/room.html" class="nav-link">🏠 Quản lý phòng</a>
-                    <a href="/pages/hopdong/hopdong.html" class="nav-link">📜 Hợp đồng</a>
-                    <a href="/pages/hoadon/hoadon.html" class="nav-link">🧾 Hóa đơn</a>
-                    <a href="/pages/phieuthu/phieuthu.html" class="nav-link">💰 Phiếu thu</a>
-                    <a href="/pages/nhanvien/nhanvien.html" class="nav-link">👥 Nhân viên</a>
-                    <a href="/pages/toanha/toanha.html" class="nav-link">🏢 Tòa nhà</a>
-                    <a href="/pages/phuhuynh/phuhuynh.html" class="nav-link">👪 Phụ huynh</a>
+                    ${menuItems}
                     <button onclick="window.handleLogout()" style="margin-top: 40px; background: #e74c3c; color: white; border: none; padding: 12px; cursor: pointer; border-radius: 6px; font-weight: bold; transition: 0.3s;">
                         🚪 Đăng xuất
                     </button>
