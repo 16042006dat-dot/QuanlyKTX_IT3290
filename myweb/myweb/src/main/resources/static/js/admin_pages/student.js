@@ -126,8 +126,8 @@ async function loadStudents() {
         const params = { page: currentPage, size: pageSize, sortBy, sortDir };
         if (searchName) params.searchName = searchName;
         if (searchMssv) params.searchMssv = searchMssv;
-        if (searchIdRoom) params.maPhong = parseInt(searchIdRoom);
-        if (searchClass) params.className = searchClass;
+        if (searchIdRoom) params.searchIdRoom = parseInt(searchIdRoom);
+        if (searchClass) params.searchClass = searchClass;
 
         const result = await api.getWithParams("/students", params);
         totalPages = result.totalPages || 0;
