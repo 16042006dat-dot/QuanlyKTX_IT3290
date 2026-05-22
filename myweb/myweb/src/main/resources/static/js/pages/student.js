@@ -27,40 +27,259 @@ async function init() {
     const cachedHTML = template.innerHTML;
 
     checkAuth();
-    renderLayout("Quản lý Sinh viên");
+    
+    // Đổi title theo role
+    const title = isUserAdmin ? "Quản lý Sinh viên" : "Thông tin của tôi";
+    renderLayout(title);
 
     const container = document.getElementById("app-content");
     if (container) {
         container.innerHTML = cachedHTML;
         initEvents();
-        await loadStudents();
+        
+        if (isUserAdmin) {
+            // ADMIN: hiển thị bảng danh sách
+            await loadStudents();
+        } else {
+            // USER: ẩn các thành phần không cần thiết và hiển thị panel thông tin
+            hideUserElements();
+            await showMyInfo();
+        }
+    }
+}
+
+// ⭐ ẨN CÁC THÀNH PHẦN CHỈ DÀNH CHO ADMIN
+function hideUserElements() {
+    // Ẩn filter section
+    const filterSection = document.querySelector(".filter-section");
+    if (filterSection) filterSection.style.display = "none";
+    
+    // Ẩn bảng
+    const tableContainer = document.querySelector(".table-container");
+    if (tableContainer) tableContainer.style.display = "none";
+    
+    // Ẩn phân trang
+    const pagination = document.querySelector(".pagination");
+    if (pagination) pagination.style.display = "none";
+    
+    // Ẩn nút thêm sinh viên
+    const btnAdd = document.getElementById("btnOpenAdd");
+    if (btnAdd) btnAdd.style.display = "none";
+}
+
+// ⭐ HIỂN THỊ THÔNG TIN CỦA SINH VIÊN HIỆN TẠI (USER)
+async function showMyInfo() {
+    try {
+        showLoading();
+        
+        // Lấy thông tin sinh viên theo username
+        const student = await api.get(`/students/${currentUsername}`);
+        currentStudent = student;
+        
+        // Tạo panel chi tiết
+        const detailPanel = document.getElementById('detailPanel');
+        if (!detailPanel) return;
+        
+        // Hiển thị panel chi tiết (chế độ xem)
+        renderViewModeForUser();
+        detailPanel.style.display = 'block';
+        
+        // Ẩn panel thêm nếu có
+        const addPanel = document.getElementById('addPanel');
+        if (addPanel) addPanel.style.display = 'none';
+        
+    } catch (err) {
+        showError("Lỗi tải thông tin: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+// ⭐ RENDER VIEW MODE CHO USER (không có nút đóng)
+function renderViewModeForUser() {
+    const detailPanel = document.getElementById('detailPanel');
+    const template = document.getElementById('detailViewTemplate');
+    const clone = template.content.cloneNode(true);
+    
+    detailPanel.innerHTML = '';
+    detailPanel.appendChild(clone);
+    
+    // Điền dữ liệu
+    detailPanel.querySelector('.view-mssv').textContent = escapeHtml(currentStudent.mssv);
+    detailPanel.querySelector('.view-name').textContent = escapeHtml(currentStudent.name);
+    detailPanel.querySelector('.view-class').textContent = escapeHtml(currentStudent.className);
+    detailPanel.querySelector('.view-birth').textContent = currentStudent.userDate || 'N/A';
+    detailPanel.querySelector('.view-gender').textContent = escapeHtml(currentStudent.userGender || 'N/A');
+    detailPanel.querySelector('.view-address').textContent = escapeHtml(currentStudent.userAddress || 'N/A');
+    detailPanel.querySelector('.view-phone').textContent = escapeHtml(currentStudent.sdt || 'N/A');
+    detailPanel.querySelector('.view-email').textContent = escapeHtml(currentStudent.email || 'N/A');
+    detailPanel.querySelector('.view-room').textContent = currentStudent.maPhong ? escapeHtml(currentStudent.maPhong) : 'Chưa xếp';
+    
+    // USER luôn có thể sửa và đổi mật khẩu
+    const btnEdit = detailPanel.querySelector('.btn-show-edit');
+    const btnChangePwd = detailPanel.querySelector('.btn-show-changepwd');
+    const btnClose = detailPanel.querySelector('.btn-close-detail');
+    
+    if (btnEdit) btnEdit.style.display = 'inline-block';
+    if (btnChangePwd) btnChangePwd.style.display = 'inline-block';
+    if (btnClose) btnClose.style.display = 'none'; // Ẩn nút đóng cho user
+    
+    detailPanel.querySelector('.btn-show-edit').onclick = () => renderEditModeForUser();
+    detailPanel.querySelector('.btn-show-changepwd').onclick = () => renderChangePwdModeForUser();
+}
+
+// ⭐ RENDER EDIT MODE CHO USER
+function renderEditModeForUser() {
+    const detailPanel = document.getElementById('detailPanel');
+    const template = document.getElementById('detailEditTemplate');
+    const clone = template.content.cloneNode(true);
+    
+    detailPanel.innerHTML = '';
+    detailPanel.appendChild(clone);
+    
+    // Điền dữ liệu
+    detailPanel.querySelector('.edit-mssv').value = currentStudent.mssv;
+    detailPanel.querySelector('.edit-name').value = currentStudent.name || '';
+    detailPanel.querySelector('.edit-class').value = currentStudent.className || '';
+    detailPanel.querySelector('.edit-birth').value = currentStudent.userDate || '';
+    detailPanel.querySelector('.edit-gender').value = currentStudent.userGender || '';
+    detailPanel.querySelector('.edit-address').value = currentStudent.userAddress || '';
+    detailPanel.querySelector('.edit-phone').value = currentStudent.sdt || '';
+    detailPanel.querySelector('.edit-email').value = currentStudent.email || '';
+    
+    const form = detailPanel.querySelector('#editInfoForm');
+    form.onsubmit = saveEditInfoForUser;
+    
+    detailPanel.querySelector('.btn-back-to-view').onclick = () => renderViewModeForUser();
+    detailPanel.querySelector('.btn-cancel-edit').onclick = () => renderViewModeForUser();
+}
+
+// ⭐ RENDER CHANGE PASSWORD MODE CHO USER
+function renderChangePwdModeForUser() {
+    const detailPanel = document.getElementById('detailPanel');
+    const template = document.getElementById('detailChangePwdTemplate');
+    const clone = template.content.cloneNode(true);
+    
+    detailPanel.innerHTML = '';
+    detailPanel.appendChild(clone);
+    
+    const form = detailPanel.querySelector('#changePwdForm');
+    form.onsubmit = handleChangePasswordForUser;
+    
+    detailPanel.querySelector('.btn-back-to-view').onclick = () => renderViewModeForUser();
+    detailPanel.querySelector('.btn-cancel-change-pwd').onclick = () => renderViewModeForUser();
+}
+
+// ⭐ SAVE EDIT INFO CHO USER
+async function saveEditInfoForUser(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = {
+        name: form.querySelector('.edit-name').value,
+        className: form.querySelector('.edit-class').value,
+        userDate: form.querySelector('.edit-birth').value || null,
+        userGender: form.querySelector('.edit-gender').value || null,
+        userAddress: form.querySelector('.edit-address').value || null,
+        sdt: form.querySelector('.edit-phone').value || null,
+        email: form.querySelector('.edit-email').value || null
+    };
+    
+    if (!formData.name || !formData.className) {
+        showError("Vui lòng điền đầy đủ thông tin bắt buộc");
+        return;
+    }
+    try {
+        showLoading();
+        await api.put(`/students/${currentStudent.mssv}`, formData);
+        showSuccess("Cập nhật thông tin thành công!");
+        await showMyInfo();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+// ⭐ CHANGE PASSWORD CHO USER
+async function handleChangePasswordForUser(e) {
+    e.preventDefault();
+    const form = e.target;
+    const currentPassword = form.querySelector('.current-password').value;
+    const newPassword = form.querySelector('.new-password').value;
+    const confirmPassword = form.querySelector('.confirm-password').value;
+    
+    if (!currentPassword) {
+        showError("Vui lòng nhập mật khẩu hiện tại");
+        return;
+    }
+    if (!newPassword) {
+        showError("Vui lòng nhập mật khẩu mới");
+        return;
+    }
+    if (newPassword.length < 6) {
+        showError("Mật khẩu mới phải có ít nhất 6 ký tự");
+        return;
+    }
+    if (newPassword !== confirmPassword) {
+        showError("Mật khẩu xác nhận không khớp");
+        return;
+    }
+    
+    try {
+        showLoading();
+        await api.put("/students/change-password", { 
+            oldPassword: currentPassword, 
+            newPassword: newPassword 
+        });
+        showSuccess("Đổi mật khẩu thành công! Vui lòng đăng nhập lại.");
+        setTimeout(() => {
+            localStorage.clear();
+            window.location.href = "/login.html";
+        }, 1500);
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
     }
 }
 
 function initEvents() {
     const btnAdd = document.getElementById("btnOpenAdd");
-    if (btnAdd) btnAdd.onclick = openAddPanel;
+    if (btnAdd && isUserAdmin) {
+        btnAdd.style.display = "block";
+        btnAdd.onclick = openAddPanel;
+    }
 
     const searchBtn = document.getElementById("btnSearch");
-    if (searchBtn) searchBtn.onclick = performSearch;
+    if (searchBtn && isUserAdmin) {
+        searchBtn.onclick = performSearch;
+    }
 
     const btnClearFilter = document.getElementById("btnClearFilter");
-    if (btnClearFilter) btnClearFilter.onclick = clearFilter;
+    if (btnClearFilter && isUserAdmin) {
+        btnClearFilter.onclick = clearFilter;
+    }
 
     const btnPrevPage = document.getElementById("btnPrevPage");
     const btnNextPage = document.getElementById("btnNextPage");
-    if (btnPrevPage) btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadStudents(); } };
-    if (btnNextPage) btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadStudents(); } };
+    if (btnPrevPage && isUserAdmin) {
+        btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadStudents(); } };
+    }
+    if (btnNextPage && isUserAdmin) {
+        btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadStudents(); } };
+    }
 
-    document.querySelectorAll(".sortable").forEach(th => {
-        th.onclick = () => {
-            const field = th.getAttribute("data-sort");
-            if (sortBy === field) sortDir = sortDir === "asc" ? "desc" : "asc";
-            else { sortBy = field; sortDir = "asc"; }
-            currentPage = 0;
-            loadStudents();
-        };
-    });
+    if (isUserAdmin) {
+        document.querySelectorAll(".sortable").forEach(th => {
+            th.onclick = () => {
+                const field = th.getAttribute("data-sort");
+                if (sortBy === field) sortDir = sortDir === "asc" ? "desc" : "asc";
+                else { sortBy = field; sortDir = "asc"; }
+                currentPage = 0;
+                loadStudents();
+            };
+        });
+    }
     
     const btnCloseAddPanel = document.getElementById("btnCloseAddPanel");
     if (btnCloseAddPanel) btnCloseAddPanel.onclick = closeAddPanel;
@@ -129,8 +348,8 @@ async function loadStudents() {
         const params = { page: currentPage, size: pageSize, sortBy, sortDir };
         if (searchName) params.searchName = searchName;
         if (searchMssv) params.searchMssv = searchMssv;
-        if (searchIdRoom) params.searchIdRoom = parseInt(searchIdRoom);
-        if (searchClass) params.searchClass = searchClass;
+        if (searchIdRoom) params.maPhong = parseInt(searchIdRoom);
+        if (searchClass) params.className = searchClass;
 
         const result = await api.getWithParams("/students", params);
         totalPages = result.totalPages || 0;
@@ -171,7 +390,8 @@ async function loadStudents() {
         }
     } catch (err) {
         showError("Lỗi tải danh sách: " + err.message);
-    } finally { hideLoading(); }
+    } finally { hideLoading();
+    }
 }
 
 async function performSearch() { currentPage = 0; await loadStudents(); }
@@ -196,7 +416,8 @@ window.viewStudentDetail = async (mssv) => {
         detailPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
         showError("Lỗi tải chi tiết: " + err.message);
-    } finally { hideLoading(); }
+    } finally { hideLoading();
+    }
 };
 
 function renderViewMode() {
@@ -207,7 +428,6 @@ function renderViewMode() {
     detailPanel.innerHTML = '';
     detailPanel.appendChild(clone);
     
-    // Điền dữ liệu
     detailPanel.querySelector('.view-mssv').textContent = escapeHtml(currentStudent.mssv);
     detailPanel.querySelector('.view-name').textContent = escapeHtml(currentStudent.name);
     detailPanel.querySelector('.view-class').textContent = escapeHtml(currentStudent.className);
@@ -241,7 +461,6 @@ function renderEditMode() {
     detailPanel.innerHTML = '';
     detailPanel.appendChild(clone);
     
-    // Điền dữ liệu
     detailPanel.querySelector('.edit-mssv').value = currentStudent.mssv;
     detailPanel.querySelector('.edit-name').value = currentStudent.name || '';
     detailPanel.querySelector('.edit-class').value = currentStudent.className || '';
