@@ -12,7 +12,7 @@
         <div class="room-container">
             <div class="header-flex">
                 <h2>🏠 Quản lý phòng ký túc xá</h2>
-                <button id="btnOpenAdd" class="btn-primary" style="display:none;">➕ Thêm phòng mới</button>
+                <button id="btnOpenAdd" class="btn-primary">➕ Thêm phòng mới</button>
             </div>
 
             <!-- Thanh tìm kiếm & filter -->
@@ -43,6 +43,7 @@
                     </select>
                 </div>
                 <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+                <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
             </div>
 
             <div class="table-container">
@@ -51,7 +52,7 @@
                         <tr>
                             <th class="sortable" data-sort="maPhong">Mã phòng</th>
                             <th class="sortable" data-sort="tenPhong">Tên phòng</th>
-                            <th class="sortable" data-sort="soLuongSinhVienHienTai">Số người</th>
+                            <th class="sortable" data-sort="sucChua">Số người</th>
                             <th class="sortable" data-sort="giaPhong">Giá phòng</th>
                             <th class="sortable" data-sort="tinhTrang">Trạng thái</th>
                             <th style="text-align:center">Thao tác</th>
@@ -63,7 +64,6 @@
                 </table>
             </div>
 
-            <!-- Phân trang dạng nút Trang trước / Trang sau -->
             <div class="pagination">
                 <button id="btnPrevPage" class="page-btn">◀️</button>
                 <span id="pageInfo" class="page-info">Trang 1</span>
@@ -71,61 +71,69 @@
             </div>
         </div>
 
-        <!-- Modal Thêm/Sửa Phòng -->
-        <div id="roomModal" class="modal-overlay">
-            <div class="modal-box modal-room">
-                <h3 id="roomModalTitle">Thêm phòng mới</h3>
-                <form id="roomForm" class="form-flex">
-                    <div><label>Mã phòng:</label><input type="number" id="maPhong" class="input-field" placeholder="Mã phòng" required></div>
-                    <div><label>Tên phòng:</label><input type="text" id="tenPhong" class="input-field" placeholder="Tên phòng" required></div>
-                    <div><label>Sức chứa tối đa:</label><input type="number" id="sucChua" class="input-field" placeholder="Sức chứa tối đa" required></div>
-                    <div><label>Giá phòng (VNĐ):</label><input type="number" id="giaPhong" class="input-field" placeholder="Giá phòng (VNĐ)" required></div>
-                    <div><label>Trạng thái:</label>
-                        <select id="tinhTrang" class="input-field">
-                            <option value="Trống">Trống</option>
-                            <option value="Đầy">Đầy</option>
-                            <option value="Đang sửa chữa">Sửa chữa</option>
-                        </select>
-                    </div>
-                    <div class="form-actions">
-                        <button type="button" onclick="window.closeRoomModal()">Hủy</button>
-                        <button type="submit" class="btn-primary">Lưu</button>
-                    </div>
-                </form>
+        <!-- PANEL THÊM/SỬA PHÒNG -->
+        <div id="roomPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="roomPanelTitle">➕ Thêm phòng mới</h3>
+                <button id="btnCloseRoomPanel" class="btn-close-detail">✖️ Đóng</button>
             </div>
+            <form id="roomForm" class="edit-form">
+                <div class="form-group"><label>Mã phòng</label><input type="number" id="maPhong" required></div>
+                <div class="form-group"><label>Tên phòng</label><input type="text" id="tenPhong" required></div>
+                <div class="form-group"><label>Sức chứa tối đa</label><input type="number" id="sucChua" required></div>
+                <div class="form-group"><label>Giá phòng (VNĐ)</label><input type="number" id="giaPhong" required></div>
+                <div class="form-group"><label>Trạng thái</label>
+                    <select id="tinhTrang">
+                        <option value="Trống">Trống</option>
+                        <option value="Đầy">Đầy</option>
+                        <option value="Đang sửa chữa">Sửa chữa</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancelRoom" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Lưu</button>
+                </div>
+            </form>
         </div>
 
-        <!-- Modal Quản lý Thành viên -->
-        <div id="memberModal" class="modal-overlay">
-            <div class="modal-box modal-member">
-                <h3 id="modalMemberTitle">Danh sách thành viên</h3>
-                <div class="member-add-box">
-                    <h4>Thêm sinh viên vào phòng</h4>
-                    <div style="display: flex; gap: 10px;">
-                        <select id="selectStudentMssv" class="input-field" style="flex: 1;">
-                            <option value="">-- Chọn sinh viên --</option>
-                        </select>
-                        <button type="button" onclick="window.handleAddStudent()" class="btn-primary">Thêm</button>
-                    </div>
-                </div>
-                <div class="table-container">
-                    <table class="room-table">
-                        <thead>
-                            <tr>
-                                <th>MSSV</th>
-                                <th>Tên sinh viên</th>
-                                <th>Lớp</th>
-                                <th style="text-align:center">Hành động</th>
-                            </tr>
-                        </thead>
-                        <tbody id="member-list-body"></tbody>
-                    </table>
-                </div>
-                <div style="display:flex; justify-content: flex-end; margin-top: 15px;">
-                    <button type="button" onclick="window.closeMemberModal()">Đóng</button>
-                </div>
+        <!-- PANEL DANH SÁCH THÀNH VIÊN -->
+        <div id="memberPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="memberPanelTitle">👥 Danh sách thành viên</h3>
+                <button id="btnCloseMemberPanel" class="btn-close-detail">✖️ Đóng</button>
             </div>
+            <div id="memberListContent" class="member-list-container"></div>
         </div>
+
+        <!-- TEMPLATE DÒNG BẢNG -->
+        <template id="room-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b class="room-maphong"></b></td>
+                <td style="padding:12px" class="room-tenphong"></td>
+                <td style="padding:12px" class="room-soluong"></td>
+                <td style="padding:12px" class="room-gia"></td>
+                <td style="padding:12px" class="room-tinhtrang"></td>
+                <td class="action-buttons">
+                    <button class="btn-view-members btn-view">👥 Thành viên</button>
+                    <button class="btn-edit-room btn-edit" style="display:none">✏️ Sửa</button>
+                    <button class="btn-delete-room btn-delete" style="display:none">🗑️ Xóa</button>
+                </td>
+             </tr>
+        </template>
+        
+        <!-- TEMPLATE DANH SÁCH THÀNH VIÊN -->
+        <template id="member-list-template">
+            <table class="student-table" style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding:10px; text-align:left">MSSV</th>
+                        <th style="padding:10px; text-align:left">Họ tên</th>
+                        <th style="padding:10px; text-align:left">Lớp</th>
+                    </tr>
+                </thead>
+                <tbody class="member-tbody"></tbody>
+            </table>
+        </template>
     </template>
 
     <script type="module" src="../../js/pages/room.js"></script>

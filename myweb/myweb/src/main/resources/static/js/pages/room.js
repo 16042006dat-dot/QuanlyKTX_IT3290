@@ -3,24 +3,25 @@ import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.j
 import { checkAuth, renderLayout, isAdmin } from "../layout.js";
 
 const isUserAdmin = isAdmin();
-let currentRoomId = null;
-
-// Biến phân trang & tìm kiếm
 let currentPage = 0;
 let pageSize = 10;
 let totalPages = 0;
 let sortBy = "maPhong";
 let sortDir = "asc";
+
 let searchTenPhong = "";
 let searchMaPhong = "";
 let minGia = "";
 let maxGia = "";
 let filterTinhTrang = "";
 
+let currentRoom = null;
+
 async function init() {
+    
     const template = document.getElementById("room-template");
     if (!template) {
-        console.error("Lỗi: Không tìm thấy #room-template trong HTML!");
+        console.error("Lỗi: Không tìm thấy #room-template");
         return;
     }
     const cachedHTML = template.innerHTML;
@@ -33,8 +34,6 @@ async function init() {
         container.innerHTML = cachedHTML;
         initEvents();
         await loadRooms();
-    } else {
-        console.error("Lỗi: Không tìm thấy #app-content trong layout!");
     }
 }
 
@@ -43,75 +42,147 @@ function initEvents() {
         const btnAdd = document.getElementById("btnOpenAdd");
         if (btnAdd) {
             btnAdd.style.display = "block";
-            btnAdd.onclick = openAddModal;
-        }
-        const roomForm = document.getElementById("roomForm");
-        if (roomForm) {
-            roomForm.onsubmit = saveRoom;
+            btnAdd.onclick = openAddPanel;
         }
     }
 
-    // Phân trang
+    const btnClearFilter = document.getElementById("btnClearFilter");
+    if (btnClearFilter) {
+        btnClearFilter.onclick = clearFilter;
+    }
+
+    const btnAdd = document.getElementById("btnOpenAdd");
+    if (btnAdd && isUserAdmin) btnAdd.onclick = openAddPanel;
+
+    const searchBtn = document.getElementById("searchBtn");
+    if (searchBtn) searchBtn.onclick = performSearch;
+
     const btnPrevPage = document.getElementById("btnPrevPage");
     const btnNextPage = document.getElementById("btnNextPage");
-    if (btnPrevPage) {
-        btnPrevPage.onclick = () => {
-            if (currentPage > 0) {
-                currentPage--;
-                loadRooms();
-            }
-        };
-    }
-    if (btnNextPage) {
-        btnNextPage.onclick = () => {
-            if (currentPage < totalPages - 1) {
-                currentPage++;
-                loadRooms();
-            }
-        };
-    }
+    if (btnPrevPage) btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadRooms(); } };
+    if (btnNextPage) btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadRooms(); } };
 
-    // Sự kiện tìm kiếm
-    const searchBtn = document.getElementById("searchBtn");
-    if (searchBtn) {
-        searchBtn.onclick = () => {
-            searchTenPhong = document.getElementById("searchTenPhong")?.value || "";
-            searchMaPhong = document.getElementById("searchMaPhong")?.value || "";
-            minGia = document.getElementById("minGia")?.value || "";
-            maxGia = document.getElementById("maxGia")?.value || "";
-            filterTinhTrang = document.getElementById("filterTinhTrang")?.value || "";
-            currentPage = 0;
-            loadRooms();
-        };
-    }
-
-    // Sắp xếp khi click cột
     document.querySelectorAll(".sortable").forEach(th => {
         th.onclick = () => {
             const field = th.getAttribute("data-sort");
-            if (sortBy === field) {
-                sortDir = sortDir === "asc" ? "desc" : "asc";
-            } else {
-                sortBy = field;
-                sortDir = "asc";
-            }
+            if (sortBy === field) sortDir = sortDir === "asc" ? "desc" : "asc";
+            else { sortBy = field; sortDir = "asc"; }
             currentPage = 0;
             loadRooms();
         };
     });
+    
+    const btnCloseRoomPanel = document.getElementById("btnCloseRoomPanel");
+    if (btnCloseRoomPanel) btnCloseRoomPanel.onclick = closeRoomPanel;
+    
+    const btnCancelRoom = document.getElementById("btnCancelRoom");
+    if (btnCancelRoom) btnCancelRoom.onclick = closeRoomPanel;
+    
+    const roomForm = document.getElementById("roomForm");
+    if (roomForm) roomForm.onsubmit = saveRoom;
+    
+    const btnCloseMemberPanel = document.getElementById("btnCloseMemberPanel");
+    if (btnCloseMemberPanel) btnCloseMemberPanel.onclick = closeMemberPanel;
+}
+
+function clearFilter() {
+    // Xóa giá trị các ô tìm kiếm
+    document.getElementById("searchTenPhong").value = "";
+    document.getElementById("searchMaPhong").value = "";
+    document.getElementById("minGia").value = "";
+    document.getElementById("maxGia").value = "";
+    document.getElementById("filterTinhTrang").value = "";
+    
+    // Reset biến lọc
+    searchTenPhong = "";
+    searchMaPhong = "";
+    minGia = "";
+    maxGia = "";
+    filterTinhTrang = "";
+    
+    // Reset về trang đầu và tải lại
+    currentPage = 0;
+    loadRooms();
+}
+
+function openAddPanel() {
+    if (!isUserAdmin) { showError("Bạn không có quyền thêm phòng"); return; }
+    closeMemberPanel();
+    document.getElementById("roomPanelTitle").innerText = "➕ Thêm phòng mới";
+    document.getElementById("roomForm").reset();
+    document.getElementById("maPhong").disabled = false;
+    document.getElementById("roomPanel").style.display = "block";
+    document.getElementById("roomPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openEditPanel(room) {
+    if (!isUserAdmin) { showError("Bạn không có quyền sửa phòng"); return; }
+    currentRoom = room;
+    closeMemberPanel();
+    document.getElementById("roomPanelTitle").innerText = "✏️ Sửa phòng #" + room.maPhong;
+    document.getElementById("maPhong").value = room.maPhong;
+    document.getElementById("maPhong").disabled = true;
+    document.getElementById("tenPhong").value = room.tenPhong || "";
+    document.getElementById("sucChua").value = room.sucChua || "";
+    document.getElementById("giaPhong").value = room.giaPhong || "";
+    document.getElementById("tinhTrang").value = room.tinhTrang || "";
+    document.getElementById("roomPanel").style.display = "block";
+    document.getElementById("roomPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeRoomPanel() {
+    document.getElementById("roomPanel").style.display = "none";
+    currentRoom = null;
+}
+
+function closeMemberPanel() {
+    document.getElementById("memberPanel").style.display = "none";
+}
+
+async function saveRoom(e) {
+    e.preventDefault();
+    
+    const roomData = {
+        maPhong: Number(document.getElementById("maPhong").value),
+        tenPhong: document.getElementById("tenPhong").value,
+        sucChua: Number(document.getElementById("sucChua").value),
+        giaPhong: Number(document.getElementById("giaPhong").value),
+        tinhTrang: document.getElementById("tinhTrang").value
+    };
+    
+    if (!roomData.maPhong || !roomData.tenPhong) {
+        showError("Vui lòng điền đầy đủ thông tin bắt buộc");
+        return;
+    }
+    
+    try {
+        showLoading();
+        if (currentRoom) {
+            await api.put(`/rooms/${currentRoom.maPhong}`, roomData);
+            showSuccess("Cập nhật phòng thành công!");
+        } else {
+            await api.post("/rooms", roomData);
+            showSuccess("Thêm phòng thành công!");
+        }
+        closeRoomPanel();
+        await loadRooms();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
 }
 
 async function loadRooms() {
     try {
         showLoading();
+        searchTenPhong = document.getElementById("searchTenPhong")?.value || "";
+        searchMaPhong = document.getElementById("searchMaPhong")?.value || "";
+        minGia = document.getElementById("minGia")?.value || "";
+        maxGia = document.getElementById("maxGia")?.value || "";
+        filterTinhTrang = document.getElementById("filterTinhTrang")?.value || "";
 
-        const params = {
-            page: currentPage,
-            size: pageSize,
-            sortBy: sortBy,
-            sortDir: sortDir
-        };
-
+        const params = { page: currentPage, size: pageSize, sortBy, sortDir };
         if (searchTenPhong) params.searchTenPhong = searchTenPhong;
         if (searchMaPhong) params.searchMaPhong = parseInt(searchMaPhong);
         if (minGia) params.minGia = parseFloat(minGia);
@@ -123,53 +194,42 @@ async function loadRooms() {
         totalPages = response.totalPages || 0;
 
         const tbody = document.getElementById("room-list-body");
-        const thead = document.querySelector(".room-table thead tr");
         const pageInfo = document.getElementById("pageInfo");
+        const rowTemplate = document.getElementById("room-row-template");
 
         if (!tbody) return;
-
-        // Cập nhật thông tin phân trang
-        if (pageInfo) {
-            pageInfo.textContent = `Trang ${currentPage + 1} / ${totalPages || 1} (${rooms.length} bản ghi)`;
-        }
-
-        // Ẩn cột Thao tác nếu không phải Admin
-        if (thead && !isUserAdmin) {
-            const thaoTacTh = thead.querySelector('th:last-child');
-            if (thaoTacTh) thaoTacTh.style.display = 'none';
-        }
+        if (pageInfo) pageInfo.textContent = `Trang ${currentPage + 1} / ${totalPages || 1} (${rooms.length} bản ghi)`;
 
         if (!rooms || rooms.length === 0) {
-            const colSpan = isUserAdmin ? 6 : 5;
-            tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:20px">Không có phòng nào</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px">Không có phòng nào</td></tr>`;
             return;
         }
 
-        tbody.innerHTML = rooms.map(r => {
-            const soLuongHienTai = r.soLuongSinhVienHienTai || 0;
-            const sucChua = r.sucChua || 0;
-            const isFull = soLuongHienTai >= sucChua;
-            const showUser = `<button onclick="window.openRoomMembers(${r.maPhong})" style="color:#2ecc71; background:none; border:none; cursor:pointer; margin-right:10px">👥 Thành viên</button>`;
-            const deleteBtn = `<button onclick="window.deleteRoom(${r.maPhong})" style="color:#e74c3c; background:none; border:none; cursor:pointer; font-weight:bold">🗑️ Xóa</button>`;
+        tbody.innerHTML = "";
+        rooms.forEach(room => {
+            const row = rowTemplate.content.cloneNode(true);
+            row.querySelector(".room-maphong").textContent = room.maPhong;
+            row.querySelector(".room-tenphong").textContent = escapeHtml(room.tenPhong);
+            const soLuong = room.soLuongSinhVienHienTai || 0;
+            const sucChua = room.sucChua || 0;
+            row.querySelector(".room-soluong").textContent = `${soLuong} / ${sucChua}`;
+            row.querySelector(".room-gia").textContent = (room.giaPhong || 0).toLocaleString() + " VNĐ";
+            const isFull = soLuong >= sucChua;
+            row.querySelector(".room-tinhtrang").innerHTML = `<span style="background:${isFull ? '#dc3545' : '#28a745'}; color:white; padding:4px 8px; border-radius:4px">${isFull ? 'Đầy' : 'Trống'}</span>`;
             
-            return `
-                <tr style="border-bottom: 1px solid #eee">
-                    <td style="padding:12px"><b>${escapeHtml(r.maPhong)}</b></td>
-                    <td style="padding:12px">${escapeHtml(r.tenPhong)}</td>
-                    <td style="padding:12px">${soLuongHienTai} / ${r.sucChua}</td>
-                    <td style="padding:12px">${(r.giaPhong || 0).toLocaleString()} VNĐ</td>
-                    <td style="padding:12px">
-                        <span style="padding:4px 8px; border-radius:4px; color:white; background:${isFull ? '#dc3545' : '#28a745'}">
-                            ${isFull ? 'Đầy' : 'Trống'}
-                        </span>
-                    </td>
-                    <td style="padding:12px; text-align:center; ${isUserAdmin ? '' : 'display:none'}">
-                        ${showUser}
-                        ${deleteBtn}
-                    </td>
-                </tr>
-            `;
-        }).join("");
+            const btnMembers = row.querySelector(".btn-view-members");
+            btnMembers.onclick = () => viewRoomMembers(room.maPhong);
+            
+            if (isUserAdmin) {
+                const btnEdit = row.querySelector(".btn-edit-room");
+                const btnDelete = row.querySelector(".btn-delete-room");
+                btnEdit.style.display = "inline-block";
+                btnDelete.style.display = "inline-block";
+                btnEdit.onclick = () => openEditPanel(room);
+                btnDelete.onclick = () => deleteRoom(room.maPhong);
+            }
+            tbody.appendChild(row);
+        });
     } catch (err) {
         showError("Lỗi tải danh sách: " + err.message);
     } finally {
@@ -177,172 +237,67 @@ async function loadRooms() {
     }
 }
 
-// ================= OPEN ROOM MEMBERS =================
-window.openRoomMembers = async (id) => {
-    currentRoomId = id;
-    const modal = document.getElementById("memberModal");
-    if (modal) modal.style.display = "flex";
-    
-    if (isUserAdmin) {
-        await loadAvailableStudents();
-    }
-    await refreshMembers();
-};
+async function performSearch() { currentPage = 0; await loadRooms(); }
 
-async function refreshMembers() {
+async function viewRoomMembers(roomId) {
     try {
-        const room = await api.get(`/rooms/${currentRoomId}`);
-        const modalTitle = document.getElementById("modalMemberTitle");
-        if (modalTitle) modalTitle.innerText = `Thành viên phòng ${room.tenPhong}`;
-        
-        const tbody = document.getElementById("member-list-body");
+        showLoading();
+        const room = await api.get(`/rooms/${roomId}`);
         const students = room.students || [];
-
-        if (!tbody) return;
         
-        tbody.innerHTML = students.length ? students.map(s => `
-            <tr style="border-bottom: 1px solid #eee">
-                <td style="padding:8px">${escapeHtml(s.mssv)}</td>
-                <td style="padding:8px">${escapeHtml(s.name)}</td>
-                <td style="padding:8px">${escapeHtml(s.className || 'N/A')}</td>
-                <td style="padding:8px; text-align:center">
-                    ${isUserAdmin ? 
-                        `<button onclick="window.removeStudentFromRoom('${s.mssv}')" style="color:#e74c3c; background:none; border:none; cursor:pointer">❌ Gỡ</button>` 
-                        : '<span style="color:gray">---</span>'}
-                </td>
-            </tr>
-        `).join("") : '<tr><td colspan="4" style="text-align:center; padding:20px">Phòng trống</td></tr>';
-    } catch (err) {
-        showError("Lỗi tải thành viên: " + err.message);
-    }
-}
-
-async function loadAvailableStudents() {
-    if (!isUserAdmin) return;
-    try {
-        const students = await api.get("/students/available/list");
-        const select = document.getElementById("selectStudentMssv");
-        if (select) {
-            select.innerHTML = `<option value="">-- Chọn sinh viên --</option>` + 
-                (students || []).map(s => `<option value="${escapeHtml(s.mssv)}">${escapeHtml(s.name)} (MSSV: ${escapeHtml(s.mssv)})</option>`).join("");
+        const memberPanel = document.getElementById("memberPanel");
+        const memberContent = document.getElementById("memberListContent");
+        const memberTitle = document.getElementById("memberPanelTitle");
+        const memberTemplate = document.getElementById("member-list-template");
+        
+        memberTitle.innerText = `👥 Thành viên phòng ${room.tenPhong}`;
+        
+        if (students.length === 0) {
+            memberContent.innerHTML = `<div style="text-align:center; padding:40px; color:#666">Phòng chưa có sinh viên nào</div>`;
+        } else {
+            const clone = memberTemplate.content.cloneNode(true);
+            const tbody = clone.querySelector(".member-tbody");
+            students.forEach(s => {
+                const row = document.createElement("tr");
+                row.style.borderBottom = "1px solid #eee";
+                row.innerHTML = `
+                    <td style="padding:8px">${escapeHtml(s.mssv)}</td>
+                    <td style="padding:8px">${escapeHtml(s.name)}</td>
+                    <td style="padding:8px">${escapeHtml(s.className || 'N/A')}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            memberContent.innerHTML = "";
+            memberContent.appendChild(clone);
         }
+        
+        closeRoomPanel();
+        memberPanel.style.display = "block";
+        memberPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
-        console.error("Lỗi load students:", err);
+        showError("Lỗi tải danh sách thành viên: " + err.message);
+    } finally {
+        hideLoading();
     }
 }
 
-window.handleAddStudent = async () => {
-    if (!isUserAdmin) return;
-    const studentMssv = document.getElementById("selectStudentMssv")?.value;
-    if (!studentMssv) return showError("Hãy chọn sinh viên");
-    
-    try {
-        showLoading();
-        await api.post(`/rooms/${currentRoomId}/add-student/${studentMssv}`);
-        showSuccess("Đã thêm sinh viên vào phòng");
-        await refreshMembers();
-        await loadAvailableStudents();
-        await loadRooms();
-    } catch (err) { 
-        showError(err.message); 
-    } finally { 
-        hideLoading(); 
-    }
-};
-
-window.removeStudentFromRoom = async (studentMssv) => {
-    if (!isUserAdmin) return;
-    if (!confirm("Gỡ sinh viên này khỏi phòng?")) return;
-    
-    try {
-        showLoading();
-        await api.delete(`/rooms/${currentRoomId}/remove-student/${studentMssv}`);
-        await refreshMembers();
-        await loadAvailableStudents();
-        await loadRooms();
-        showSuccess("Đã gỡ sinh viên");
-    } catch (err) { 
-        showError(err.message); 
-    } finally { 
-        hideLoading(); 
-    }
-};
-
-// ================= CRUD ROOM =================
-function openAddModal() { 
-    if (!isUserAdmin) return;
-    const modal = document.getElementById("roomModal");
-    if (modal) {
-        document.getElementById("roomModalTitle").innerText = "Thêm phòng mới";
-        modal.style.display = "flex";
-        document.getElementById("roomForm").reset();
-    }
-}
-
-async function saveRoom(e) {
-    e.preventDefault();
-    if (!isUserAdmin) return;
-
-    const roomData = {
-        maPhong: Number(document.getElementById("maPhong").value),
-        tenPhong: document.getElementById("tenPhong").value,
-        sucChua: Number(document.getElementById("sucChua").value),
-        giaPhong: Number(document.getElementById("giaPhong").value),
-        tinhTrang: document.getElementById("tinhTrang").value
-    };
-
-    try {
-        showLoading();
-        await api.post("/rooms", roomData);
-        showSuccess("Lưu phòng thành công");
-        window.closeRoomModal();
-        loadRooms();
-    } catch (err) { 
-        showError(err.message); 
-    } finally { 
-        hideLoading(); 
-    }
-}
-
-window.deleteRoom = async (id) => {
-    if (!isUserAdmin) return;
-    if (!confirm("Xóa phòng này sẽ xóa tất cả hợp đồng liên quan. Bạn chắc chứ?")) return;
-    
+async function deleteRoom(id) {
+    if (!confirm(`Xóa phòng ${id}? Sẽ xóa tất cả hợp đồng liên quan!`)) return;
     try {
         showLoading();
         await api.delete(`/rooms/${id}`);
-        showSuccess("Đã xóa phòng");
-        loadRooms();
-    } catch (err) { 
-        showError(err.message); 
-    } finally { 
-        hideLoading(); 
+        showSuccess("Đã xóa phòng!");
+        await loadRooms();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
     }
-};
+}
 
-// ================= MODAL FUNCTIONS =================
-window.closeRoomModal = function() {
-    const modal = document.getElementById("roomModal");
-    if (modal) modal.style.display = "none";
-};
-
-window.closeMemberModal = function() { 
-    const modal = document.getElementById("memberModal");
-    if (modal) modal.style.display = "none";
-    currentRoomId = null; 
-};
-
-// Helper function
 function escapeHtml(text) {
     if (!text) return '';
-    const map = {
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-    };
-    return String(text).replace(/[&<>"']/g, m => map[m]);
+    return String(text).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m]);
 }
 
 init();
