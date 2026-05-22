@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.Map;
 import java.util.List;
 
@@ -64,7 +65,7 @@ public class StudentController {
 
     @PutMapping("/{mssv}")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public StudentDetailDTO update(@PathVariable String mssv, @Valid @RequestBody StudentCreateDTO updateDTO) {
+    public StudentDetailDTO update(@PathVariable String mssv, @Valid @RequestBody StudentUpdateDTO updateDTO) {
         return studentService.update(mssv, updateDTO);
     }
 
@@ -89,5 +90,20 @@ public class StudentController {
         }
         studentService.resetPassword(mssv, newPassword);
         return Map.of("message", "Đã reset mật khẩu cho sinh viên " + mssv);
+    }
+    
+    // ⭐ SINH VIÊN TỰ ĐỔI MẬT KHẨU
+    @PutMapping("/change-password")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public Map<String, String> changePassword(@RequestBody Map<String, String> request) {
+        String oldPassword = request.get("oldPassword");
+        String newPassword = request.get("newPassword");
+        
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new AppException("Mật khẩu mới phải có ít nhất 6 ký tự");
+        }
+        
+        studentService.changePassword(oldPassword, newPassword);
+        return Map.of("message", "Đổi mật khẩu thành công");
     }
 }

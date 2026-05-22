@@ -10,12 +10,14 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface StudentMapper {
 
+    // ⭐ THÊM mapping tenPhong
     @Mapping(target = "maPhong", source = "room.maPhong")
+    @Mapping(target = "tenPhong", source = "room.tenPhong")  // ⭐ THÊM DÒNG NÀY
     StudentSummaryDTO toSummaryDTO(Student student);
 
     @Mapping(target = "maPhong", source = "room.maPhong")
     @Mapping(target = "tenPhong", source = "room.tenPhong")
-    @Mapping(target = "tinhTrangPhong", source = "room.tinhTrang")   // Đã có trong DTO
+    @Mapping(target = "tinhTrangPhong", source = "room.tinhTrang")
     StudentDetailDTO toDetailDTO(Student student);
 
     @Mapping(target = "room", ignore = true)
