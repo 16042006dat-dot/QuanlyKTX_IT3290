@@ -26,7 +26,7 @@ export const renderLayout = (title) => {
         // MENU DÀNH CHO USER (SINH VIÊN)
         menuItems += `
             <a href="/student_pages/student/student_user.html" class="nav-link">👤 Thông tin của tôi</a>
-            <a href="/student_pages/phieuthu/phieuthu.html" class="nav-link">💰 Phiếu thu của tôi</a>
+            <a href="/admin_pages/phieuthu/phieuthu.html" class="nav-link">💰 Phiếu thu của tôi</a>
         `;
     }
 
