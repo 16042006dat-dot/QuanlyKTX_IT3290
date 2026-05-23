@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -15,7 +17,7 @@ import java.util.List;
 public class NhanVien {
 
     @Id
-    // ⭐ BỎ @GeneratedValue - user tự nhập mã
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer maNv;
 
     private String fullName;
@@ -29,6 +31,7 @@ public class NhanVien {
     private List<NhanVien> nhanVienDuocQuanLy = new ArrayList<>();
 
     @OneToMany(mappedBy = "quanLy")
+    @JsonIgnore 
     private List<ToaNha> toaNhas = new ArrayList<>();
 
     @ElementCollection
@@ -39,5 +42,15 @@ public class NhanVien {
     public void addNhanVienCapDuoi(NhanVien nv) {
         nhanVienDuocQuanLy.add(nv);
         nv.setNguoiPhuTrach(this);
+    }
+    
+    public void addToaNha(ToaNha toaNha) {
+        toaNhas.add(toaNha);
+        toaNha.setQuanLy(this);
+    }
+    
+    public void removeToaNha(ToaNha toaNha) {
+        toaNhas.remove(toaNha);
+        toaNha.setQuanLy(null);
     }
 }

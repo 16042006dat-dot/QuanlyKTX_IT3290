@@ -12,10 +12,9 @@
         <div class="nhanvien-container">
             <div class="header-flex">
                 <h2>👥 Quản lý Nhân viên</h2>
-                <button id="btnOpenAdd" class="btn-primary" style="display:none;">➕ Thêm nhân viên</button>
+                <button id="btnOpenAdd" class="btn-primary">➕ Thêm nhân viên</button>
             </div>
 
-            <!-- Thanh tìm kiếm & filter -->
             <div class="filter-bar">
                 <div class="filter-group">
                     <label>🔍 Mã NV:</label>
@@ -36,6 +35,7 @@
                     </select>
                 </div>
                 <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+                <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
             </div>
 
             <div class="table-container">
@@ -45,8 +45,8 @@
                             <th class="sortable" data-sort="maNv">Mã NV</th>
                             <th class="sortable" data-sort="fullName">Họ tên</th>
                             <th class="sortable" data-sort="chucVu">Chức vụ</th>
-                            <th class="sortable" data-sort="nguoiPhuTrachName">Người phụ trách</th>
                             <th class="sortable" data-sort="soNhanVienCapDuoi">Số NV cấp dưới</th>
+                            <th class="sortable" data-sort="soToaNhaQuanLy">Số tòa quản lý</th>
                             <th style="text-align:center">Thao tác</th>
                         </tr>
                     </thead>
@@ -56,7 +56,6 @@
                 </table>
             </div>
 
-            <!-- Phân trang -->
             <div class="pagination">
                 <button id="btnPrevPage" class="page-btn">◀️</button>
                 <span id="pageInfo" class="page-info">Trang 1</span>
@@ -64,41 +63,119 @@
             </div>
         </div>
 
-        <!-- Modal Thêm/Sửa Nhân viên -->
-        <div id="nvModal" class="modal-overlay">
-            <div class="modal-box modal-nhanvien">
-                <h3 id="modalTitle">Thông tin nhân viên</h3>
-                <form id="nvForm" class="form-flex">
-                    <input type="number" id="maNv" class="input-field" placeholder="Mã nhân viên" required>
-                    <input type="text" id="fullName" class="input-field" placeholder="Họ tên" required>
-                    <select id="chucVu" class="input-field" required>
+        <!-- PANEL THÊM/SỬA NHÂN VIÊN -->
+        <div id="nhanvienPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="panelTitle">➕ Thêm nhân viên mới</h3>
+                <button id="btnClosePanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <form id="nhanvienForm" class="edit-form">
+                <div class="form-group"><label>Họ tên</label><input type="text" id="fullName" required></div>
+                <div class="form-group"><label>Chức vụ</label>
+                    <select id="chucVu" required>
                         <option value="Nhân viên">Nhân viên</option>
                         <option value="Quản lý">Quản lý</option>
                         <option value="Bảo vệ">Bảo vệ</option>
                         <option value="Tạp vụ">Tạp vụ</option>
                     </select>
-                    <select id="maNguoiPhuTrach" class="input-field">
-                        <option value="">-- Người phụ trách (không bắt buộc) --</option>
+                </div>
+                <div class="form-group"><label>Cấp trên</label>
+                    <select id="maNguoiPhuTrach">
+                        <option value="">-- Chọn cấp trên (không bắt buộc) --</option>
                     </select>
-                    <input type="text" id="soDienThoais" class="input-field" placeholder="SĐT (cách nhau bằng dấu phẩy)">
-                    <div class="form-actions">
-                        <button type="button" onclick="window.closeModal()" class="btn-cancel">Hủy</button>
-                        <button type="submit" class="btn-primary">Lưu</button>
-                    </div>
-                </form>
-            </div>
+                </div>
+                <div class="form-group"><label>Số điện thoại (cách nhau dấu phẩy)</label><input type="text" id="soDienThoais" placeholder="0123456789, 0987654321"></div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancelPanel" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Lưu</button>
+                </div>
+            </form>
         </div>
 
-        <!-- Modal Chi tiết Nhân viên -->
-        <div id="detailModal" class="modal-overlay">
-            <div class="modal-box modal-nhanvien" style="width: 550px;">
-                <h3 id="detailModalTitle">Chi tiết nhân viên</h3>
-                <div id="detailContent"></div>
-                <div class="form-actions">
-                    <button type="button" onclick="window.closeDetailModal()" class="btn-cancel">Đóng</button>
+        <!-- PANEL CHI TIẾT NHÂN VIÊN -->
+        <div id="detailPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="detailPanelTitle">📋 Chi tiết nhân viên</h3>
+                <button id="btnCloseDetailPanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+
+        <!-- TEMPLATE DÒNG BẢNG -->
+        <template id="nhanvien-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b class="nv-manv"></b></td>
+                <td style="padding:12px" class="nv-fullname"></td>
+                <td style="padding:12px" class="nv-chucvu"></td>
+                <td style="padding:12px" class="nv-socapduoi"></td>
+                <td style="padding:12px" class="nv-sotoa"></td>
+                <td class="action-buttons">
+                    <button class="btn-view-nv btn-view">👁️ Chi tiết</button>
+                    <button class="btn-edit-nv btn-edit" style="display:none">✏️ Sửa</button>
+                    <button class="btn-delete-nv btn-delete" style="display:none">🗑️ Xóa</button>
+                </td>
+             </tr>
+        </template>
+        
+        <!-- TEMPLATE NỘI DUNG CHI TIẾT -->
+        <template id="detailContentTemplate">
+            <div class="detail-info">
+                <p><strong>Mã nhân viên:</strong> <span class="detail-manv"></span></p>
+                <p><strong>Họ tên:</strong> <span class="detail-fullname"></span></p>
+                <p><strong>Chức vụ:</strong> <span class="detail-chucvu"></span></p>
+                <p><strong>Cấp trên:</strong> <span class="detail-nguoiphutrach"></span></p>
+                <p><strong>Số điện thoại:</strong> <span class="detail-sdt"></span></p>
+                <p><strong>Số nhân viên cấp dưới:</strong> <span class="detail-socapduoi"></span></p>
+                <p><strong>Số tòa nhà quản lý:</strong> <span class="detail-sotoa"></span></p>
+            </div>
+            <div class="subordinate-list">
+                <h4>📋 Nhân viên cấp dưới</h4>
+                <div class="subordinate-list-content"></div>
+            </div>
+            <div class="toanha-list">
+                <h4>🏢 Tòa nhà quản lý</h4>
+                <div class="toanha-list-content"></div>
+            </div>
+            <div class="action-section">
+                <h4>➕ Thêm cấp dưới</h4>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <select id="selectSubordinate" style="flex:1; padding: 6px;">
+                        <option value="">-- Chọn nhân viên chưa có cấp trên --</option>
+                    </select>
+                    <button id="btnAddSubordinate" class="btn-add">Thêm</button>
+                </div>
+                <h4>🏢 Thêm tòa nhà quản lý</h4>
+                <div style="display: flex; gap: 10px;">
+                    <select id="selectToaNha" style="flex:1; padding: 6px;">
+                        <option value="">-- Chọn tòa nhà chưa có quản lý --</option>
+                    </select>
+                    <button id="btnAddToaNha" class="btn-add">Thêm</button>
                 </div>
             </div>
-        </div>
+        </template>
+        
+        <!-- TEMPLATE DÒNG CẤP DƯỚI -->
+        <template id="capduoi-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:6px" class="cd-manv"></td>
+                <td style="padding:6px" class="cd-fullname"></td>
+                <td style="padding:6px" class="cd-chucvu"></td>
+                <td style="text-align:center">
+                    <button class="btn-remove-subordinate btn-remove" data-id="">❌</button>
+                </td>
+             </tr>
+        </template>
+        
+        <!-- TEMPLATE DÒNG TÒA NHÀ -->
+        <template id="toanha-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:6px" class="tn-matoa"></td>
+                <td style="padding:6px" class="tn-tentoa"></td>
+                <td style="text-align:center">
+                    <button class="btn-remove-toanha btn-remove" data-id="">❌</button>
+                </td>
+             </tr>
+        </template>
     </template>
 
     <script type="module" src="../../js/admin_pages/nhanvien.js"></script>

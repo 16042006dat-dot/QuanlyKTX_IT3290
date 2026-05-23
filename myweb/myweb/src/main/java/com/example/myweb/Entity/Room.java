@@ -1,6 +1,8 @@
 package com.example.myweb.Entity;
 
 import jakarta.persistence.*;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -32,6 +34,7 @@ public class Room {
 
     @ManyToOne
     @JoinColumn(name = "ma_toa")
+    @JsonBackReference
     private ToaNha toaNha;
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL)

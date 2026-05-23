@@ -152,4 +152,14 @@ public class ToaNhaService {
         
         return toaNhaMapper.toDetailDTO(toaNha);
     }
+
+        // Thêm method này
+    public ToaNha getToaNhaEntityById(Integer id) {
+        return toaNhaRepository.findById(id)
+                .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
+    }
+
+    public ToaNha saveToaNha(ToaNha toaNha) {
+        return toaNhaRepository.save(toaNha);
+    }
 }

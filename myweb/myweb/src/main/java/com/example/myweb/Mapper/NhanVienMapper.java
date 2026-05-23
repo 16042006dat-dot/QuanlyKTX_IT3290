@@ -7,7 +7,8 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        uses = {ToaNhaMapper.class})
 public interface NhanVienMapper {
 
     @Mapping(target = "nguoiPhuTrachName", expression = "java(nv.getNguoiPhuTrach() != null ? nv.getNguoiPhuTrach().getFullName() : null)")
@@ -20,15 +21,15 @@ public interface NhanVienMapper {
     @Mapping(target = "toaNhas", source = "toaNhas")
     NhanVienDetailDTO toDetailDTO(NhanVien nv);
 
-    // ⭐ KHÔNG ignore maNv - để MapStruct tự map
+    @Mapping(target = "maNv", ignore = true)
     @Mapping(target = "nguoiPhuTrach", ignore = true)
     @Mapping(target = "nhanVienDuocQuanLy", ignore = true)
     @Mapping(target = "toaNhas", ignore = true)
     NhanVien toEntity(NhanVienCreateDTO dto);
 
-    @Mapping(target = "maNv", ignore = true)  // ⭐ KHI UPDATE: ignore maNv
+    @Mapping(target = "maNv", ignore = true)
     @Mapping(target = "nguoiPhuTrach", ignore = true)
     @Mapping(target = "nhanVienDuocQuanLy", ignore = true)
     @Mapping(target = "toaNhas", ignore = true)
-    void updateEntity(NhanVienCreateDTO dto, @MappingTarget NhanVien nv);
+    void updateEntity(NhanVienUpdateDTO dto, @MappingTarget NhanVien nv);
 }

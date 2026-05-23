@@ -10,5 +10,6 @@ import java.util.Optional;
 @Repository
 public interface NhanVienRepository extends JpaRepository<NhanVien, Integer>, JpaSpecificationExecutor<NhanVien> {
     List<NhanVien> findByNguoiPhuTrach_MaNv(Integer maNguoiPhuTrach);
+    List<NhanVien> findByNguoiPhuTrachIsNull();
     Optional<NhanVien> findByChucVuAndMaNv(String chucVu, Integer maNv);
 }

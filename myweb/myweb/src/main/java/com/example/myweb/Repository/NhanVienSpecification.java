@@ -11,7 +11,7 @@ public class NhanVienSpecification {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
             
-            if (filterDTO.getSearchMaNv() != null && !filterDTO.getSearchMaNv().isEmpty()) {
+            if (filterDTO.getSearchMaNv() != null) {
                 predicate = cb.and(predicate, cb.equal(root.get("maNv"), filterDTO.getSearchMaNv()));
             }
 
@@ -22,10 +22,6 @@ public class NhanVienSpecification {
 
             if (filterDTO.getChucVu() != null && !filterDTO.getChucVu().isEmpty()) {
                 predicate = cb.and(predicate, cb.equal(root.get("chucVu"), filterDTO.getChucVu()));
-            }
-
-            if (filterDTO.getMaNguoiPhuTrach() != null) {
-                predicate = cb.and(predicate, cb.equal(root.get("nguoiPhuTrach").get("maNv"), filterDTO.getMaNguoiPhuTrach()));
             }
 
             return predicate;

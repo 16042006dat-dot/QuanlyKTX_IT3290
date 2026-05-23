@@ -52,6 +52,21 @@
     height: 34px;
 }
 
+.btn-clear {
+    background: #95a5a6;
+    color: white;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    height: 34px;
+    margin-left: 8px;
+}
+
+.btn-clear:hover {
+    background: #7f8c8d;
+}
+
 .table-container {
     background: white;
     border-radius: 8px;
@@ -62,7 +77,7 @@
 .nv-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 700px;
+    min-width: 750px;
 }
 
 .nv-table thead tr {
@@ -126,52 +141,147 @@
     color: #2c3e50;
 }
 
-.modal-overlay {
-    display: none;
-    position: fixed;
-    z-index: 9999;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.5);
-    justify-content: center;
-    align-items: center;
-}
-
-.modal-box {
+/* ========== PANEL STYLES (thay thế modal) ========== */
+.detail-panel {
+    margin: 20px;
+    padding: 20px;
     background: white;
-    padding: 25px;
     border-radius: 8px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
-.modal-nhanvien {
-    width: 450px;
-    max-width: 90%;
-}
-
-.form-flex {
+.detail-header {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #ecf0f1;
 }
 
-.input-field {
+.detail-header h3 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.btn-close-detail {
+    background: #95a5a6;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-close-detail:hover {
+    background: #7f8c8d;
+}
+
+/* ========== FORM EDIT ========== */
+.edit-form {
+    margin-top: 15px;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: #2c3e50;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
     padding: 8px;
     border: 1px solid #ddd;
     border-radius: 4px;
-    width: 100%;
+    font-size: 14px;
     box-sizing: border-box;
 }
 
-.form-actions {
+/* ========== ACTION BUTTONS ========== */
+.action-buttons {
+    white-space: nowrap;
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 10px;
+    gap: 5px;
+    justify-content: center;
 }
 
+.btn-view {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: #3498db;
+}
+
+.btn-view:hover {
+    background: #eaf2f8;
+}
+
+.btn-edit {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: #f39c12;
+}
+
+.btn-edit:hover {
+    background: #fef5e7;
+}
+
+.btn-delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: #e74c3c;
+}
+
+.btn-delete:hover {
+    background: #fdedec;
+}
+
+/* ========== DETAIL INFO ========== */
+.detail-info {
+    margin-bottom: 20px;
+}
+
+.detail-info p {
+    margin: 8px 0;
+    padding: 4px 0;
+    border-bottom: 1px solid #eee;
+}
+
+/* ========== LISTS (cấp dưới, tòa nhà) ========== */
+.subordinate-list, .toanha-list, .action-section {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.subordinate-list h4, .toanha-list h4, .action-section h4 {
+    margin: 0 0 10px 0;
+    color: #2c3e50;
+}
+
+.subordinate-list-content, .toanha-list-content {
+    margin-bottom: 15px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+/* ========== BUTTONS ========== */
 .btn-primary {
     background: #2ecc71;
     color: white;
@@ -185,31 +295,80 @@
     background: #27ae60;
 }
 
-.btn-view {
-    color: #3498db;
-    background: none;
+.btn-save {
+    background: #27ae60;
+    color: white;
     border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
     cursor: pointer;
-    margin-right: 5px;
+    font-weight: bold;
 }
 
-.btn-edit {
-    color: #f39c12;
-    background: none;
-    border: none;
-    cursor: pointer;
-    margin-right: 5px;
+.btn-save:hover {
+    background: #229954;
 }
 
-.btn-delete {
-    color: #e74c3c;
-    background: none;
+.btn-cancel {
+    background: #95a5a6;
+    color: white;
     border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-cancel:hover {
+    background: #7f8c8d;
+}
+
+.btn-add {
+    background: #2ecc71;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
     cursor: pointer;
 }
 
-.detail-info p {
-    margin: 8px 0;
-    padding: 4px 0;
-    border-bottom: 1px solid #eee;
+.btn-add:hover {
+    background: #27ae60;
+}
+
+.btn-remove {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-remove:hover {
+    background: #c0392b;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+    .header-flex {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .filter-group {
+        min-width: 100%;
+    }
+    .nv-table th, .nv-table td {
+        padding: 8px;
+    }
+    .detail-header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    .action-buttons {
+        flex-direction: column;
+        gap: 2px;
+    }
 }

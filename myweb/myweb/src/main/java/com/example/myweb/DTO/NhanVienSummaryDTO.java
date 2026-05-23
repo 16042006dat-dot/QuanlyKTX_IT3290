@@ -7,7 +7,7 @@ public class NhanVienSummaryDTO {
     private Integer maNv;
     private String fullName;
     private String chucVu;
-    private String nguoiPhuTrachName;  // Tên người quản lý
+    private String nguoiPhuTrachName;
     private Integer soNhanVienCapDuoi;
     private Integer soToaNhaQuanLy;
 }
