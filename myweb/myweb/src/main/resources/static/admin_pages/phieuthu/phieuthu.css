@@ -235,3 +235,82 @@ button {
     gap: 10px;
     margin-top: 20px;
 }
+
+/* Thêm vào cuối file phieuthu.css */
+
+.btn-clear {
+    background: #95a5a6;
+    color: white;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    height: 34px;
+}
+
+.btn-clear:hover {
+    background: #7f8c8d;
+}
+
+.detail-panel {
+    margin: 20px;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #ecf0f1;
+}
+
+.detail-header h3 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.btn-close-detail {
+    background: #95a5a6;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-close-detail:hover {
+    background: #7f8c8d;
+}
+
+.detail-info p {
+    margin: 8px 0;
+    padding: 4px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+}
+
+.btn-view, .btn-pay, .btn-delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.btn-view { color: #3498db; }
+.btn-view:hover { background: #eaf2f8; }
+.btn-pay { color: #28a745; }
+.btn-pay:hover { background: #e8f5e9; }
+.btn-delete { color: #e74c3c; }
+.btn-delete:hover { background: #fdedec; }
