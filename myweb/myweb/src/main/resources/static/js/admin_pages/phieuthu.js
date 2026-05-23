@@ -129,7 +129,7 @@ async function loadData() {
         if (pageInfo) pageInfo.textContent = `Trang ${currentPage + 1} / ${totalPages || 1} (${data.length} bản ghi)`;
 
         if (!data || data.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px">Không có phiếu thu nào<\/td><\/tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px">Không có phiếu thu nào</td></tr>`;
             return;
         }
 

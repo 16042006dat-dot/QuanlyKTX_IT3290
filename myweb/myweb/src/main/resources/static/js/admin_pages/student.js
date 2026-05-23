@@ -140,7 +140,7 @@ async function loadStudents() {
         if (pageInfo) pageInfo.textContent = `Trang ${currentPage + 1} / ${totalPages || 1} (${result.content?.length || 0} bản ghi)`;
 
         if (!result.content || result.content.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px">Không có dữ liệu<\/td><\/tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px">Không có dữ liệu</td></tr>`;
             return;
         }
 
