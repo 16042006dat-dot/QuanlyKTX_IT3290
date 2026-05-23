@@ -12,7 +12,7 @@
         <div class="hopdong-container">
             <div class="header-flex">
                 <h2>📜 Quản lý hợp đồng</h2>
-                <button id="btnOpenAdd" class="btn-primary" style="display:none;">➕ Tạo hợp đồng mới</button>
+                <button id="btnOpenAdd" class="btn-primary">➕ Tạo hợp đồng mới</button>
             </div>
 
             <!-- Thanh tìm kiếm & filter -->
@@ -34,6 +34,14 @@
                     <input type="number" id="searchRoomMaPhong" placeholder="Mã phòng">
                 </div>
                 <div class="filter-group">
+                    <label>📅 Từ ngày:</label>
+                    <input type="date" id="searchTuNgay">
+                </div>
+                <div class="filter-group">
+                    <label>📅 Đến ngày:</label>
+                    <input type="date" id="searchDenNgay">
+                </div>
+                <div class="filter-group">
                     <label>📌 Trạng thái:</label>
                     <select id="filterTrangThai">
                         <option value="">-- Tất cả --</option>
@@ -42,6 +50,7 @@
                     </select>
                 </div>
                 <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+                <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
             </div>
 
             <div class="table-container">
@@ -65,7 +74,7 @@
                 </table>
             </div>
 
-            <!-- Phân trang dạng nút Trang trước / Trang sau -->
+            <!-- Phân trang -->
             <div class="pagination">
                 <button id="btnPrevPage" class="page-btn">◀️</button>
                 <span id="pageInfo" class="page-info">Trang 1</span>
@@ -73,43 +82,53 @@
             </div>
         </div>
 
-        <!-- Modal Thêm/Sửa -->
-        <div id="hdModal" class="modal-overlay">
-            <div class="modal-box">
-                <h3 id="modalTitle">Thông tin hợp đồng</h3>
-                <form id="hdForm" class="hd-form">
-                    <input type="number" id="maHopDong" placeholder="Mã hợp đồng" required>
-                    
-                    <select id="selectUser" required>
-                        <option value="">-- Chọn sinh viên --</option>
-                    </select>
-                    
-                    <select id="selectRoom" required>
-                        <option value="">-- Chọn phòng --</option>
-                    </select>
-                    
-                    <label>Ngày bắt đầu:</label>
-                    <input type="date" id="ngayBatDau" required>
-                    
-                    <label>Ngày kết thúc:</label>
-                    <input type="date" id="ngayKetThuc" required>
-                    
-                    <label>Tiền cọc (VNĐ):</label>
-                    <input type="number" id="tienCoc" placeholder="Tiền cọc" required>
-                    
-                    <label>Trạng thái:</label>
+        <!-- PANEL THÊM/SỬA HỢP ĐỒNG -->
+        <div id="hopdongPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="panelTitle">➕ Thêm hợp đồng mới</h3>
+                <button id="btnClosePanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <form id="hopdongForm" class="edit-form">
+                <div class="form-group"><label>Mã hợp đồng</label><input type="number" id="maHopDong" required></div>
+                <div class="form-group"><label>Sinh viên</label>
+                    <select id="selectUser" required><option value="">-- Chọn sinh viên --</option></select>
+                </div>
+                <div class="form-group"><label>Phòng</label>
+                    <select id="selectRoom" required onchange="updateTienCocByRoom()"><option value="">-- Chọn phòng --</option></select>
+                </div>
+                <div class="form-group"><label>Ngày bắt đầu</label><input type="date" id="ngayBatDau" required></div>
+                <div class="form-group"><label>Ngày kết thúc</label><input type="date" id="ngayKetThuc" required></div>
+                <div class="form-group"><label>Tiền cọc (VNĐ)</label><input type="number" id="tienCoc" required readonly style="background:#f0f0f0"></div>
+                <div class="form-group"><label>Trạng thái</label>
                     <select id="trangThai">
                         <option value="Hiệu lực">Hiệu lực</option>
                         <option value="Thanh lý">Thanh lý</option>
                     </select>
-                    
-                    <div class="form-actions">
-                        <button type="button" onclick="window.closeModal()">Hủy</button>
-                        <button type="submit" class="btn-submit">Lưu hợp đồng</button>
-                    </div>
-                </form>
-            </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancelPanel" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Lưu</button>
+                </div>
+            </form>
         </div>
+
+        <!-- TEMPLATE DÒNG BẢNG -->
+        <template id="hopdong-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b class="hd-mahopdong"></b></td>
+                <td style="padding:12px" class="hd-studentname"></td>
+                <td style="padding:12px" class="hd-studentmssv"></td>
+                <td style="padding:12px" class="hd-roommaphong"></td>
+                <td style="padding:12px" class="hd-ngaybatdau"></td>
+                <td style="padding:12px" class="hd-ngayketthuc"></td>
+                <td style="padding:12px" class="hd-tiencoc"></td>
+                <td style="padding:12px" class="hd-trangthai"></td>
+                <td class="action-buttons">
+                    <button class="btn-edit-hd btn-edit">✏️ Sửa</button>
+                    <button class="btn-delete-hd btn-delete" style="display:none">🗑️ Xóa</button>
+                </td>
+             </tr>
+        </template>
     </template>
 
     <script type="module" src="../../js/admin_pages/hopdong.js"></script>

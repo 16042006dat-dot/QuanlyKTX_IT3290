@@ -6,7 +6,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -27,6 +27,8 @@ public class HopDongController {
             @RequestParam(required = false) String searchStudentName,
             @RequestParam(required = false) String searchStudentMssv,
             @RequestParam(required = false) Integer searchRoomMaPhong,
+            @RequestParam(required = false) LocalDate searchStartDate,
+            @RequestParam(required = false) LocalDate searchEndDate,
             @RequestParam(required = false) String trangThai,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
@@ -38,6 +40,8 @@ public class HopDongController {
         filterDTO.setSearchStudentName(searchStudentName);
         filterDTO.setSearchStudentMssv(searchStudentMssv);
         filterDTO.setSearchRoomMaPhong(searchRoomMaPhong);
+        filterDTO.setSearchStartDate(searchStartDate);
+        filterDTO.setSearchEndDate(searchEndDate); 
         filterDTO.setTrangThai(trangThai);
         filterDTO.setPage(page);
         filterDTO.setSize(size);

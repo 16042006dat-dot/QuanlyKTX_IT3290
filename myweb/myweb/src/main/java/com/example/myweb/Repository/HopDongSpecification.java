@@ -40,7 +40,16 @@ public class HopDongSpecification {
                         cb.equal(root.get("trangThai"), filterDTO.getTrangThai()));
             }
 
-            
+            if (filterDTO.getSearchStartDate() != null) {
+                predicate = cb.and(predicate,
+                        cb.greaterThanOrEqualTo(root.get("ngayBatDau"), filterDTO.getSearchStartDate()));
+            }
+
+            if (filterDTO.getSearchEndDate() != null) {
+                predicate = cb.and(predicate,
+                        cb.lessThanOrEqualTo(root.get("ngayKetThuc"), filterDTO.getSearchEndDate()));
+            }
+
             return predicate;
         };
     }

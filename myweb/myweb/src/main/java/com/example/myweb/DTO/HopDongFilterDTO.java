@@ -1,6 +1,7 @@
 package com.example.myweb.DTO;
 
 import lombok.Data;
+import java.time.LocalDate;
 
 @Data
 public class HopDongFilterDTO {
@@ -8,6 +9,8 @@ public class HopDongFilterDTO {
     private String searchStudentName;
     private String searchStudentMssv;
     private Integer searchRoomMaPhong;
+    private LocalDate searchStartDate;
+    private LocalDate searchEndDate;
     private String trangThai;
     private Integer page = 0;
     private Integer size = 10;
