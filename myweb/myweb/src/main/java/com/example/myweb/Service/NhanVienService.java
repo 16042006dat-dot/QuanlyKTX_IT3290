@@ -16,7 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.context.annotation.Lazy;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,7 +28,7 @@ public class NhanVienService {
     private final NhanVienMapper nhanVienMapper;
 
     public NhanVienService(NhanVienRepository nhanVienRepository, 
-                           ToaNhaService toaNhaService,
+                           @Lazy ToaNhaService toaNhaService,
                            NhanVienMapper nhanVienMapper) {
         this.nhanVienRepository = nhanVienRepository;
         this.toaNhaService = toaNhaService;

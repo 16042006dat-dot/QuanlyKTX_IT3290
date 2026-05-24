@@ -36,7 +36,7 @@ public class SecurityConfig {
                 // Cho phép login, signup và các trang tĩnh
                 .requestMatchers("/auth/login", "/auth/signup").permitAll()
                 .requestMatchers("/login.html", "/index.html", "/signup.html", "/").permitAll()
-                .requestMatchers("/js/**", "/css/**", "/img/**", "/pages/**", "/favicon.ico").permitAll()
+                .requestMatchers("/js/**", "/css/**", "/img/**", "/admin_pages/**", "/favicon.ico").permitAll()
                 
                 // Phân quyền API - đã sửa "/**" để match tất cả các method
                 .requestMatchers("/students/**").hasAnyRole("ADMIN", "USER")

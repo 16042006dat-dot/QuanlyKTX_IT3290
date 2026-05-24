@@ -16,7 +16,4 @@ public class ToaNhaCreateDTO {
 
     @NotNull(message = "Ngày bắt đầu không được để trống")
     private LocalDate ngayBD;
-
-    @NotNull(message = "Mã nhân viên quản lý không được để trống")
-    private Integer maNvQuanLy;
 }

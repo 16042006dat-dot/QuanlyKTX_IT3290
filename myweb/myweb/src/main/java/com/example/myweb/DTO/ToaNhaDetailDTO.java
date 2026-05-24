@@ -10,6 +10,7 @@ public class ToaNhaDetailDTO {
     private String tenToa;
     private Integer soTang;
     private LocalDate ngayBD;
-    private NhanVienSummaryDTO quanLy;
+    private String tenNguoiQuanLy;     // ⭐ Thay vì NhanVienSummaryDTO
+    private Integer maNguoiQuanLy;      // ⭐ Thêm mã người quản lý
     private List<RoomSummaryDTO> rooms;
 }

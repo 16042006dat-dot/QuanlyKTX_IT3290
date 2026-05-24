@@ -82,7 +82,6 @@ public class ToaNhaController {
         toaNhaService.delete(id);
     }
 
-    // Thêm vào ToaNhaController.java
     @PostMapping("/{id}/add-room/{roomId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ToaNhaDetailDTO addRoom(@PathVariable Integer id, @PathVariable Integer roomId) {

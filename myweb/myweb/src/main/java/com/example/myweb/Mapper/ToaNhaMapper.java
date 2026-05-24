@@ -8,14 +8,15 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE,
-        uses = {NhanVienMapper.class, RoomMapper.class})
+        uses = {RoomMapper.class})
 public interface ToaNhaMapper {
 
     @Mapping(target = "nguoiQuanLy", source = "quanLy.fullName")
     @Mapping(target = "soPhong", expression = "java(toaNha.getRooms() != null ? toaNha.getRooms().size() : 0)")
     ToaNhaSummaryDTO toSummaryDTO(ToaNha toaNha);
 
-    @Mapping(target = "quanLy", source = "quanLy")
+    @Mapping(target = "tenNguoiQuanLy", source = "quanLy.fullName")
+    @Mapping(target = "maNguoiQuanLy", source = "quanLy.maNv")
     @Mapping(target = "rooms", source = "rooms")
     ToaNhaDetailDTO toDetailDTO(ToaNha toaNha);
 

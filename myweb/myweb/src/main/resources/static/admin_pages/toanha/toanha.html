@@ -15,7 +15,6 @@
                 <button id="btnOpenAdd" class="btn-primary" style="display:none;">➕ Thêm tòa nhà</button>
             </div>
 
-            <!-- Thanh tìm kiếm & filter -->
             <div class="filter-bar">
                 <div class="filter-group">
                     <label>🔍 Mã tòa:</label>
@@ -30,6 +29,7 @@
                     <input type="text" id="searchNguoiQuanLy" placeholder="Tên quản lý">
                 </div>
                 <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+                <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
             </div>
 
             <div class="table-container">
@@ -45,54 +45,99 @@
                         </tr>
                     </thead>
                     <tbody id="toanha-list-body">
-                        <tr><td colspan="6" style="text-align:center; padding:20px">Đang tải dữ liệu......</td></tr>
+                        <tr><td colspan="6" style="text-align:center; padding:20px">Đang tải dữ liệu...</td></tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- Phân trang -->
             <div class="pagination">
-                <button id="btnPrevPage" class="page-btn">← Trang trước</button>
+                <button id="btnPrevPage" class="page-btn">◀️</button>
                 <span id="pageInfo" class="page-info">Trang 1</span>
-                <button id="btnNextPage" class="page-btn">Trang sau →</button>
+                <button id="btnNextPage" class="page-btn">▶️</button>
             </div>
         </div>
 
-        <!-- Modal Thêm/Sửa Tòa nhà -->
-        <div id="tnModal" class="modal-overlay">
-            <div class="modal-box modal-toanha">
-                <h3 id="modalTitle">Thêm tòa nhà mới</h3>
-                <form id="tnForm" class="form-flex">
-                    <input type="text" id="tenToa" class="input-field" placeholder="Tên tòa nhà" required>
-                    <input type="number" id="soTang" class="input-field" placeholder="Số tầng" required>
-                    <input type="date" id="ngayBD" class="input-field" required>
-                    <select id="maNvQuanLy" class="input-field" required>
-                        <option value="">-- Chọn quản lý --</option>
+        <!-- PANEL THÊM/SỬA TÒA NHÀ -->
+        <div id="tnPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="panelTitle">➕ Thêm tòa nhà mới</h3>
+                <button id="btnClosePanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <form id="tnForm" class="edit-form">
+                <div class="form-group"><label>Tên tòa nhà</label><input type="text" id="tenToa" required></div>
+                <div class="form-group"><label>Số tầng</label><input type="number" id="soTang" required></div>
+                <div class="form-group"><label>Ngày bắt đầu</label><input type="date" id="ngayBD" required></div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancelPanel" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Lưu</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- PANEL CHI TIẾT TÒA NHÀ -->
+        <div id="detailPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="detailPanelTitle">📋 Chi tiết Tòa nhà</h3>
+                <button id="btnCloseDetailPanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+
+        <!-- TEMPLATE DÒNG BẢNG TÒA NHÀ -->
+        <template id="toanha-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b class="tn-matoa"></b></td>
+                <td style="padding:12px" class="tn-tentoa"></td>
+                <td style="padding:12px" class="tn-sotang"></td>
+                <td style="padding:12px" class="tn-quanly"></td>
+                <td style="padding:12px" class="tn-sophong"></td>
+                <td class="action-buttons">
+                    <button class="btn-view-tn btn-view">👁️ Chi tiết</button>
+                    <button class="btn-edit-tn btn-edit" style="display:none">✏️ Sửa</button>
+                    <button class="btn-delete-tn btn-delete" style="display:none">🗑️ Xóa</button>
+                </td>
+              </tr>
+        </template>
+
+        <!-- TEMPLATE NỘI DUNG CHI TIẾT TÒA NHÀ -->
+        <template id="detailContentTemplate">
+            <div class="detail-info">
+                <p><strong>Mã tòa nhà:</strong> <span class="detail-matoa"></span></p>
+                <p><strong>Tên tòa nhà:</strong> <span class="detail-tentoa"></span></p>
+                <p><strong>Số tầng:</strong> <span class="detail-sotang"></span></p>
+                <p><strong>Ngày bắt đầu:</strong> <span class="detail-ngaybd"></span></p>
+                <p><strong>Quản lý:</strong> <span class="detail-quanly"></span></p>
+                <p><strong>Số phòng:</strong> <span class="detail-sophong"></span></p>
+            </div>
+            <div class="room-list">
+                <h4>🏠 Danh sách phòng</h4>
+                <div class="room-list-content"></div>
+            </div>
+            <div class="action-section">
+                <h4>➕ Thêm phòng vào tòa</h4>
+                <div style="display: flex; gap: 10px;">
+                    <select id="selectRoomToAdd" style="flex:1; padding: 6px;">
+                        <option value="">-- Chọn phòng chưa có tòa --</option>
                     </select>
-                    <div class="form-actions">
-                        <button type="button" onclick="window.closeModal()">Hủy</button>
-                        <button type="submit" class="btn-primary">Lưu</button>
-                    </div>
-                </form>
+                    <button id="btnAddRoom" class="btn-add">Thêm</button>
+                </div>
             </div>
-        </div>
+        </template>
 
-        <!-- Modal Chi tiết Tòa nhà -->
-        <div id="detailModal" class="modal-overlay">
-            <div class="modal-box modal-toanha" style="width: 700px; max-width: 90%;">
-                <div style="display: flex; border-bottom: 1px solid #ddd; margin-bottom: 15px;">
-                    <button id="tabInfo" class="tab-btn active" style="flex:1; padding:10px; background:none; border:none; cursor:pointer; font-weight:bold;">📋 Thông tin</button>
-                    <button id="tabRooms" class="tab-btn" style="flex:1; padding:10px; background:none; border:none; cursor:pointer; font-weight:bold;">🏠 Quản lý phòng</button>
-                </div>
-                <div id="detailContent"></div>
-                <div id="roomsContent" style="display: none;"></div>
-                <div class="form-actions" style="margin-top: 15px;">
-                    <button type="button" onclick="window.closeDetailModal()">Đóng</button>
-                </div>
-            </div>
-        </div>
+        <!-- TEMPLATE DÒNG PHÒNG -->
+        <template id="phong-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:6px" class="room-maphong"></td>
+                <td style="padding:6px" class="room-tenphong"></td>
+                <td style="padding:6px" class="room-succhua"></td>
+                <td style="padding:6px" class="room-gia"></td>
+                <td style="text-align:center">
+                    <button class="btn-remove-room btn-remove" data-id="">❌</button>
+                </td>
+              </tr>
+        </template>
     </template>
 
-    <script type="module" src="../../js/pages/toanha.js"></script>
+    <script type="module" src="../../js/admin_pages/toanha.js"></script>
 </body>
 </html>

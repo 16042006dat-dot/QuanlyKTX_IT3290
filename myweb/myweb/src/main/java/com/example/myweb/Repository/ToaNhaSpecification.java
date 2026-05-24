@@ -10,7 +10,8 @@ public class ToaNhaSpecification {
     public static Specification<ToaNha> filter(ToaNhaFilterDTO filterDTO) {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
-            if(filterDTO.getSearchmaToa() != null) {
+            
+            if (filterDTO.getSearchmaToa() != null) {
                 predicate = cb.and(predicate, cb.equal(root.get("maToa"), filterDTO.getSearchmaToa()));
             }
 
