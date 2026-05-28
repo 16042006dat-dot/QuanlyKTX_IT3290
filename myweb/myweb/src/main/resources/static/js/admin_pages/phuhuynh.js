@@ -159,7 +159,8 @@ function openModalAdd() {
     document.getElementById("phForm").reset();
     document.getElementById("maPh").disabled = false;
     document.getElementById("maPh").value = "";
-    document.getElementById("phModal").style.display = "flex";
+    document.getElementById("phPanel").style.display = "block";
+    document.getElementById("detailPanel").style.display = "none";
 }
 
 window.editPhuHuynh = async (id) => {
@@ -175,7 +176,8 @@ window.editPhuHuynh = async (id) => {
         document.getElementById("diaChi").value = ph.diaChi || "";
         document.getElementById("ngheNghiep").value = ph.ngheNghiep || "";
         document.getElementById("soDienThoais").value = (ph.soDienThoais || []).join(", ");
-        document.getElementById("phModal").style.display = "flex";
+        document.getElementById("phPanel").style.display = "block";
+        document.getElementById("detailPanel").style.display = "none";
     } catch (err) {
         showError(err.message);
     }
@@ -187,8 +189,7 @@ window.viewDetail = async (id) => {
         const ph = await api.get(`/phu-huynh/${id}`);
         
         // Lấy danh sách sinh viên chưa có phụ huynh
-        const allStudents = await api.get("/students/search?page=0&size=100");
-        const availableStudents = (allStudents.content || []).filter(s => !s.phuHuynh);
+        const availableStudents = await api.get("/students/available/list");
         
         const detailContent = document.getElementById("detailContent");
         const studentsContent = document.getElementById("studentsContent");
@@ -234,7 +235,8 @@ window.viewDetail = async (id) => {
         `;
         studentsContent.innerHTML = studentsHtml;
         
-        document.getElementById("detailModal").style.display = "flex";
+        document.getElementById("detailPanel").style.display = "block";
+        document.getElementById("phPanel").style.display = "none";
         
         // Tab switching
         const tabInfo = document.getElementById("tabInfo");
@@ -365,13 +367,13 @@ window.deletePhuHuynh = async (id) => {
 };
 
 window.closeModal = function() {
-    const modal = document.getElementById("phModal");
-    if (modal) modal.style.display = "none";
+    const panel = document.getElementById("phPanel");
+    if (panel) panel.style.display = "none";
 };
 
 window.closeDetailModal = function() {
-    const modal = document.getElementById("detailModal");
-    if (modal) modal.style.display = "none";
+    const panel = document.getElementById("detailPanel");
+    if (panel) panel.style.display = "none";
 };
 
 function escapeHtml(text) {

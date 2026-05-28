@@ -105,6 +105,15 @@
             <div id="memberListContent" class="member-list-container"></div>
         </div>
 
+        <!-- PANEL DANH SÁCH THIẾT BỊ -->
+        <div id="devicePanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="devicePanelTitle">🔌 Danh sách thiết bị</h3>
+                <button id="btnCloseDevicePanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <div id="deviceListContent" class="device-list-container"></div>
+        </div>
+
         <!-- TEMPLATE DÒNG BẢNG -->
         <template id="room-row-template">
             <tr style="border-bottom: 1px solid #eee">
@@ -115,6 +124,7 @@
                 <td style="padding:12px" class="room-tinhtrang"></td>
                 <td class="action-buttons">
                     <button class="btn-view-members btn-view">👥 Thành viên</button>
+                    <button class="btn-view-devices btn-view">🔌 Thiết bị</button>
                     <button class="btn-edit-room btn-edit" style="display:none">✏️ Sửa</button>
                     <button class="btn-delete-room btn-delete" style="display:none">🗑️ Xóa</button>
                 </td>
@@ -134,6 +144,22 @@
                 <tbody class="member-tbody"></tbody>
             </table>
         </template>
+
+        <!-- TEMPLATE DANH SÁCH THIẾT BỊ -->
+        <template id="device-list-template">
+            <table class="device-table" style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding:10px; text-align:left">Mã TB</th>
+                        <th style="padding:10px; text-align:left">Tên thiết bị</th>
+                        <th style="padding:10px; text-align:left">Tình trạng</th>
+                        <th style="padding:10px; text-align:left">Ngày trang bị</th>
+                    </tr>
+                </thead>
+                <tbody class="device-tbody"></tbody>
+            </table>
+        </template>
+
     </template>
 
     <script type="module" src="../../js/admin_pages/room.js"></script>

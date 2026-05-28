@@ -20,6 +20,7 @@ export const renderLayout = (title) => {
             <a href="/admin_pages/phieuthu/phieuthu.html" class="nav-link">💰 Phiếu thu</a>
             <a href="/admin_pages/nhanvien/nhanvien.html" class="nav-link">👥 Nhân viên</a>
             <a href="/admin_pages/toanha/toanha.html" class="nav-link">🏢 Tòa nhà</a>
+            <a href="/admin_pages/thietbi/thietbi.html" class="nav-link">🔌 Thiết bị</a>
             <a href="/admin_pages/phuhuynh/phuhuynh.html" class="nav-link">👪 Phụ huynh</a>
         `;
     } else {

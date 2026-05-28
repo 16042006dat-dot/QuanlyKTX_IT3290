@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Thiết bị</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="thietbi.css">
+</head>
+<body>
+    <template id="tb-template">
+        <div class="page-header">
+            <div class="header-top">
+                <h1>🔌 Thiết bị</h1>
+                <button id="btnOpenAdd" class="btn-primary">➕ Thêm thiết bị</button>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>🔍 Tên thiết bị:</label>
+                        <input type="text" id="searchName" placeholder="Nhập tên thiết bị...">
+                    </div>
+                    <div class="filter-group">
+                        <label>🏷️ Phòng:</label>
+                        <input type="text" id="searchPhong" placeholder="Tên hoặc mã phòng">
+                    </div>
+                </div>
+                <div class="filter-row actions">
+                    <button id="btnSearch" class="btn-search">🔍 Tìm kiếm</button>
+                    <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="tb-table">
+                <thead>
+                    <tr>
+                        <th> Mã </th>
+                        <th> Tên </th>
+                        <th> Tình trạng </th>
+                        <th> Phòng </th>
+                        <th> Hành động </th>
+                    </tr>
+                </thead>
+                <tbody id="tb-list-body">
+                    <tr><td colspan="5" style="text-align:center; padding:20px">Đang tải...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="addPanel" class="detail-panel" style="display:none;">
+            <div class="detail-header">
+                <h3>➕ Thêm thiết bị</h3>
+                <button id="btnCloseAddPanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <form id="addForm" class="edit-form">
+                <div class="form-group"><label>Tên thiết bị</label><input id="addTen" required></div>
+                <div class="form-group"><label>Ngày trang bị</label><input type="date" id="addNgay"></div>
+                <div class="form-group"><label>Tình trạng</label>
+                    <select id="addTinhTrang" required>
+                        <option value="">-- Chọn tình trạng --</option>
+                        <option value="Hoạt động">Hoạt động</option>
+                        <option value="Hỏng">Hỏng</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Gán phòng</label>
+                    <select id="addMaPhong"></select>
+                </div>
+                <div class="form-actions"><button type="button" id="btnCancelAdd" class="btn-cancel">Hủy</button><button type="submit" class="btn-save">Lưu</button></div>
+            </form>
+        </div>
+    </template>
+
+    <script type="module" src="../../js/admin_pages/thietbi.js"></script>
+</body>
+</html>

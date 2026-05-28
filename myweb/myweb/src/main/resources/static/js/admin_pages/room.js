@@ -83,6 +83,8 @@ function initEvents() {
     
     const btnCloseMemberPanel = document.getElementById("btnCloseMemberPanel");
     if (btnCloseMemberPanel) btnCloseMemberPanel.onclick = closeMemberPanel;
+    const btnCloseDevicePanel = document.getElementById("btnCloseDevicePanel");
+    if (btnCloseDevicePanel) btnCloseDevicePanel.onclick = closeDevicePanel;
 }
 
 function clearFilter() {
@@ -137,6 +139,10 @@ function closeRoomPanel() {
 
 function closeMemberPanel() {
     document.getElementById("memberPanel").style.display = "none";
+}
+
+function closeDevicePanel() {
+    document.getElementById("devicePanel").style.display = "none";
 }
 
 async function saveRoom(e) {
@@ -219,6 +225,8 @@ async function loadRooms() {
             
             const btnMembers = row.querySelector(".btn-view-members");
             btnMembers.onclick = () => viewRoomMembers(room.maPhong);
+            const btnDevices = row.querySelector(".btn-view-devices");
+            if (btnDevices) btnDevices.onclick = () => viewRoomDevices(room.maPhong);
             
             if (isUserAdmin) {
                 const btnEdit = row.querySelector(".btn-edit-room");
@@ -241,6 +249,7 @@ async function performSearch() { currentPage = 0; await loadRooms(); }
 
 async function viewRoomMembers(roomId) {
     try {
+        closeDevicePanel();
         showLoading();
         const room = await api.get(`/rooms/${roomId}`);
         const students = room.students || [];
@@ -276,6 +285,50 @@ async function viewRoomMembers(roomId) {
         memberPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
         showError("Lỗi tải danh sách thành viên: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+async function viewRoomDevices(roomId) {
+    try {
+        closeMemberPanel();
+        showLoading();
+        const room = await api.get(`/rooms/${roomId}`);
+        const devices = await api.get(`/thiet-bi/room/${roomId}`);
+
+        const devicePanel = document.getElementById("devicePanel");
+        const deviceContent = document.getElementById("deviceListContent");
+        const deviceTitle = document.getElementById("devicePanelTitle");
+        const deviceTemplate = document.getElementById("device-list-template");
+
+        deviceTitle.innerText = `🔌 Thiết bị phòng ${room.tenPhong}`;
+
+        if (!devices || devices.length === 0) {
+            deviceContent.innerHTML = `<div style="text-align:center; padding:40px; color:#666">Phòng chưa có thiết bị nào</div>`;
+        } else {
+            const clone = deviceTemplate.content.cloneNode(true);
+            const tbody = clone.querySelector('.device-tbody');
+            devices.forEach(d => {
+                const row = document.createElement('tr');
+                row.style.borderBottom = '1px solid #eee';
+                row.innerHTML = `
+                    <td style="padding:8px">${d.maTb}</td>
+                    <td style="padding:8px">${escapeHtml(d.tenTb || '')}</td>
+                    <td style="padding:8px">${escapeHtml(d.tinhTrang || '')}</td>
+                    <td style="padding:8px">${d.ngayTrangBi || ''}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            deviceContent.innerHTML = '';
+            deviceContent.appendChild(clone);
+        }
+
+        closeRoomPanel();
+        devicePanel.style.display = 'block';
+        devicePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+        showError('Lỗi tải thiết bị: ' + err.message);
     } finally {
         hideLoading();
     }

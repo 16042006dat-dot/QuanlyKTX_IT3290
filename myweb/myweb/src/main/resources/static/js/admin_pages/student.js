@@ -218,7 +218,76 @@ function renderViewMode() {
         document.getElementById('detailPanel').style.display = 'none';
         currentStudent = null;
     };
+    // Load parents for this student and setup add/remove controls
+    loadParentsForStudent(currentStudent.mssv);
 }
+
+async function loadParentsForStudent(mssv) {
+    try {
+        showLoading();
+        const res = await api.getWithParams('/phu-huynh/search', { studentMssv: mssv, page: 0, size: 100 });
+        const parents = res.content || [];
+        const parentsList = document.getElementById('parentsList');
+        const addControls = document.getElementById('addParentControls');
+        const select = document.getElementById('selectParentToAdd');
+
+        if (!parentsList) return;
+
+        if (parents.length === 0) {
+            parentsList.innerHTML = '<p>Chưa có phụ huynh liên kết</p>'; 
+        } else {
+            parentsList.innerHTML = `<ul style="padding-left:16px;">
+                    ${parents.map(p => `<li style="margin-bottom:6px">${escapeHtml(p.fullName)} (Mã: ${p.maPh}) ${isUserAdmin ? `<button onclick="window.removeParentFromStudent(${p.maPh}, '${mssv}')" style="margin-left:8px; color:#e74c3c; background:none; border:none; cursor:pointer">❌ Gỡ</button>` : ''}</li>`).join('')}
+            </ul>`;
+        }
+
+        // Populate select with all parents to allow adding
+        if (isUserAdmin && select && addControls) {
+            const all = await api.getWithParams('/phu-huynh', { page: 0, size: 200 });
+            const allParents = all.content || [];
+            // filter out already linked
+            const linkedIds = new Set(parents.map(p => p.maPh));
+            select.innerHTML = `<option value="">-- Chọn phụ huynh để thêm --</option>` + allParents.filter(p => !linkedIds.has(p.maPh)).map(p => `<option value="${p.maPh}">${escapeHtml(p.fullName)} (Mã ${p.maPh})</option>`).join('');
+            addControls.style.display = allParents.length ? 'flex' : 'none';
+            const btn = document.getElementById('btnAddParent');
+            if (btn) btn.onclick = () => addParentToStudent(mssv);
+        }
+    } catch (err) {
+        showError('Lỗi tải phụ huynh: ' + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+window.addParentToStudent = async function(mssv) {
+    return addParentToStudent(mssv);
+};
+
+async function addParentToStudent(mssv) {
+    const select = document.getElementById('selectParentToAdd');
+    const parentId = select?.value;
+    if (!parentId) return showError('Chọn phụ huynh để thêm');
+    try {
+        showLoading();
+        await api.post(`/phu-huynh/${parentId}/add-student/${mssv}`);
+        showSuccess('Đã thêm phụ huynh cho sinh viên');
+        await loadParentsForStudent(mssv);
+    } catch (err) {
+        showError('Lỗi khi thêm phụ huynh: ' + err.message);
+    } finally { hideLoading(); }
+}
+
+window.removeParentFromStudent = async function(parentId, mssv) {
+    if (!confirm('Gỡ phụ huynh này khỏi sinh viên?')) return;
+    try {
+        showLoading();
+        await api.delete(`/phu-huynh/${parentId}/remove-student/${mssv}`);
+        showSuccess('Đã gỡ phụ huynh');
+        await loadParentsForStudent(mssv);
+    } catch (err) {
+        showError('Lỗi khi gỡ phụ huynh: ' + err.message);
+    } finally { hideLoading(); }
+};
 
 function renderEditMode() {
     const detailPanel = document.getElementById('detailPanel');

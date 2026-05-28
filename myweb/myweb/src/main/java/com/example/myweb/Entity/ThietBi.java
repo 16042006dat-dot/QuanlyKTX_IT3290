@@ -24,4 +24,5 @@ public class ThietBi {
     @ManyToOne
     @JoinColumn(name = "ma_phong")
     private Room room;
+    
 }

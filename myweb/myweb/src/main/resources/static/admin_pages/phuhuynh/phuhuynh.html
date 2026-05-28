@@ -56,36 +56,35 @@
         </div>
 
         <!-- Modal Thêm/Sửa Phụ huynh -->
-        <div id="phModal" class="modal-overlay">
-            <div class="modal-box modal-phuhuynh">
+        <div id="phPanel" class="detail-panel" style="display:none; margin-top: 20px;">
+            <div class="panel-header">
                 <h3 id="modalTitle">Thông tin phụ huynh</h3>
-                <form id="phForm" class="form-flex">
-                    <input type="number" id="maPh" class="input-field" placeholder="Mã phụ huynh" required>
-                    <input type="text" id="fullName" class="input-field" placeholder="Họ tên phụ huynh" required>
-                    <input type="text" id="diaChi" class="input-field" placeholder="Địa chỉ">
-                    <input type="text" id="ngheNghiep" class="input-field" placeholder="Nghề nghiệp">
-                    <input type="text" id="soDienThoais" class="input-field" placeholder="SĐT (cách nhau dấu phẩy)">
-                    <div class="form-actions">
-                        <button type="button" onclick="window.closeModal()">Hủy</button>
-                        <button type="submit" class="btn-primary">Lưu</button>
-                    </div>
-                </form>
+                <button class="btn-close-detail" type="button" onclick="window.closeModal()">✖️</button>
             </div>
+            <form id="phForm" class="form-flex">
+                <input type="number" id="maPh" class="input-field" placeholder="Mã phụ huynh" required>
+                <input type="text" id="fullName" class="input-field" placeholder="Họ tên phụ huynh" required>
+                <input type="text" id="diaChi" class="input-field" placeholder="Địa chỉ">
+                <input type="text" id="ngheNghiep" class="input-field" placeholder="Nghề nghiệp">
+                <input type="text" id="soDienThoais" class="input-field" placeholder="SĐT (cách nhau dấu phẩy)">
+                <div class="form-actions">
+                    <button type="button" onclick="window.closeModal()" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-primary">Lưu</button>
+                </div>
+            </form>
         </div>
 
-        <!-- Modal Chi tiết Phụ huynh (có tab thêm con) -->
-        <div id="detailModal" class="modal-overlay">
-            <div class="modal-box modal-phuhuynh" style="width: 700px; max-width: 90%;">
-                <div style="display: flex; border-bottom: 1px solid #ddd; margin-bottom: 15px;">
-                    <button id="tabInfo" class="tab-btn active" style="flex:1; padding:10px; background:none; border:none; cursor:pointer; font-weight:bold;">📋 Thông tin</button>
-                    <button id="tabStudents" class="tab-btn" style="flex:1; padding:10px; background:none; border:none; cursor:pointer; font-weight:bold;">🎓 Quản lý con</button>
-                </div>
-                <div id="detailContent"></div>
-                <div id="studentsContent" style="display: none;"></div>
-                <div class="form-actions" style="margin-top: 15px;">
-                    <button type="button" onclick="window.closeDetailModal()">Đóng</button>
-                </div>
+        <div id="detailPanel" class="detail-panel" style="display:none; margin-top: 20px;">
+            <div class="panel-header">
+                <h3>📋 Chi tiết phụ huynh</h3>
+                <button class="btn-close-detail" type="button" onclick="window.closeDetailModal()">✖️</button>
             </div>
+            <div class="tab-bar">
+                <button id="tabInfo" class="tab-btn active">📋 Thông tin</button>
+                <button id="tabStudents" class="tab-btn">🎓 Quản lý con</button>
+            </div>
+            <div id="detailContent"></div>
+            <div id="studentsContent" style="display: none;"></div>
         </div>
     </template>
 
