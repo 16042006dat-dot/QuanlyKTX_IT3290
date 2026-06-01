@@ -97,6 +97,7 @@ public class RoomController {
         return roomservice.availableRoomsSummary();
     }
 
+
     // Thêm vào RoomController.java
     @GetMapping("/without-toanha")
     @PreAuthorize("hasRole('ADMIN')")
