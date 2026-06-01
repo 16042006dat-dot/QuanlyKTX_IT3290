@@ -13,4 +13,6 @@ public class StudentSummaryDTO {
     private String className;
     private Integer maPhong;
     private String tenPhong;
+    private Integer maPhuHuynh;
+    private String tenPhuHuynh;
 }

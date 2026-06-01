@@ -182,7 +182,7 @@ async function loadSelectOptions(selectedUserId = null, selectedRoomId = null, c
     if (!isUserAdmin) return;
     try {
         // Lấy danh sách sinh viên chưa có phòng
-        let availableStudents = await api.get("/students/available/list");
+        let availableStudents = await api.get("/students/availableRooms/list");
         
         let allStudents = [...availableStudents];
         if (currentUser) {

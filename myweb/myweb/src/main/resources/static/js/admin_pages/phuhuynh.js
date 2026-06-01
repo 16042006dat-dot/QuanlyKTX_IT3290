@@ -189,7 +189,7 @@ window.viewDetail = async (id) => {
         const ph = await api.get(`/phu-huynh/${id}`);
         
         // Lấy danh sách sinh viên chưa có phụ huynh
-        const availableStudents = await api.get("/students/available/list");
+        const availableStudents = await api.get("/students/availablePhuHuynh/list");
         
         const detailContent = document.getElementById("detailContent");
         const studentsContent = document.getElementById("studentsContent");

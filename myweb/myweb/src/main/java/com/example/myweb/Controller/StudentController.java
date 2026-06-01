@@ -71,10 +71,16 @@ public class StudentController {
         studentService.delete(mssv);
     }
 
-    @GetMapping("/available/list")
+    @GetMapping("/availableRooms/list")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public List<StudentSummaryDTO> getAvailable() {
-        return studentService.getAvailable();
+    public List<StudentSummaryDTO> getAvailableRooms() {
+        return studentService.getAvailableRooms();
+    }
+
+    @GetMapping("/availablePhuHuynh/list")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public List<StudentSummaryDTO> getAvailablePhuHuynh() {
+        return studentService.getAvailablePhuHuynh();
     }
 
     @PutMapping("/{mssv}/reset-password")

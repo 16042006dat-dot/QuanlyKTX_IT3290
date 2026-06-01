@@ -189,9 +189,16 @@ public class StudentService {
         studentRepository.deleteById(mssv);
     }
 
-    public List<StudentSummaryDTO> getAvailable() {
+    public List<StudentSummaryDTO> getAvailableRooms() {
         return studentRepository.findAll().stream()
             .filter(student -> student.getRoom() == null)
+            .map(studentMapper::toSummaryDTO)
+            .collect(Collectors.toList());
+    }
+
+    public List<StudentSummaryDTO> getAvailablePhuHuynh() {
+        return studentRepository.findAll().stream()
+            .filter(student -> student.getPhuHuynh() == null)
             .map(studentMapper::toSummaryDTO)
             .collect(Collectors.toList());
     }
