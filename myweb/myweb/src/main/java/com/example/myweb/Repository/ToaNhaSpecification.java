@@ -10,19 +10,19 @@ public class ToaNhaSpecification {
     public static Specification<ToaNha> filter(ToaNhaFilterDTO filterDTO) {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
-            
-            if (filterDTO.getSearchmaToa() != null) {
-                predicate = cb.and(predicate, cb.equal(root.get("maToa"), filterDTO.getSearchmaToa()));
+
+            if (filterDTO.getSearchBuildingId() != null) {
+                predicate = cb.and(predicate, cb.equal(root.get("buildingId"), filterDTO.getSearchBuildingId()));
             }
 
-            if (filterDTO.getSearchTenToa() != null && !filterDTO.getSearchTenToa().isEmpty()) {
+            if (filterDTO.getSearchBuildingName() != null && !filterDTO.getSearchBuildingName().isEmpty()) {
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(root.get("tenToa")), "%" + filterDTO.getSearchTenToa().toLowerCase() + "%"));
+                    cb.like(cb.lower(root.get("buildingName")), "%" + filterDTO.getSearchBuildingName().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getNguoiQuanLy() != null && !filterDTO.getNguoiQuanLy().isEmpty()) {
+            if (filterDTO.getManagerName() != null && !filterDTO.getManagerName().isEmpty()) {
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(root.get("quanLy").get("fullName")), "%" + filterDTO.getNguoiQuanLy().toLowerCase() + "%"));
+                    cb.like(cb.lower(root.get("manager").get("fullName")), "%" + filterDTO.getManagerName().toLowerCase() + "%"));
             }
 
             return predicate;

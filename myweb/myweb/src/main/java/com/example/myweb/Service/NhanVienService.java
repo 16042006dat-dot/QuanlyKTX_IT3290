@@ -17,8 +17,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.context.annotation.Lazy;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class NhanVienService {
@@ -27,7 +25,7 @@ public class NhanVienService {
     private final ToaNhaService toaNhaService;
     private final NhanVienMapper nhanVienMapper;
 
-    public NhanVienService(NhanVienRepository nhanVienRepository, 
+    public NhanVienService(NhanVienRepository nhanVienRepository,
                            @Lazy ToaNhaService toaNhaService,
                            NhanVienMapper nhanVienMapper) {
         this.nhanVienRepository = nhanVienRepository;
@@ -41,13 +39,14 @@ public class NhanVienService {
     }
 
     private String mapSortField(String sortBy) {
+        if (sortBy == null) return "staffId";
         switch (sortBy) {
-            case "maNv": return "maNv";
+            case "staffId": return "staffId";
             case "fullName": return "fullName";
-            case "chucVu": return "chucVu";
-            case "soNhanVienCapDuoi": return "maNv";
-            case "soToaNhaQuanLy": return "maNv";
-            default: return "maNv";
+            case "position": return "position";
+            case "subordinateCount": return "staffId";
+            case "managedBuildingCount": return "staffId";
+            default: return "staffId";
         }
     }
 
@@ -74,22 +73,21 @@ public class NhanVienService {
     @Transactional
     public NhanVienDetailDTO create(NhanVienCreateDTO createDTO) {
         NhanVien nv = nhanVienMapper.toEntity(createDTO);
-        
-        if (createDTO.getMaNguoiPhuTrach() != null) {
-            NhanVien nguoiPhuTrach = nhanVienRepository.findById(createDTO.getMaNguoiPhuTrach())
-                    .orElseThrow(() -> new AppException("NGUOI_PHU_TRACH_NOT_FOUND"));
-            nv.setNguoiPhuTrach(nguoiPhuTrach);
+
+        if (createDTO.getSupervisorId() != null) {
+            NhanVien supervisor = nhanVienRepository.findById(createDTO.getSupervisorId())
+                    .orElseThrow(() -> new AppException("SUPERVISOR_NOT_FOUND"));
+            nv.setSupervisor(supervisor);
         }
-        
+
         NhanVien saved = nhanVienRepository.save(nv);
-        
-        // Xử lý tòa nhà quản lý
-        if (createDTO.getToaNhaIds() != null && !createDTO.getToaNhaIds().isEmpty()) {
-            for (Integer toaNhaId : createDTO.getToaNhaIds()) {
-                addToaNha(saved.getMaNv(), toaNhaId);
+
+        if (createDTO.getBuildingIds() != null && !createDTO.getBuildingIds().isEmpty()) {
+            for (Integer buildingId : createDTO.getBuildingIds()) {
+                addBuilding(saved.getStaffId(), buildingId);
             }
         }
-        
+
         return nhanVienMapper.toDetailDTO(saved);
     }
 
@@ -98,22 +96,22 @@ public class NhanVienService {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền cập nhật");
         }
-        
+
         NhanVien nv = nhanVienRepository.findById(id)
                 .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
-        
+
         if (updateDTO.getFullName() != null) nv.setFullName(updateDTO.getFullName());
-        if (updateDTO.getChucVu() != null) nv.setChucVu(updateDTO.getChucVu());
-        if (updateDTO.getSoDienThoais() != null) nv.setSoDienThoais(updateDTO.getSoDienThoais());
-        
-        if (updateDTO.getMaNguoiPhuTrach() != null) {
-            NhanVien nguoiPhuTrach = nhanVienRepository.findById(updateDTO.getMaNguoiPhuTrach())
-                    .orElseThrow(() -> new AppException("NGUOI_PHU_TRACH_NOT_FOUND"));
-            nv.setNguoiPhuTrach(nguoiPhuTrach);
+        if (updateDTO.getPosition() != null) nv.setPosition(updateDTO.getPosition());
+        if (updateDTO.getPhoneNumbers() != null) nv.setPhoneNumbers(updateDTO.getPhoneNumbers());
+
+        if (updateDTO.getSupervisorId() != null) {
+            NhanVien supervisor = nhanVienRepository.findById(updateDTO.getSupervisorId())
+                    .orElseThrow(() -> new AppException("SUPERVISOR_NOT_FOUND"));
+            nv.setSupervisor(supervisor);
         } else {
-            nv.setNguoiPhuTrach(null);
+            nv.setSupervisor(null);
         }
-        
+
         NhanVien saved = nhanVienRepository.save(nv);
         return nhanVienMapper.toDetailDTO(saved);
     }
@@ -123,89 +121,89 @@ public class NhanVienService {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền xóa");
         }
-        
+
         NhanVien nv = nhanVienRepository.findById(id)
                 .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
-        
-        for (NhanVien sub : nv.getNhanVienDuocQuanLy()) {
-            sub.setNguoiPhuTrach(null);
+
+        for (NhanVien sub : nv.getSubordinates()) {
+            sub.setSupervisor(null);
             nhanVienRepository.save(sub);
         }
-        
-        for (ToaNha toaNha : nv.getToaNhas()) {
-            toaNha.setQuanLy(null);
-            toaNhaService.saveToaNha(toaNha);
+
+        for (ToaNha building : nv.getBuildings()) {
+            building.setManager(null);
+            toaNhaService.saveToaNha(building);
         }
-        
+
         nhanVienRepository.delete(nv);
     }
-    
+
     @Transactional
     public NhanVienDetailDTO addSubordinate(Integer managerId, Integer subordinateId) {
         NhanVien manager = nhanVienRepository.findById(managerId)
                 .orElseThrow(() -> new AppException("MANAGER_NOT_FOUND"));
         NhanVien subordinate = nhanVienRepository.findById(subordinateId)
                 .orElseThrow(() -> new AppException("SUBORDINATE_NOT_FOUND"));
-        
-        if (subordinate.getNguoiPhuTrach() != null) {
+
+        if (subordinate.getSupervisor() != null) {
             throw new AppException("Nhân viên này đã có cấp trên");
         }
-        
-        manager.addNhanVienCapDuoi(subordinate);
+
+        manager.addSubordinate(subordinate);
         nhanVienRepository.save(subordinate);
         nhanVienRepository.save(manager);
-        
+
         return nhanVienMapper.toDetailDTO(manager);
     }
-    
+
     @Transactional
     public NhanVienDetailDTO removeSubordinate(Integer managerId, Integer subordinateId) {
         NhanVien manager = nhanVienRepository.findById(managerId)
                 .orElseThrow(() -> new AppException("MANAGER_NOT_FOUND"));
         NhanVien subordinate = nhanVienRepository.findById(subordinateId)
                 .orElseThrow(() -> new AppException("SUBORDINATE_NOT_FOUND"));
-        
-        if (subordinate.getNguoiPhuTrach() == null || !subordinate.getNguoiPhuTrach().getMaNv().equals(managerId)) {
+
+        if (subordinate.getSupervisor() == null || !subordinate.getSupervisor().getStaffId().equals(managerId)) {
             throw new AppException("Nhân viên này không phải cấp dưới của bạn");
         }
-        
-        subordinate.setNguoiPhuTrach(null);
+
+        subordinate.setSupervisor(null);
         nhanVienRepository.save(subordinate);
-        
+
         return nhanVienMapper.toDetailDTO(manager);
     }
-    
+
     @Transactional
-    public NhanVienDetailDTO addToaNha(Integer nhanVienId, Integer toaNhaId) {
-        NhanVien nv = nhanVienRepository.findById(nhanVienId)
+    public NhanVienDetailDTO addBuilding(Integer staffId, Integer buildingId) {
+        NhanVien nv = nhanVienRepository.findById(staffId)
                 .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
-        ToaNha toaNha = toaNhaService.getToaNhaEntityById(toaNhaId);
-        
-        if (toaNha.getQuanLy() != null) {
+        ToaNha building = toaNhaService.getToaNhaEntityById(buildingId);
+
+        if (building.getManager() != null) {
             throw new AppException("Tòa nhà này đã có người quản lý");
         }
-        
-        nv.addToaNha(toaNha);
-        toaNhaService.saveToaNha(toaNha);
+
+        nv.addBuilding(building);
+        toaNhaService.saveToaNha(building);
         nhanVienRepository.save(nv);
-        
+
         return nhanVienMapper.toDetailDTO(nv);
     }
-    
+
     @Transactional
-    public NhanVienDetailDTO removeToaNha(Integer nhanVienId, Integer toaNhaId) {
-        NhanVien nv = nhanVienRepository.findById(nhanVienId)
+    public NhanVienDetailDTO removeBuilding(Integer staffId, Integer buildingId) {
+        NhanVien nv = nhanVienRepository.findById(staffId)
                 .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
-        ToaNha toaNha = toaNhaService.getToaNhaEntityById(toaNhaId);
-        
-        if (toaNha.getQuanLy() == null || !toaNha.getQuanLy().getMaNv().equals(nhanVienId)) {
+        ToaNha building = toaNhaService.getToaNhaEntityById(buildingId);
+
+        if (building.getManager() == null || !building.getManager().getStaffId().equals(staffId)) {
             throw new AppException("Tòa nhà này không do nhân viên này quản lý");
         }
-        
-        nv.removeToaNha(toaNha);
-        toaNhaService.saveToaNha(toaNha);
+
+        nv.removeBuilding(building);
+        toaNhaService.saveToaNha(building);
         nhanVienRepository.save(nv);
-        
+
         return nhanVienMapper.toDetailDTO(nv);
     }
 }

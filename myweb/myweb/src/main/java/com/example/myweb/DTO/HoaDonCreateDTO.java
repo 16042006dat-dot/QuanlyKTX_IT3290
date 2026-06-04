@@ -8,16 +8,16 @@ import java.time.LocalDate;
 public class HoaDonCreateDTO {
 
     @NotNull(message = "Ngày lập không được để trống")
-    private LocalDate ngayLap;
+    private LocalDate issueDate;
 
-    private String trangThaiHoaDon;
+    private String status;
 
     @PositiveOrZero(message = "Số nước phải >= 0")
-    private Double soNuoc;
+    private Double waterUsage;
 
     @PositiveOrZero(message = "Số điện phải >= 0")
-    private Double soDien;
+    private Double electricityUsage;
 
     @NotNull(message = "Mã phòng không được để trống")
-    private Integer maPhong;
+    private Integer roomId;
 }

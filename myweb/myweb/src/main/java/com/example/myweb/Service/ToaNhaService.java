@@ -43,20 +43,20 @@ public class ToaNhaService {
     }
 
     private String mapSortField(String sortBy) {
-        if (sortBy == null) return "maToa";
-        
+        if (sortBy == null) return "buildingId";
+
         switch (sortBy) {
-            case "maToa": return "maToa";
-            case "tenToa": return "tenToa";
-            case "soTang": return "soTang";
-            case "nguoiQuanLy": return "quanLy.fullName";
-            default: return "maToa";
+            case "buildingId": return "buildingId";
+            case "buildingName": return "buildingName";
+            case "floorCount": return "floorCount";
+            case "managerName": return "manager.fullName";
+            default: return "buildingId";
         }
     }
 
     public Page<ToaNhaSummaryDTO> searchAndFilter(ToaNhaFilterDTO filterDTO) {
         Specification<ToaNha> spec = ToaNhaSpecification.filter(filterDTO);
-        
+
         String sortBy = mapSortField(filterDTO.getSortBy());
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
@@ -75,9 +75,9 @@ public class ToaNhaService {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền tạo tòa nhà");
         }
-        
+
         ToaNha toaNha = toaNhaMapper.toEntity(createDTO);
-        
+
         ToaNha saved = toaNhaRepository.save(toaNha);
         return toaNhaMapper.toDetailDTO(saved);
     }
@@ -87,12 +87,12 @@ public class ToaNhaService {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền cập nhật tòa nhà");
         }
-        
+
         ToaNha toaNha = toaNhaRepository.findById(id)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
-        
+
         toaNhaMapper.updateEntity(updateDTO, toaNha);
-        
+
         ToaNha saved = toaNhaRepository.save(toaNha);
         return toaNhaMapper.toDetailDTO(saved);
     }
@@ -102,42 +102,42 @@ public class ToaNhaService {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền xóa tòa nhà");
         }
-        
+
         ToaNha toaNha = toaNhaRepository.findById(id)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
-        
+
         if (!toaNha.getRooms().isEmpty()) {
             throw new AppException("Không thể xóa tòa nhà đang có phòng");
         }
-        
+
         toaNhaRepository.delete(toaNha);
     }
 
     @Transactional
-    public ToaNhaDetailDTO addRoom(Integer toaNhaId, Integer roomId) {
-        ToaNha toaNha = toaNhaRepository.findById(toaNhaId)
+    public ToaNhaDetailDTO addRoom(Integer buildingId, Integer roomId) {
+        ToaNha toaNha = toaNhaRepository.findById(buildingId)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
         Room room = roomService.getRoomEntityById(roomId);
-        
-        if (room.getToaNha() != null) {
+
+        if (room.getBuilding() != null) {
             throw new AppException("Phòng đã thuộc tòa nhà khác");
         }
-        
-        room.setToaNha(toaNha);
+
+        room.setBuilding(toaNha);
         roomService.saveRoom(room);
-        
+
         return toaNhaMapper.toDetailDTO(toaNha);
     }
 
     @Transactional
-    public ToaNhaDetailDTO removeRoom(Integer toaNhaId, Integer roomId) {
-        ToaNha toaNha = toaNhaRepository.findById(toaNhaId)
+    public ToaNhaDetailDTO removeRoom(Integer buildingId, Integer roomId) {
+        ToaNha toaNha = toaNhaRepository.findById(buildingId)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
         Room room = roomService.getRoomEntityById(roomId);
-        
-        room.setToaNha(null);
+
+        room.setBuilding(null);
         roomService.saveRoom(room);
-        
+
         return toaNhaMapper.toDetailDTO(toaNha);
     }
 

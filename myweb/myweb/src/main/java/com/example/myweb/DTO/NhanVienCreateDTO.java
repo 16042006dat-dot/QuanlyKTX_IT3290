@@ -11,11 +11,11 @@ public class NhanVienCreateDTO {
     private String fullName;
 
     @NotBlank(message = "Chức vụ không được để trống")
-    private String chucVu;
+    private String position;
 
-    private Integer maNguoiPhuTrach;
+    private Integer supervisorId;
 
-    private List<Integer> toaNhaIds;
+    private List<Integer> buildingIds;
 
-    private List<String> soDienThoais;
+    private List<String> phoneNumbers;
 }

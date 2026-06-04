@@ -11,29 +11,29 @@ public class HoaDonSpecification {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
 
-            if (filterDTO.getTrangThaiHoaDon() != null && !filterDTO.getTrangThaiHoaDon().isEmpty()) {
+            if (filterDTO.getStatus() != null && !filterDTO.getStatus().isEmpty()) {
                 predicate = cb.and(predicate,
-                    cb.equal(root.get("trangThaiHoaDon"), filterDTO.getTrangThaiHoaDon()));
+                    cb.equal(root.get("status"), filterDTO.getStatus()));
             }
 
-            if (filterDTO.getMaPhong() != null) {
+            if (filterDTO.getRoomId() != null) {
                 predicate = cb.and(predicate,
-                    cb.equal(root.get("room").get("maPhong"), filterDTO.getMaPhong()));
+                    cb.equal(root.get("room").get("roomId"), filterDTO.getRoomId()));
             }
 
-            if (filterDTO.getMaHoaDon() != null ) {
+            if (filterDTO.getInvoiceId() != null) {
                 predicate = cb.and(predicate,
-                    cb.equal(root.get("maHoaDon"), filterDTO.getMaHoaDon()));
+                    cb.equal(root.get("invoiceId"), filterDTO.getInvoiceId()));
             }
 
-            if (filterDTO.getTuNgay() != null) {
+            if (filterDTO.getFromDate() != null) {
                 predicate = cb.and(predicate,
-                    cb.greaterThanOrEqualTo(root.get("ngayLap"), filterDTO.getTuNgay()));
+                    cb.greaterThanOrEqualTo(root.get("issueDate"), filterDTO.getFromDate()));
             }
 
-            if (filterDTO.getDenNgay() != null) {
+            if (filterDTO.getToDate() != null) {
                 predicate = cb.and(predicate,
-                    cb.lessThanOrEqualTo(root.get("ngayLap"), filterDTO.getDenNgay()));
+                    cb.lessThanOrEqualTo(root.get("issueDate"), filterDTO.getToDate()));
             }
 
             return predicate;

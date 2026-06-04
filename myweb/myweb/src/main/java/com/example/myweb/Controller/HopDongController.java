@@ -23,26 +23,26 @@ public class HopDongController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<HopDongSummaryDTO> search(
-            @RequestParam(required = false) Integer searchMaHopDong,
+            @RequestParam(required = false) Integer searchContractId,
             @RequestParam(required = false) String searchStudentName,
-            @RequestParam(required = false) String searchStudentMssv,
-            @RequestParam(required = false) Integer searchRoomMaPhong,
+            @RequestParam(required = false) String searchStudentId,
+            @RequestParam(required = false) Integer searchRoomId,
             @RequestParam(required = false) LocalDate searchStartDate,
             @RequestParam(required = false) LocalDate searchEndDate,
-            @RequestParam(required = false) String trangThai,
+            @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maHopDong") String sortBy,
+            @RequestParam(defaultValue = "contractId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         HopDongFilterDTO filterDTO = new HopDongFilterDTO();
-        filterDTO.setSearchMaHopDong(searchMaHopDong);
+        filterDTO.setSearchContractId(searchContractId);
         filterDTO.setSearchStudentName(searchStudentName);
-        filterDTO.setSearchStudentMssv(searchStudentMssv);
-        filterDTO.setSearchRoomMaPhong(searchRoomMaPhong);
+        filterDTO.setSearchStudentId(searchStudentId);
+        filterDTO.setSearchRoomId(searchRoomId);
         filterDTO.setSearchStartDate(searchStartDate);
-        filterDTO.setSearchEndDate(searchEndDate); 
-        filterDTO.setTrangThai(trangThai);
+        filterDTO.setSearchEndDate(searchEndDate);
+        filterDTO.setStatus(status);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);

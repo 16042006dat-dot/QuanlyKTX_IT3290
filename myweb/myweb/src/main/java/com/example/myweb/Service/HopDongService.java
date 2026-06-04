@@ -38,27 +38,26 @@ public class HopDongService {
         this.mapper = mapper;
     }
 
-    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
     private String mapSortField(String sortBy) {
-        if (sortBy == null) return "maHopDong";
-        
+        if (sortBy == null) return "contractId";
+
         switch (sortBy) {
-            case "maHopDong":
-                return "maHopDong";
+            case "contractId":
+                return "contractId";
             case "studentName":
-                return "student.name";
-            case "studentMssv":
-                return "student.mssv";
-            case "roomMaPhong":
-                return "room.maPhong";
-            case "ngayBatDau":
-                return "ngayBatDau";
-            case "ngayKetThuc":
-                return "ngayKetThuc";
-            case "trangThai":
-                return "trangThai";
+                return "student.fullName";
+            case "studentId":
+                return "student.studentId";
+            case "roomId":
+                return "room.roomId";
+            case "startDate":
+                return "startDate";
+            case "endDate":
+                return "endDate";
+            case "status":
+                return "status";
             default:
-                return "maHopDong";
+                return "contractId";
         }
     }
 
@@ -72,18 +71,16 @@ public class HopDongService {
         if (isAdmin) {
             list = repo.findAll();
         } else {
-            list = repo.findByStudent_Mssv(username);
+            list = repo.findByStudent_StudentId(username);
         }
         return list.stream().map(mapper::toSummaryDTO).collect(Collectors.toList());
     }
 
-    // ⭐ SỬA METHOD NÀY - THÊM ÁNH XẠ SORT
     public Page<HopDongSummaryDTO> searchAndFilter(HopDongFilterDTO filterDTO) {
         Specification<HopDong> spec = HopDongSpecification.filter(filterDTO);
-        
-        // Ánh xạ sort field từ DTO sang Entity
+
         String sortBy = mapSortField(filterDTO.getSortBy());
-        
+
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
                 sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
@@ -99,19 +96,19 @@ public class HopDongService {
 
     @Transactional
     public HopDongDetailDTO create(HopDongCreateDTO createDTO) {
-        if (repo.existsById(createDTO.getMaHopDong())) {
+        if (repo.existsById(createDTO.getContractId())) {
             throw new AppException("HOPDONG_EXISTS");
         }
 
-        Student student = studentRepo.findById(createDTO.getStudentMssv())
+        Student student = studentRepo.findById(createDTO.getStudentId())
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
-        Room room = roomRepo.findById(createDTO.getRoomMaPhong())
+        Room room = roomRepo.findById(createDTO.getRoomId())
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
 
         if (student.getRoom() != null) {
             throw new AppException("USER_HAS_ROOM");
         }
-        if (room.getStudents().size() >= room.getSucChua()) {
+        if (room.getStudents().size() >= room.getCapacity()) {
             throw new AppException("ROOM_FULL");
         }
 
@@ -130,30 +127,30 @@ public class HopDongService {
         HopDong old = repo.findById(id)
                 .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
 
-        Student newStudent = studentRepo.findById(updateDTO.getStudentMssv())
+        Student newStudent = studentRepo.findById(updateDTO.getStudentId())
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
-        Room newRoom = roomRepo.findById(updateDTO.getRoomMaPhong())
+        Room newRoom = roomRepo.findById(updateDTO.getRoomId())
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
 
         Student oldStudent = old.getStudent();
         Room oldRoom = old.getRoom();
 
-        if (!oldStudent.getMssv().equals(newStudent.getMssv())) {
+        if (!oldStudent.getStudentId().equals(newStudent.getStudentId())) {
             oldStudent.setRoom(null);
             studentRepo.save(oldStudent);
             newStudent.setRoom(newRoom);
             studentRepo.save(newStudent);
-        } else if (oldRoom.getMaPhong() != newRoom.getMaPhong()) {
+        } else if (!oldRoom.getRoomId().equals(newRoom.getRoomId())) {
             newStudent.setRoom(newRoom);
             studentRepo.save(newStudent);
         }
 
         old.setStudent(newStudent);
         old.setRoom(newRoom);
-        old.setNgayBatDau(updateDTO.getNgayBatDau());
-        old.setNgayKetThuc(updateDTO.getNgayKetThuc());
-        old.setTienCoc(updateDTO.getTienCoc());
-        old.setTrangThai(updateDTO.getTrangThai());
+        old.setStartDate(updateDTO.getStartDate());
+        old.setEndDate(updateDTO.getEndDate());
+        old.setDeposit(updateDTO.getDeposit());
+        old.setStatus(updateDTO.getStatus());
 
         HopDong updated = repo.save(old);
         return mapper.toDetailDTO(updated);

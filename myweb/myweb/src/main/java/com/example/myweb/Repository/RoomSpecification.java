@@ -11,29 +11,29 @@ public class RoomSpecification {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
 
-            if (filterDTO.getSearchTenPhong() != null && !filterDTO.getSearchTenPhong().trim().isEmpty()) {
+            if (filterDTO.getSearchRoomName() != null && !filterDTO.getSearchRoomName().trim().isEmpty()) {
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(root.get("tenPhong")), "%" + filterDTO.getSearchTenPhong().toLowerCase() + "%"));
+                    cb.like(cb.lower(root.get("roomName")), "%" + filterDTO.getSearchRoomName().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getSearchMaPhong() != null) {
+            if (filterDTO.getSearchRoomId() != null) {
                 predicate = cb.and(predicate,
-                    cb.equal(root.get("maPhong"), filterDTO.getSearchMaPhong()));
+                    cb.equal(root.get("roomId"), filterDTO.getSearchRoomId()));
             }
 
-            if (filterDTO.getMinGia() != null) {
+            if (filterDTO.getMinPrice() != null) {
                 predicate = cb.and(predicate,
-                    cb.greaterThanOrEqualTo(root.get("giaPhong"), filterDTO.getMinGia()));
+                    cb.greaterThanOrEqualTo(root.get("price"), filterDTO.getMinPrice()));
             }
 
-            if (filterDTO.getMaxGia() != null) {
+            if (filterDTO.getMaxPrice() != null) {
                 predicate = cb.and(predicate,
-                    cb.lessThanOrEqualTo(root.get("giaPhong"), filterDTO.getMaxGia()));
+                    cb.lessThanOrEqualTo(root.get("price"), filterDTO.getMaxPrice()));
             }
 
-            if (filterDTO.getTinhTrang() != null && !filterDTO.getTinhTrang().trim().isEmpty()) {
+            if (filterDTO.getStatus() != null && !filterDTO.getStatus().trim().isEmpty()) {
                 predicate = cb.and(predicate,
-                    cb.equal(root.get("tinhTrang"), filterDTO.getTinhTrang()));
+                    cb.equal(root.get("status"), filterDTO.getStatus()));
             }
 
             return predicate;

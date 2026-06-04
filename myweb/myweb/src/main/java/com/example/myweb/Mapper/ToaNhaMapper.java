@@ -11,22 +11,22 @@ import org.mapstruct.ReportingPolicy;
         uses = {RoomMapper.class})
 public interface ToaNhaMapper {
 
-    @Mapping(target = "nguoiQuanLy", source = "quanLy.fullName")
-    @Mapping(target = "soPhong", expression = "java(toaNha.getRooms() != null ? toaNha.getRooms().size() : 0)")
+    @Mapping(target = "managerName", source = "manager.fullName")
+    @Mapping(target = "roomCount", expression = "java(toaNha.getRooms() != null ? toaNha.getRooms().size() : 0)")
     ToaNhaSummaryDTO toSummaryDTO(ToaNha toaNha);
 
-    @Mapping(target = "tenNguoiQuanLy", source = "quanLy.fullName")
-    @Mapping(target = "maNguoiQuanLy", source = "quanLy.maNv")
+    @Mapping(target = "managerName", source = "manager.fullName")
+    @Mapping(target = "managerId", source = "manager.staffId")
     @Mapping(target = "rooms", source = "rooms")
     ToaNhaDetailDTO toDetailDTO(ToaNha toaNha);
 
-    @Mapping(target = "maToa", ignore = true)
-    @Mapping(target = "quanLy", ignore = true)
+    @Mapping(target = "buildingId", ignore = true)
+    @Mapping(target = "manager", ignore = true)
     @Mapping(target = "rooms", ignore = true)
     ToaNha toEntity(ToaNhaCreateDTO dto);
 
-    @Mapping(target = "maToa", ignore = true)
-    @Mapping(target = "quanLy", ignore = true)
+    @Mapping(target = "buildingId", ignore = true)
+    @Mapping(target = "manager", ignore = true)
     @Mapping(target = "rooms", ignore = true)
     void updateEntity(ToaNhaCreateDTO dto, @MappingTarget ToaNha toaNha);
 }

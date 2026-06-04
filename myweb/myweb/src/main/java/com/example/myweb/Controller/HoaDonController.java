@@ -21,25 +21,25 @@ public class HoaDonController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<HoaDonSummaryDTO> search(
-            @RequestParam(required = false) String trangThaiHoaDon,
-            @RequestParam(required = false) Integer maPhong,
-            @RequestParam(required = false) Integer maHoaDon,
-            @RequestParam(required = false) String tuNgay,
-            @RequestParam(required = false) String denNgay,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Integer roomId,
+            @RequestParam(required = false) Integer invoiceId,
+            @RequestParam(required = false) String fromDate,
+            @RequestParam(required = false) String toDate,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maHoaDon") String sortBy,
+            @RequestParam(defaultValue = "invoiceId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         HoaDonFilterDTO filterDTO = new HoaDonFilterDTO();
-        filterDTO.setTrangThaiHoaDon(trangThaiHoaDon);
-        filterDTO.setMaPhong(maPhong);
-        filterDTO.setMaHoaDon(maHoaDon);
-        if (tuNgay != null && !tuNgay.isEmpty()) {
-            filterDTO.setTuNgay(java.time.LocalDate.parse(tuNgay));
+        filterDTO.setStatus(status);
+        filterDTO.setRoomId(roomId);
+        filterDTO.setInvoiceId(invoiceId);
+        if (fromDate != null && !fromDate.isEmpty()) {
+            filterDTO.setFromDate(java.time.LocalDate.parse(fromDate));
         }
-        if (denNgay != null && !denNgay.isEmpty()) {
-            filterDTO.setDenNgay(java.time.LocalDate.parse(denNgay));
+        if (toDate != null && !toDate.isEmpty()) {
+            filterDTO.setToDate(java.time.LocalDate.parse(toDate));
         }
         filterDTO.setPage(page);
         filterDTO.setSize(size);
@@ -54,15 +54,15 @@ public class HoaDonController {
     public Page<HoaDonSummaryDTO> getAll(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maHoaDon") String sortBy,
+            @RequestParam(defaultValue = "invoiceId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
-        
+
         HoaDonFilterDTO filterDTO = new HoaDonFilterDTO();
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
-        
+
         return hoaDonService.searchAndFilter(filterDTO);
     }
 

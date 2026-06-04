@@ -8,6 +8,6 @@ import java.util.List;
 
 @Repository
 public interface PhieuThuRepository extends JpaRepository<PhieuThu, Integer>, JpaSpecificationExecutor<PhieuThu> {
-    List<PhieuThu> findByStudent_Mssv(String mssv);
-    List<PhieuThu> findByHoaDon_MaHoaDon(Integer maHoaDon);
+    List<PhieuThu> findByStudent_StudentId(String studentId);
+    List<PhieuThu> findByInvoice_InvoiceId(Integer invoiceId);
 }

@@ -5,8 +5,8 @@ import java.time.LocalDate;
 
 @Data
 public class ThietBiCreateDTO {
-    private String tenTb;
-    private LocalDate ngayTrangBi;
-    private String tinhTrang;
-    private Integer maPhong;
+    private String equipmentName;
+    private LocalDate providedDate;
+    private String status;
+    private Integer roomId;
 }

@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface ToaNhaRepository extends JpaRepository<ToaNha, Integer>, JpaSpecificationExecutor<ToaNha> {
-    List<ToaNha> findByQuanLy_MaNv(Integer maNv);
+    List<ToaNha> findByManager_StaffId(Integer staffId);
 }

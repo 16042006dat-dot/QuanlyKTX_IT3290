@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class PhuHuynhSummaryDTO {
-    private Integer maPh;
+    private Integer parentId;
     private String fullName;
 }

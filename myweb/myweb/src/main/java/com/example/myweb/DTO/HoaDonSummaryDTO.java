@@ -5,13 +5,13 @@ import java.time.LocalDate;
 
 @Data
 public class HoaDonSummaryDTO {
-    private Integer maHoaDon;
-    private LocalDate ngayLap;
-    private String trangThaiHoaDon;
-    private Double soNuoc;
-    private Double soDien;
-    private Double tongTien;  // tính từ phiếu thu
-    private Integer maPhong;
-    private String tenPhong;
-    private Integer soLuongPhieuThu;
+    private Integer invoiceId;
+    private LocalDate issueDate;
+    private String status;
+    private Double waterUsage;
+    private Double electricityUsage;
+    private Double totalAmount;
+    private Integer roomId;
+    private String roomName;
+    private Integer receiptCount;
 }

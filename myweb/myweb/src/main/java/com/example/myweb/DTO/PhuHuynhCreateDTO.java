@@ -8,13 +8,13 @@ import java.util.List;
 public class PhuHuynhCreateDTO {
 
     @NotNull(message = "Mã phụ huynh không được để trống")
-    private Integer maPh;
+    private Integer parentId;
 
     @NotBlank(message = "Họ tên không được để trống")
     private String fullName;
 
-    private String diaChi;
-    private String ngheNghiep;
+    private String address;
+    private String occupation;
 
-    private List<String> soDienThoais;
+    private List<String> phoneNumbers;
 }

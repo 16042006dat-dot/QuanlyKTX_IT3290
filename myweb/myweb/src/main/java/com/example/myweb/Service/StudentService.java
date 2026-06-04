@@ -30,9 +30,9 @@ public class StudentService {
     private final RoomService roomService;
     private final StudentMapper studentMapper;
 
-    public StudentService(StudentRepository studentRepository, 
+    public StudentService(StudentRepository studentRepository,
                           AccountRepository accountRepository,
-                          RoomService roomService, 
+                          RoomService roomService,
                           StudentMapper studentMapper) {
         this.studentRepository = studentRepository;
         this.accountRepository = accountRepository;
@@ -40,21 +40,20 @@ public class StudentService {
         this.studentMapper = studentMapper;
     }
 
-    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
     private String mapSortField(String sortBy) {
-        if (sortBy == null) return "mssv";
-        
+        if (sortBy == null) return "studentId";
+
         switch (sortBy) {
-            case "mssv":
-                return "mssv";
-            case "name":
-                return "name";
+            case "studentId":
+                return "studentId";
+            case "fullName":
+                return "fullName";
             case "className":
-                return "className";  // ⭐ THÊM DÒNG NÀY
-            case "maPhong":
-                return "room.maPhong";
+                return "className";
+            case "roomId":
+                return "room.roomId";
             default:
-                return "mssv";
+                return "studentId";
         }
     }
 
@@ -64,25 +63,22 @@ public class StudentService {
             .collect(Collectors.toList());
     }
 
-    // ⭐ SỬA METHOD NÀY - THÊM ÁNH XẠ SORT
     public Page<StudentSummaryDTO> searchAndFilter(StudentFilterDTO filterDTO) {
-        // Nếu không phải admin, chỉ lấy thông tin của chính user đó
         if (!isAdmin()) {
             String currentUsername = getCurrentUsername();
             Student currentStudent = studentRepository.findByAccount_Username(currentUsername)
                     .orElse(null);
             if (currentStudent != null) {
-                filterDTO.setSearchMssv(currentStudent.getMssv());
+                filterDTO.setSearchStudentId(currentStudent.getStudentId());
             } else {
                 return Page.empty();
             }
         }
-        
+
         Specification<Student> spec = StudentSpecification.filter(filterDTO);
-        
-        // ⭐ ÁNH XẠ SORT FIELD
+
         String sortBy = mapSortField(filterDTO.getSortBy());
-        
+
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
                             sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
@@ -90,22 +86,22 @@ public class StudentService {
         return studentPage.map(studentMapper::toSummaryDTO);
     }
 
-    public StudentDetailDTO getDetail(String mssv) {
-        if (isAdmin() && "admin".equals(mssv)) {
+    public StudentDetailDTO getDetail(String studentId) {
+        if (isAdmin() && "admin".equals(studentId)) {
             StudentDetailDTO adminDto = new StudentDetailDTO();
-            adminDto.setMssv("admin");
-            adminDto.setName("Administrator");
+            adminDto.setStudentId("admin");
+            adminDto.setFullName("Administrator");
             adminDto.setClassName("Quản trị hệ thống");
-            adminDto.setUserGender("N/A");
+            adminDto.setGender("N/A");
             adminDto.setEmail("admin@ktx.com");
-            adminDto.setUserAddress("Hệ thống quản lý KTX");
-            adminDto.setTenPhong("Không có");
+            adminDto.setAddress("Hệ thống quản lý KTX");
+            adminDto.setRoomName("Không có");
             return adminDto;
         }
 
-        Student student = studentRepository.findById(mssv)
+        Student student = studentRepository.findById(studentId)
             .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
-        
+
         if (!isAdmin()) {
             String currentUser = getCurrentUsername();
             Account account = student.getAccount();
@@ -129,8 +125,8 @@ public class StudentService {
     }
 
     @Transactional
-    public StudentDetailDTO update(String mssv, StudentUpdateDTO updateDTO) {
-        Student student = studentRepository.findById(mssv)
+    public StudentDetailDTO update(String studentId, StudentUpdateDTO updateDTO) {
+        Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
 
         if (!isAdmin()) {
@@ -143,26 +139,26 @@ public class StudentService {
 
         if (updateDTO.getEmail() != null) {
             studentRepository.findByEmail(updateDTO.getEmail()).ifPresent(other -> {
-                if (!other.getMssv().equals(mssv)) {
+                if (!other.getStudentId().equals(studentId)) {
                     throw new AppException("Email đã được sử dụng");
                 }
             });
         }
 
-        if (updateDTO.getSdt() != null) {
-            studentRepository.findBySdt(updateDTO.getSdt()).ifPresent(other -> {
-                if (!other.getMssv().equals(mssv)) {
+        if (updateDTO.getPhone() != null) {
+            studentRepository.findByPhone(updateDTO.getPhone()).ifPresent(other -> {
+                if (!other.getStudentId().equals(studentId)) {
                     throw new AppException("Số điện thoại đã được sử dụng");
                 }
             });
         }
 
-        student.setName(updateDTO.getName());
+        student.setFullName(updateDTO.getFullName());
         student.setClassName(updateDTO.getClassName());
-        student.setUserDate(updateDTO.getUserDate());
-        student.setUserGender(updateDTO.getUserGender());
-        student.setUserAddress(updateDTO.getUserAddress());
-        student.setSdt(updateDTO.getSdt());
+        student.setBirthDate(updateDTO.getBirthDate());
+        student.setGender(updateDTO.getGender());
+        student.setAddress(updateDTO.getAddress());
+        student.setPhone(updateDTO.getPhone());
         student.setEmail(updateDTO.getEmail());
 
         student = studentRepository.save(student);
@@ -170,23 +166,23 @@ public class StudentService {
     }
 
     @Transactional
-    public void delete(String mssv) {
-        Student student = studentRepository.findById(mssv)
+    public void delete(String studentId) {
+        Student student = studentRepository.findById(studentId)
             .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
 
-        boolean hasActiveContract = student.getHopDongs().stream()
-            .anyMatch(contract -> contract.getTrangThai() != null && 
-                                 contract.getTrangThai().equals("ACTIVE"));
+        boolean hasActiveContract = student.getContracts().stream()
+            .anyMatch(contract -> contract.getStatus() != null &&
+                                 contract.getStatus().equals("ACTIVE"));
 
         if (hasActiveContract) {
             throw new BusinessConstraintException(
                 "Không thể xóa sinh viên vì còn có hợp đồng hiệu lực. Vui lòng hủy hợp đồng trước.",
-                "hopDongs",
-                mssv
+                "contracts",
+                studentId
             );
         }
 
-        studentRepository.deleteById(mssv);
+        studentRepository.deleteById(studentId);
     }
 
     public List<StudentSummaryDTO> getAvailableRooms() {
@@ -198,79 +194,79 @@ public class StudentService {
 
     public List<StudentSummaryDTO> getAvailablePhuHuynh() {
         return studentRepository.findAll().stream()
-            .filter(student -> student.getPhuHuynh() == null)
+            .filter(student -> student.getParent() == null)
             .map(studentMapper::toSummaryDTO)
             .collect(Collectors.toList());
     }
 
     @Transactional
     public StudentDetailDTO create(StudentCreateDTO createDTO) {
-        if (studentRepository.existsById(createDTO.getMssv())) {
+        if (studentRepository.existsById(createDTO.getStudentId())) {
             throw new AppException("STUDENT_ID_EXISTS");
         }
-        
-        if (accountRepository.existsById(createDTO.getMssv())) {
+
+        if (accountRepository.existsById(createDTO.getStudentId())) {
             throw new AppException("Tài khoản đã tồn tại với MSSV này");
         }
-        
+
         if (createDTO.getEmail() != null && studentRepository.findByEmail(createDTO.getEmail()).isPresent()) {
             throw new AppException("Email đã được sử dụng");
         }
-        
-        if (createDTO.getSdt() != null && studentRepository.findBySdt(createDTO.getSdt()).isPresent()) {
+
+        if (createDTO.getPhone() != null && studentRepository.findByPhone(createDTO.getPhone()).isPresent()) {
             throw new AppException("Số điện thoại đã được sử dụng");
         }
 
         Student student = studentMapper.toEntity(createDTO);
 
-        if (createDTO.getMaPhong() != null) {
-            Room room = roomService.getRoomEntityById(createDTO.getMaPhong());
+        if (createDTO.getRoomId() != null) {
+            Room room = roomService.getRoomEntityById(createDTO.getRoomId());
             student.setRoom(room);
         }
 
         Account account = new Account();
-        account.setUsername(createDTO.getMssv());
-        String defaultPassword = createDTO.getPassword() != null && !createDTO.getPassword().isEmpty() 
-                                 ? createDTO.getPassword() 
+        account.setUsername(createDTO.getStudentId());
+        String defaultPassword = createDTO.getPassword() != null && !createDTO.getPassword().isEmpty()
+                                 ? createDTO.getPassword()
                                  : "123456";
         account.setPassword(defaultPassword);
         account.setRole("USER");
         account.setStudent(student);
-        
+
         student.setAccount(account);
 
         student = studentRepository.save(student);
         accountRepository.save(account);
-        
+
         return studentMapper.toDetailDTO(student);
     }
 
     @Transactional
-    public void resetPassword(String mssv, String newPassword) {
+    public void resetPassword(String studentId, String newPassword) {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền reset mật khẩu");
         }
-        
-        Account account = accountRepository.findById(mssv)
+
+        Account account = accountRepository.findById(studentId)
                 .orElseThrow(() -> new AppException("Không tìm thấy tài khoản của sinh viên này"));
         account.setPassword(newPassword);
         accountRepository.save(account);
     }
-    
+
     @Transactional
     public void changePassword(String oldPassword, String newPassword) {
         String username = getCurrentUsername();
         if (username == null || "anonymous".equals(username)) {
             throw new AppException("Không tìm thấy người dùng");
         }
-        
+
         Account account = accountRepository.findById(username)
                 .orElseThrow(() -> new AppException("Không tìm thấy tài khoản"));
-        
+
         if (!account.getPassword().equals(oldPassword)) {
             throw new AppException("Mật khẩu cũ không đúng");
         }
-        
+
         account.setPassword(newPassword);
         accountRepository.save(account);
     }
@@ -280,8 +276,8 @@ public class StudentService {
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
     }
 
-    public Student getStudentEntityById(String mssv) {
-        return studentRepository.findById(mssv)
+    public Student getStudentEntityById(String studentId) {
+        return studentRepository.findById(studentId)
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
     }
 

@@ -21,18 +21,18 @@ public class ToaNhaController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<ToaNhaSummaryDTO> search(
-            @RequestParam(required = false) Integer maToa,
-            @RequestParam(required = false) String searchTenToa,
-            @RequestParam(required = false) String nguoiQuanLy,
+            @RequestParam(required = false) Integer buildingId,
+            @RequestParam(required = false) String searchBuildingName,
+            @RequestParam(required = false) String managerName,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maToa") String sortBy,
+            @RequestParam(defaultValue = "buildingId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         ToaNhaFilterDTO filterDTO = new ToaNhaFilterDTO();
-        filterDTO.setSearchmaToa(maToa);
-        filterDTO.setSearchTenToa(searchTenToa);
-        filterDTO.setNguoiQuanLy(nguoiQuanLy);
+        filterDTO.setSearchBuildingId(buildingId);
+        filterDTO.setSearchBuildingName(searchBuildingName);
+        filterDTO.setManagerName(managerName);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
@@ -46,7 +46,7 @@ public class ToaNhaController {
     public Page<ToaNhaSummaryDTO> getAll(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maToa") String sortBy,
+            @RequestParam(defaultValue = "buildingId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         ToaNhaFilterDTO filterDTO = new ToaNhaFilterDTO();

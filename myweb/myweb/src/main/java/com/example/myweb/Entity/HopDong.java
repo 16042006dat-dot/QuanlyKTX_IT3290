@@ -11,24 +11,32 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "hop_dong")
+@Table(name = "contract")
 public class HopDong {
 
     @Id
-    private Integer maHopDong;
+    @Column(name = "contract_id")
+    private Integer contractId;
 
-    private LocalDate ngayBatDau;
-    private LocalDate ngayKetThuc;
-    private Double tienCoc;
-    private String trangThai;
+    @Column(name = "start_date")
+    private LocalDate startDate;
+
+    @Column(name = "end_date")
+    private LocalDate endDate;
+
+    @Column(name = "deposit")
+    private Double deposit;
+
+    @Column(name = "status")
+    private String status;
 
     @ManyToOne
-    @JoinColumn(name = "mssv")
-    @JsonIgnoreProperties({"room", "hopDongs", "account", "phieuThus", "soDienThoais", "phuHuynh"})
+    @JoinColumn(name = "student_id")
+    @JsonIgnoreProperties({"room", "contracts", "account", "receipts", "phoneNumbers", "parent"})
     private Student student;
 
     @ManyToOne
-    @JoinColumn(name = "ma_phong")
-    @JsonIgnoreProperties({"students", "hopDongs", "toaNha", "hoaDons", "thietBis"})
+    @JoinColumn(name = "room_id")
+    @JsonIgnoreProperties({"students", "contracts", "building", "invoices", "equipments"})
     private Room room;
 }

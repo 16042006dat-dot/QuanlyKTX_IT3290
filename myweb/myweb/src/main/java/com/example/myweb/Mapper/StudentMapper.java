@@ -10,25 +10,25 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface StudentMapper {
 
-    @Mapping(target = "maPhong", source = "room.maPhong")
-    @Mapping(target = "tenPhong", source = "room.tenPhong")
-    @Mapping(target = "maPhuHuynh", source = "phuHuynh.maPh")
-    @Mapping(target = "tenPhuHuynh", source = "phuHuynh.fullName")
+    @Mapping(target = "roomId", source = "room.roomId")
+    @Mapping(target = "roomName", source = "room.roomName")
+    @Mapping(target = "parentId", source = "parent.parentId")
+    @Mapping(target = "parentName", source = "parent.fullName")
     StudentSummaryDTO toSummaryDTO(Student student);
 
-    @Mapping(target = "maPhong", source = "room.maPhong")
-    @Mapping(target = "tenPhong", source = "room.tenPhong")
-    @Mapping(target = "tinhTrangPhong", source = "room.tinhTrang")
+    @Mapping(target = "roomId", source = "room.roomId")
+    @Mapping(target = "roomName", source = "room.roomName")
+    @Mapping(target = "roomStatus", source = "room.status")
     StudentDetailDTO toDetailDTO(Student student);
 
     @Mapping(target = "room", ignore = true)
-    @Mapping(target = "hopDongs", ignore = true)
+    @Mapping(target = "contracts", ignore = true)
     @Mapping(target = "account", ignore = true)
     Student toEntity(StudentCreateDTO dto);
 
-    @Mapping(target = "mssv", ignore = true)
+    @Mapping(target = "studentId", ignore = true)
     @Mapping(target = "room", ignore = true)
-    @Mapping(target = "hopDongs", ignore = true)
+    @Mapping(target = "contracts", ignore = true)
     @Mapping(target = "account", ignore = true)
     void updateEntityFromDTO(StudentCreateDTO dto, @MappingTarget Student student);
 }

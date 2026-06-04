@@ -22,16 +22,16 @@ public class PhuHuynhController {
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<PhuHuynhSummaryDTO> search(
             @RequestParam(required = false) String searchFullName,
-            @RequestParam(required = false) String studentMssv,
+            @RequestParam(required = false) String studentId,
             @RequestParam(required = false) String studentName,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maPh") String sortBy,
+            @RequestParam(defaultValue = "parentId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         PhuHuynhFilterDTO filterDTO = new PhuHuynhFilterDTO();
         filterDTO.setSearchFullName(searchFullName);
-        filterDTO.setStudentMssv(studentMssv);
+        filterDTO.setStudentId(studentId);
         filterDTO.setStudentName(studentName);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
@@ -46,7 +46,7 @@ public class PhuHuynhController {
     public Page<PhuHuynhSummaryDTO> getAll(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maPh") String sortBy,
+            @RequestParam(defaultValue = "parentId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         PhuHuynhFilterDTO filterDTO = new PhuHuynhFilterDTO();
@@ -82,17 +82,15 @@ public class PhuHuynhController {
         phuHuynhService.delete(id);
     }
 
-    // ⭐ THÊM CON
-    @PostMapping("/{id}/add-student/{mssv}")
+    @PostMapping("/{id}/add-student/{studentId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public PhuHuynhDetailDTO addStudent(@PathVariable Integer id, @PathVariable String mssv) {
-        return phuHuynhService.addStudent(id, mssv);
+    public PhuHuynhDetailDTO addStudent(@PathVariable Integer id, @PathVariable String studentId) {
+        return phuHuynhService.addStudent(id, studentId);
     }
 
-    // ⭐ GỠ CON
-    @DeleteMapping("/{id}/remove-student/{mssv}")
+    @DeleteMapping("/{id}/remove-student/{studentId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public PhuHuynhDetailDTO removeStudent(@PathVariable Integer id, @PathVariable String mssv) {
-        return phuHuynhService.removeStudent(id, mssv);
+    public PhuHuynhDetailDTO removeStudent(@PathVariable Integer id, @PathVariable String studentId) {
+        return phuHuynhService.removeStudent(id, studentId);
     }
 }

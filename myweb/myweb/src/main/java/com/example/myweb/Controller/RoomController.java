@@ -23,27 +23,27 @@ public class RoomController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<RoomSummaryDTO> search(
-            @RequestParam(required = false) String searchTenPhong,
-            @RequestParam(required = false) Integer searchMaPhong,
-            @RequestParam(required = false) Double minGia,
-            @RequestParam(required = false) Double maxGia,
-            @RequestParam(required = false) String tinhTrang,
+            @RequestParam(required = false) String searchRoomName,
+            @RequestParam(required = false) Integer searchRoomId,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maPhong") String sortBy,
+            @RequestParam(defaultValue = "roomId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         RoomFilterDTO filterDTO = new RoomFilterDTO();
-        filterDTO.setSearchTenPhong(searchTenPhong);
-        filterDTO.setSearchMaPhong(searchMaPhong);
-        filterDTO.setMinGia(minGia);
-        filterDTO.setMaxGia(maxGia);
-        filterDTO.setTinhTrang(tinhTrang);
+        filterDTO.setSearchRoomName(searchRoomName);
+        filterDTO.setSearchRoomId(searchRoomId);
+        filterDTO.setMinPrice(minPrice);
+        filterDTO.setMaxPrice(maxPrice);
+        filterDTO.setStatus(status);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
-        
+
         return roomservice.searchAndFilter(filterDTO);
     }
 
@@ -77,18 +77,18 @@ public class RoomController {
         roomservice.delete(id);
     }
 
-    @PostMapping("/{roomId}/add-student/{studentMssv}")
+    @PostMapping("/{roomId}/add-student/{studentId}")
     @PreAuthorize("hasRole('ADMIN')")
     public RoomDetailDTO addStudent(@PathVariable Integer roomId,
-                                    @PathVariable String studentMssv) {
-        return roomservice.addStudent(roomId, studentMssv);
+                                    @PathVariable String studentId) {
+        return roomservice.addStudent(roomId, studentId);
     }
 
-    @DeleteMapping("/{roomId}/remove-student/{studentMssv}")
+    @DeleteMapping("/{roomId}/remove-student/{studentId}")
     @PreAuthorize("hasRole('ADMIN')")
     public RoomDetailDTO removeStudent(@PathVariable Integer roomId,
-                                       @PathVariable String studentMssv) {
-        return roomservice.removeStudent(roomId, studentMssv);
+                                       @PathVariable String studentId) {
+        return roomservice.removeStudent(roomId, studentId);
     }
 
     @GetMapping("/available")
@@ -97,12 +97,9 @@ public class RoomController {
         return roomservice.availableRoomsSummary();
     }
 
-
-    // Thêm vào RoomController.java
-    @GetMapping("/without-toanha")
+    @GetMapping("/without-building")
     @PreAuthorize("hasRole('ADMIN')")
-    public List<RoomSummaryDTO> getRoomsWithoutToaNha() {
-        return roomservice.getRoomsWithoutToaNha();
+    public List<RoomSummaryDTO> getRoomsWithoutBuilding() {
+        return roomservice.getRoomsWithoutBuilding();
     }
-
 }

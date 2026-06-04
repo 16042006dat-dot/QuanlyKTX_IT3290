@@ -11,24 +11,24 @@ import org.mapstruct.ReportingPolicy;
         uses = {StudentMapper.class})
 public interface RoomMapper {
 
-    @Mapping(target = "soLuongSinhVienHienTai", expression = "java(room.getStudents() != null ? room.getStudents().size() : 0)")
+    @Mapping(target = "currentStudentCount", expression = "java(room.getStudents() != null ? room.getStudents().size() : 0)")
     RoomSummaryDTO toSummaryDTO(Room room);
 
     @Mapping(target = "students", source = "students")
     RoomDetailDTO toDetailDTO(Room room);
 
     @Mapping(target = "students", ignore = true)
-    @Mapping(target = "hopDongs", ignore = true)
-    @Mapping(target = "toaNha", ignore = true)
-    @Mapping(target = "hoaDons", ignore = true)
-    @Mapping(target = "thietBis", ignore = true)
+    @Mapping(target = "contracts", ignore = true)
+    @Mapping(target = "building", ignore = true)
+    @Mapping(target = "invoices", ignore = true)
+    @Mapping(target = "equipments", ignore = true)
     Room toEntity(RoomCreateDTO dto);
 
-    @Mapping(target = "maPhong", ignore = true)
+    @Mapping(target = "roomId", ignore = true)
     @Mapping(target = "students", ignore = true)
-    @Mapping(target = "hopDongs", ignore = true)
-    @Mapping(target = "toaNha", ignore = true)
-    @Mapping(target = "hoaDons", ignore = true)
-    @Mapping(target = "thietBis", ignore = true)
+    @Mapping(target = "contracts", ignore = true)
+    @Mapping(target = "building", ignore = true)
+    @Mapping(target = "invoices", ignore = true)
+    @Mapping(target = "equipments", ignore = true)
     void updateEntityFromDTO(RoomCreateDTO dto, @MappingTarget Room room);
 }

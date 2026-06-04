@@ -4,10 +4,10 @@ import lombok.Data;
 
 @Data
 public class NhanVienSummaryDTO {
-    private Integer maNv;
+    private Integer staffId;
     private String fullName;
-    private String chucVu;
-    private String nguoiPhuTrachName;
-    private Integer soNhanVienCapDuoi;
-    private Integer soToaNhaQuanLy;
+    private String position;
+    private String supervisorName;
+    private Integer subordinateCount;
+    private Integer managedBuildingCount;
 }

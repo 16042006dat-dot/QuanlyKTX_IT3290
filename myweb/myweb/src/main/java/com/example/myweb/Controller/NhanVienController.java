@@ -21,18 +21,18 @@ public class NhanVienController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<NhanVienSummaryDTO> search(
-            @RequestParam(required = false) Integer searchMaNv,
-            @RequestParam(required = false) String searchTen,
-            @RequestParam(required = false) String chucVu,
+            @RequestParam(required = false) Integer searchStaffId,
+            @RequestParam(required = false) String searchName,
+            @RequestParam(required = false) String position,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maNv") String sortBy,
+            @RequestParam(defaultValue = "staffId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         NhanVienFilterDTO filterDTO = new NhanVienFilterDTO();
-        filterDTO.setSearchMaNv(searchMaNv);
-        filterDTO.setSearchTen(searchTen);
-        filterDTO.setChucVu(chucVu);
+        filterDTO.setSearchStaffId(searchStaffId);
+        filterDTO.setSearchName(searchName);
+        filterDTO.setPosition(position);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
@@ -64,28 +64,28 @@ public class NhanVienController {
     public void delete(@PathVariable Integer id) {
         nhanVienService.delete(id);
     }
-    
+
     @PostMapping("/{id}/add-subordinate/{subordinateId}")
     @PreAuthorize("hasRole('ADMIN')")
     public NhanVienDetailDTO addSubordinate(@PathVariable Integer id, @PathVariable Integer subordinateId) {
         return nhanVienService.addSubordinate(id, subordinateId);
     }
-    
+
     @DeleteMapping("/{id}/remove-subordinate/{subordinateId}")
     @PreAuthorize("hasRole('ADMIN')")
     public NhanVienDetailDTO removeSubordinate(@PathVariable Integer id, @PathVariable Integer subordinateId) {
         return nhanVienService.removeSubordinate(id, subordinateId);
     }
-    
-    @PostMapping("/{id}/add-toanha/{toaNhaId}")
+
+    @PostMapping("/{id}/add-building/{buildingId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public NhanVienDetailDTO addToaNha(@PathVariable Integer id, @PathVariable Integer toaNhaId) {
-        return nhanVienService.addToaNha(id, toaNhaId);
+    public NhanVienDetailDTO addBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
+        return nhanVienService.addBuilding(id, buildingId);
     }
-    
-    @DeleteMapping("/{id}/remove-toanha/{toaNhaId}")
+
+    @DeleteMapping("/{id}/remove-building/{buildingId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public NhanVienDetailDTO removeToaNha(@PathVariable Integer id, @PathVariable Integer toaNhaId) {
-        return nhanVienService.removeToaNha(id, toaNhaId);
+    public NhanVienDetailDTO removeBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
+        return nhanVienService.removeBuilding(id, buildingId);
     }
 }

@@ -42,27 +42,26 @@ public class PhieuThuService {
         this.hoaDonMapper = hoaDonMapper;
     }
 
-    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
     private String mapSortField(String sortBy) {
-        if (sortBy == null) return "maPhieu";
-        
+        if (sortBy == null) return "receiptId";
+
         switch (sortBy) {
-            case "maPhieu":
-                return "maPhieu";
-            case "soTienPhaiDong":
-                return "soTienPhaiDong";
-            case "trangThaiPhieuThu":
-                return "trangThaiPhieuThu";
-            case "ngayDong":
-                return "ngayDong";
-            case "studentMssv":
-                return "student.mssv";
+            case "receiptId":
+                return "receiptId";
+            case "amountDue":
+                return "amountDue";
+            case "status":
+                return "status";
+            case "paymentDate":
+                return "paymentDate";
+            case "studentId":
+                return "student.studentId";
             case "studentName":
-                return "student.name";
-            case "maHoaDon":
-                return "hoaDon.maHoaDon";  // ⭐ Ánh xạ qua hoaDon
+                return "student.fullName";
+            case "invoiceId":
+                return "invoice.invoiceId";
             default:
-                return "maPhieu";
+                return "receiptId";
         }
     }
 
@@ -78,122 +77,115 @@ public class PhieuThuService {
         return auth.getName();
     }
 
-    // ⭐ SỬA METHOD NÀY - THÊM ÁNH XẠ SORT
     public Page<PhieuThuSummaryDTO> searchAndFilter(PhieuThuFilterDTO filterDTO) {
         Specification<PhieuThu> spec = PhieuThuSpecification.filter(filterDTO);
-        
-        // Ánh xạ sort field từ DTO sang Entity
+
         String sortBy = mapSortField(filterDTO.getSortBy());
-        
+
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
                             sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
-        
+
         Page<PhieuThu> page;
-        
+
         if (!isAdmin()) {
-            // User chỉ xem phiếu thu của chính mình
             String currentUser = getCurrentUsername();
             Student student = studentService.getStudentByUsername(currentUser);
             if (student == null) {
                 return Page.empty();
             }
-            filterDTO.setStudentMssv(student.getMssv());
+            filterDTO.setStudentId(student.getStudentId());
             spec = PhieuThuSpecification.filter(filterDTO);
             page = phieuThuRepository.findAll(spec, pageable);
         } else {
             page = phieuThuRepository.findAll(spec, pageable);
         }
-        
+
         return page.map(phieuThuMapper::toSummaryDTO);
     }
 
-    // Lấy chi tiết phiếu thu
     public PhieuThuDetailDTO getDetail(Integer id) {
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("PHIEU_THU_NOT_FOUND"));
-        
+
         if (!isAdmin()) {
             String currentUser = getCurrentUsername();
-            if (phieuThu.getStudent().getAccount() == null || 
+            if (phieuThu.getStudent().getAccount() == null ||
                 !phieuThu.getStudent().getAccount().getUsername().equals(currentUser)) {
                 throw new AppException("Bạn không có quyền xem phiếu thu này");
             }
         }
-        
+
         PhieuThuDetailDTO detailDTO = phieuThuMapper.toDetailDTO(phieuThu);
-        
-        if (detailDTO != null && phieuThu.getHoaDon() != null) {
-            HoaDonSummaryDTO hoaDonSummary = hoaDonMapper.toSummaryDTO(phieuThu.getHoaDon());
-            detailDTO.setHoaDon(hoaDonSummary);
+
+        if (detailDTO != null && phieuThu.getInvoice() != null) {
+            HoaDonSummaryDTO invoiceSummary = hoaDonMapper.toSummaryDTO(phieuThu.getInvoice());
+            detailDTO.setInvoice(invoiceSummary);
         }
-        
+
         return detailDTO;
     }
 
-    // Thanh toán phiếu thu
     @Transactional
     public PhieuThuDetailDTO pay(Integer id) {
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("PHIEU_THU_NOT_FOUND"));
-        
+
         String currentUser = getCurrentUsername();
-        boolean isOwner = phieuThu.getStudent().getAccount() != null && 
+        boolean isOwner = phieuThu.getStudent().getAccount() != null &&
                           phieuThu.getStudent().getAccount().getUsername().equals(currentUser);
-        
+
         if (!isAdmin() && !isOwner) {
             throw new AppException("Bạn không có quyền thanh toán phiếu thu này");
         }
-        
-        if ("PAID".equals(phieuThu.getTrangThaiPhieuThu())) {
+
+        if ("PAID".equals(phieuThu.getStatus())) {
             throw new AppException("Phiếu thu đã được thanh toán");
         }
-        
-        phieuThu.setTrangThaiPhieuThu("PAID");
-        phieuThu.setNgayDong(LocalDate.now());
-        
-        HoaDon hoaDon = phieuThu.getHoaDon();
-        if (hoaDon != null) {
-            boolean allPaid = hoaDon.getPhieuThus().stream()
-                    .allMatch(p -> "PAID".equals(p.getTrangThaiPhieuThu()));
-            
+
+        phieuThu.setStatus("PAID");
+        phieuThu.setPaymentDate(LocalDate.now());
+
+        HoaDon invoice = phieuThu.getInvoice();
+        if (invoice != null) {
+            boolean allPaid = invoice.getReceipts().stream()
+                    .allMatch(p -> "PAID".equals(p.getStatus()));
+
             if (allPaid) {
-                hoaDon.setTrangThaiHoaDon("PAID");
+                invoice.setStatus("PAID");
             }
         }
-        
+
         PhieuThu saved = phieuThuRepository.save(phieuThu);
-        return getDetail(saved.getMaPhieu());
+        return getDetail(saved.getReceiptId());
     }
 
-    // Admin tạo phiếu thu thủ công
     @Transactional
     public PhieuThuDetailDTO create(PhieuThuCreateDTO createDTO) {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền tạo phiếu thu");
         }
-        
-        Student student = studentService.getStudentEntityById(createDTO.getStudentMssv());
-        HoaDon hoaDon = hoaDonService.getHoaDonEntityById(createDTO.getMaHoaDon());
-        
+
+        Student student = studentService.getStudentEntityById(createDTO.getStudentId());
+        HoaDon invoice = hoaDonService.getHoaDonEntityById(createDTO.getInvoiceId());
+
         PhieuThu phieuThu = phieuThuMapper.toEntity(createDTO);
         phieuThu.setStudent(student);
-        phieuThu.setHoaDon(hoaDon);
-        
+        phieuThu.setInvoice(invoice);
+
         PhieuThu saved = phieuThuRepository.save(phieuThu);
-        return getDetail(saved.getMaPhieu());
+        return getDetail(saved.getReceiptId());
     }
 
-    // Admin xóa phiếu thu
     @Transactional
     public void delete(Integer id) {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền xóa phiếu thu");
         }
-        
+
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("PHIEU_THU_NOT_FOUND"));
-        
+
         phieuThuRepository.delete(phieuThu);
     }
 }

@@ -9,15 +9,15 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class StudentDetailDTO {
-    private String mssv;
-    private String name;
+    private String studentId;
+    private String fullName;
     private String className;
-    private LocalDate userDate;
-    private String userGender;
-    private String userAddress;
-    private String sdt;
+    private LocalDate birthDate;
+    private String gender;
+    private String address;
+    private String phone;
     private String email;
-    private Integer maPhong;
-    private String tenPhong;
-    private String tinhTrangPhong;
+    private Integer roomId;
+    private String roomName;
+    private String roomStatus;
 }

@@ -14,8 +14,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
-
 @RestController
 @RequestMapping("/thiet-bi")
 @CrossOrigin("*")
@@ -33,7 +31,7 @@ public class ThietBiController {
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public Page<ThietBiDTO> list(@RequestParam(defaultValue = "0") Integer page,
                                  @RequestParam(defaultValue = "10") Integer size,
-                                 @RequestParam(defaultValue = "maTb") String sortBy,
+                                 @RequestParam(defaultValue = "equipmentId") String sortBy,
                                  @RequestParam(defaultValue = "asc") String sortDir) {
         Sort sort = Sort.by(sortDir.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
@@ -52,11 +50,11 @@ public class ThietBiController {
     @PreAuthorize("hasRole('ADMIN')")
     public ThietBiDTO create(@RequestBody ThietBiCreateDTO dto) {
         ThietBi tb = new ThietBi();
-        tb.setTenTb(dto.getTenTb());
-        tb.setNgayTrangBi(dto.getNgayTrangBi());
-        tb.setTinhTrang(dto.getTinhTrang());
-        if (dto.getMaPhong() != null) {
-            Room r = roomRepository.findById(dto.getMaPhong()).orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
+        tb.setEquipmentName(dto.getEquipmentName());
+        tb.setProvidedDate(dto.getProvidedDate());
+        tb.setStatus(dto.getStatus());
+        if (dto.getRoomId() != null) {
+            Room r = roomRepository.findById(dto.getRoomId()).orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
             tb.setRoom(r);
         }
 
@@ -68,10 +66,10 @@ public class ThietBiController {
     @PreAuthorize("hasRole('ADMIN')")
     public ThietBiDTO update(@PathVariable Integer id, @RequestBody ThietBiCreateDTO dto) {
         ThietBi tb = thietBiRepository.findById(id).orElseThrow(() -> new AppException("THIETBI_NOT_FOUND"));
-        tb.setTenTb(dto.getTenTb());
-        tb.setNgayTrangBi(dto.getNgayTrangBi());
-        tb.setTinhTrang(dto.getTinhTrang());
-        if (dto.getMaPhong() != null) tb.setRoom(roomRepository.findById(dto.getMaPhong()).orElse(null));
+        tb.setEquipmentName(dto.getEquipmentName());
+        tb.setProvidedDate(dto.getProvidedDate());
+        tb.setStatus(dto.getStatus());
+        if (dto.getRoomId() != null) tb.setRoom(roomRepository.findById(dto.getRoomId()).orElse(null));
         ThietBi saved = thietBiRepository.save(tb);
         return toDTO(saved);
     }
@@ -82,22 +80,22 @@ public class ThietBiController {
         thietBiRepository.deleteById(id);
     }
 
-    @GetMapping("/room/{maPhong}")
+    @GetMapping("/room/{roomId}")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
-    public java.util.List<ThietBiDTO> getByRoom(@PathVariable Integer maPhong) {
-        java.util.List<ThietBi> list = thietBiRepository.findByRoom_MaPhong(maPhong);
+    public java.util.List<ThietBiDTO> getByRoom(@PathVariable Integer roomId) {
+        java.util.List<ThietBi> list = thietBiRepository.findByRoom_RoomId(roomId);
         return list.stream().map(this::toDTO).toList();
     }
 
     private ThietBiDTO toDTO(ThietBi tb) {
         ThietBiDTO dto = new ThietBiDTO();
-        dto.setMaTb(tb.getMaTb());
-        dto.setTenTb(tb.getTenTb());
-        dto.setNgayTrangBi(tb.getNgayTrangBi());
-        dto.setTinhTrang(tb.getTinhTrang());
+        dto.setEquipmentId(tb.getEquipmentId());
+        dto.setEquipmentName(tb.getEquipmentName());
+        dto.setProvidedDate(tb.getProvidedDate());
+        dto.setStatus(tb.getStatus());
         if (tb.getRoom() != null) {
-            dto.setMaPhong(tb.getRoom().getMaPhong());
-            dto.setTenPhong(tb.getRoom().getTenPhong());
+            dto.setRoomId(tb.getRoom().getRoomId());
+            dto.setRoomName(tb.getRoom().getRoomName());
         }
         return dto;
     }

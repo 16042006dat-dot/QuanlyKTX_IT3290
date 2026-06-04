@@ -8,15 +8,15 @@ import java.time.LocalDate;
 public class PhieuThuCreateDTO {
 
     @Positive(message = "Số tiền phải lớn hơn 0")
-    private Double soTienPhaiDong;
+    private Double amountDue;
 
-    private String trangThaiPhieuThu;
+    private String status;
 
-    private LocalDate ngayDong;
+    private LocalDate paymentDate;
 
     @NotBlank(message = "MSSV không được để trống")
-    private String studentMssv;
+    private String studentId;
 
     @NotNull(message = "Mã hóa đơn không được để trống")
-    private Integer maHoaDon;
+    private Integer invoiceId;
 }

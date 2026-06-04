@@ -12,37 +12,40 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "hoa_don")
+@Table(name = "invoice")
 public class HoaDon {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer maHoaDon;
+    @Column(name = "invoice_id")
+    private Integer invoiceId;
 
-    @Column(nullable = false)
-    private LocalDate ngayLap;
+    @Column(name = "issue_date", nullable = false)
+    private LocalDate issueDate;
 
-    private String trangThaiHoaDon; // PENDING, PAID, CANCELLED
+    @Column(name = "status")
+    private String status; // PENDING, PAID, CANCELLED
 
-    private Double soNuoc;
+    @Column(name = "water_usage")
+    private Double waterUsage;
 
-    private Double soDien;
+    @Column(name = "electricity_usage")
+    private Double electricityUsage;
 
     @ManyToOne
-    @JoinColumn(name = "ma_phong")
+    @JoinColumn(name = "room_id")
     private Room room;
 
-    @OneToMany(mappedBy = "hoaDon", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<PhieuThu> phieuThus = new ArrayList<>();
+    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<PhieuThu> receipts = new ArrayList<>();
 
-    // Helper method
-    public void addPhieuThu(PhieuThu phieuThu) {
-        phieuThus.add(phieuThu);
-        phieuThu.setHoaDon(this);
+    public void addReceipt(PhieuThu receipt) {
+        receipts.add(receipt);
+        receipt.setInvoice(this);
     }
 
-    public void removePhieuThu(PhieuThu phieuThu) {
-        phieuThus.remove(phieuThu);
-        phieuThu.setHoaDon(null);
+    public void removeReceipt(PhieuThu receipt) {
+        receipts.remove(receipt);
+        receipt.setInvoice(null);
     }
 }

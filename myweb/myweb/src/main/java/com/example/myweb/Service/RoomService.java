@@ -35,29 +35,26 @@ public class RoomService {
         this.roomMapper = roomMapper;
     }
 
-    // ⭐ HÀM ÁNH XẠ SORT FIELD (THÊM VÀO)
     private String mapSortField(String sortBy) {
-        if (sortBy == null) return "maPhong";
-        
+        if (sortBy == null) return "roomId";
+
         switch (sortBy) {
-            case "maPhong":
-                return "maPhong";
-            case "tenPhong":
-                return "tenPhong";
-            case "sucChua":
-                return "sucChua";
-            case "giaPhong":
-                return "giaPhong";
-            case "tinhTrang":
-                return "tinhTrang";
-            case "soLuongSinhVienHienTai":
-                return "sucChua";  // ⭐ Ánh xạ sang sucChua (sức chứa)
+            case "roomId":
+                return "roomId";
+            case "roomName":
+                return "roomName";
+            case "capacity":
+                return "capacity";
+            case "price":
+                return "price";
+            case "status":
+                return "status";
+            case "currentStudentCount":
+                return "capacity";
             default:
-                return "maPhong";
+                return "roomId";
         }
     }
-
-    // === PUBLIC METHODS (only DTO) ===
 
     public List<RoomSummaryDTO> getAllSummaries() {
         return repo.findAll().stream()
@@ -65,13 +62,11 @@ public class RoomService {
                 .collect(Collectors.toList());
     }
 
-    // ⭐ SỬA METHOD NÀY - THÊM ÁNH XẠ SORT
     public Page<RoomSummaryDTO> searchAndFilter(RoomFilterDTO filterDTO) {
         Specification<Room> spec = RoomSpecification.filter(filterDTO);
-        
-        // Ánh xạ sort field từ DTO sang Entity
+
         String sortBy = mapSortField(filterDTO.getSortBy());
-        
+
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
                             sortBy);
         Pageable pageable = PageRequest.of(
@@ -87,10 +82,10 @@ public class RoomService {
         Room room = getRoomEntityById(id);
         return roomMapper.toDetailDTO(room);
     }
-    
+
     @Transactional
     public RoomDetailDTO create(RoomCreateDTO createDTO) {
-        if (repo.existsById(createDTO.getMaPhong())) {
+        if (repo.existsById(createDTO.getRoomId())) {
             throw new AppException("ROOM_EXISTS");
         }
         Room room = roomMapper.toEntity(createDTO);
@@ -101,10 +96,10 @@ public class RoomService {
     @Transactional
     public RoomDetailDTO update(Integer id, RoomCreateDTO updateDTO) {
         Room room = getRoomEntityById(id);
-        room.setTenPhong(updateDTO.getTenPhong());
-        room.setSucChua(updateDTO.getSucChua());
-        room.setGiaPhong(updateDTO.getGiaPhong());
-        room.setTinhTrang(updateDTO.getTinhTrang());
+        room.setRoomName(updateDTO.getRoomName());
+        room.setCapacity(updateDTO.getCapacity());
+        room.setPrice(updateDTO.getPrice());
+        room.setStatus(updateDTO.getStatus());
         Room updated = repo.save(room);
         return roomMapper.toDetailDTO(updated);
     }
@@ -117,20 +112,20 @@ public class RoomService {
             s.setRoom(null);
         }
         studentRepo.saveAll(students);
-        hopRepo.deleteAll(r.getHopDongs());
+        hopRepo.deleteAll(r.getContracts());
         repo.delete(r);
     }
 
     @Transactional
-    public RoomDetailDTO addStudent(Integer roomId, String studentMssv) {
+    public RoomDetailDTO addStudent(Integer roomId, String studentId) {
         Room r = getRoomEntityById(roomId);
-        Student s = studentRepo.findById(studentMssv)
+        Student s = studentRepo.findById(studentId)
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
 
         if (s.getRoom() != null) {
             throw new AppException("STUDENT_HAS_ROOM");
         }
-        if (r.getStudents().size() >= r.getSucChua()) {
+        if (r.getStudents().size() >= r.getCapacity()) {
             throw new AppException("ROOM_FULL");
         }
 
@@ -141,8 +136,8 @@ public class RoomService {
     }
 
     @Transactional
-    public RoomDetailDTO removeStudent(Integer roomId, String studentMssv) {
-        Student s = studentRepo.findById(studentMssv)
+    public RoomDetailDTO removeStudent(Integer roomId, String studentId) {
+        Student s = studentRepo.findById(studentId)
                 .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
         s.setRoom(null);
         studentRepo.save(s);
@@ -156,15 +151,14 @@ public class RoomService {
                 .collect(Collectors.toList());
     }
 
-    // === INTERNAL METHOD ===
     public Room getRoomEntityById(Integer id) {
         return repo.findById(id)
                 .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
     }
 
-    public List<RoomSummaryDTO> getRoomsWithoutToaNha() {
+    public List<RoomSummaryDTO> getRoomsWithoutBuilding() {
         return repo.findAll().stream()
-                .filter(room -> room.getToaNha() == null)
+                .filter(room -> room.getBuilding() == null)
                 .map(roomMapper::toSummaryDTO)
                 .collect(Collectors.toList());
     }

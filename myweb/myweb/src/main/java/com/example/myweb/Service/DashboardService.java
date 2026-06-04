@@ -48,15 +48,15 @@ public class DashboardService {
         long emptyRooms = totalRooms - activeRooms;
 
         long activeContracts = hopDongRepo.findAll().stream()
-                .filter(h -> "Hiệu lực".equals(h.getTrangThai()))
+                .filter(h -> "ACTIVE".equals(h.getStatus()) || "Hiệu lực".equals(h.getStatus()))
                 .count();
 
         long totalBills = hoaDonRepo.count();
         long pendingBills = hoaDonRepo.findAll().stream()
-                .filter(h -> !"PAID".equals(h.getTrangThaiHoaDon()))
+                .filter(h -> !"PAID".equals(h.getStatus()))
                 .count();
 
-        double totalRevenue = sumPaidPhieuThu(phieuThuRepo.findAll());
+        double totalRevenue = sumPaidReceipts(phieuThuRepo.findAll());
 
         return new DashboardStatsDTO(totalStudents, totalRooms, activeRooms, emptyRooms,
                 activeContracts, totalBills, pendingBills, totalRevenue);
@@ -66,8 +66,8 @@ public class DashboardService {
     public List<MonthlyRevenueDTO> getMonthlyRevenue(int months) {
         if (months <= 0 || months > 24) months = 6;
 
-        List<PhieuThu> paidPhieus = phieuThuRepo.findAll().stream()
-                .filter(p -> "PAID".equals(p.getTrangThaiPhieuThu()) && p.getNgayDong() != null)
+        List<PhieuThu> paidReceipts = phieuThuRepo.findAll().stream()
+                .filter(p -> "PAID".equals(p.getStatus()) && p.getPaymentDate() != null)
                 .toList();
 
         YearMonth now = YearMonth.now();
@@ -76,22 +76,22 @@ public class DashboardService {
             YearMonth ym = now.minusMonths(i);
             final int year = ym.getYear();
             final int month = ym.getMonthValue();
-            double revenue = paidPhieus.stream()
+            double revenue = paidReceipts.stream()
                     .filter(p -> {
-                        LocalDate d = p.getNgayDong();
+                        LocalDate d = p.getPaymentDate();
                         return d.getYear() == year && d.getMonthValue() == month;
                     })
-                    .mapToDouble(p -> p.getSoTienPhaiDong() != null ? p.getSoTienPhaiDong() : 0.0)
+                    .mapToDouble(p -> p.getAmountDue() != null ? p.getAmountDue() : 0.0)
                     .sum();
             result.add(new MonthlyRevenueDTO(year, month, revenue));
         }
         return result;
     }
 
-    private double sumPaidPhieuThu(List<PhieuThu> phieus) {
-        return phieus.stream()
-                .filter(p -> "PAID".equals(p.getTrangThaiPhieuThu()))
-                .mapToDouble(p -> p.getSoTienPhaiDong() != null ? p.getSoTienPhaiDong() : 0.0)
+    private double sumPaidReceipts(List<PhieuThu> receipts) {
+        return receipts.stream()
+                .filter(p -> "PAID".equals(p.getStatus()))
+                .mapToDouble(p -> p.getAmountDue() != null ? p.getAmountDue() : 0.0)
                 .sum();
     }
 }

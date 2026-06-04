@@ -16,16 +16,16 @@ public class PhuHuynhSpecification {
                     cb.like(cb.lower(root.get("fullName")), "%" + filterDTO.getSearchFullName().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getStudentMssv() != null && !filterDTO.getStudentMssv().isEmpty()) {
+            if (filterDTO.getStudentId() != null && !filterDTO.getStudentId().isEmpty()) {
                 Join<Object, Object> studentJoin = root.join("students", JoinType.LEFT);
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(studentJoin.get("mssv")), "%" + filterDTO.getStudentMssv().toLowerCase() + "%"));
+                    cb.like(cb.lower(studentJoin.get("studentId")), "%" + filterDTO.getStudentId().toLowerCase() + "%"));
             }
 
             if (filterDTO.getStudentName() != null && !filterDTO.getStudentName().isEmpty()) {
                 Join<Object, Object> studentJoin = root.join("students", JoinType.LEFT);
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(studentJoin.get("name")), "%" + filterDTO.getStudentName().toLowerCase() + "%"));
+                    cb.like(cb.lower(studentJoin.get("fullName")), "%" + filterDTO.getStudentName().toLowerCase() + "%"));
             }
 
             return predicate;

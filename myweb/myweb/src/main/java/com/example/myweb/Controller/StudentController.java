@@ -26,31 +26,31 @@ public class StudentController {
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<StudentSummaryDTO> search(
             @RequestParam(required = false) String searchName,
-            @RequestParam(required = false) String searchMssv,
-            @RequestParam(required = false) Integer searchIdRoom,
+            @RequestParam(required = false) String searchStudentId,
+            @RequestParam(required = false) Integer searchRoomId,
             @RequestParam(required = false) String searchClass,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "mssv") String sortBy,
+            @RequestParam(defaultValue = "studentId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         StudentFilterDTO filterDTO = new StudentFilterDTO();
         filterDTO.setSearchName(searchName);
-        filterDTO.setSearchMssv(searchMssv);
-        filterDTO.setSearchIdRoom(searchIdRoom);
+        filterDTO.setSearchStudentId(searchStudentId);
+        filterDTO.setSearchRoomId(searchRoomId);
         filterDTO.setSearchClass(searchClass);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
-        
+
         return studentService.searchAndFilter(filterDTO);
     }
 
-    @GetMapping("/{mssv}")
+    @GetMapping("/{studentId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public StudentDetailDTO getDetail(@PathVariable String mssv) {
-        return studentService.getDetail(mssv);
+    public StudentDetailDTO getDetail(@PathVariable String studentId) {
+        return studentService.getDetail(studentId);
     }
 
     @PostMapping
@@ -59,16 +59,16 @@ public class StudentController {
         return studentService.create(createDTO);
     }
 
-    @PutMapping("/{mssv}")
+    @PutMapping("/{studentId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public StudentDetailDTO update(@PathVariable String mssv, @Valid @RequestBody StudentUpdateDTO updateDTO) {
-        return studentService.update(mssv, updateDTO);
+    public StudentDetailDTO update(@PathVariable String studentId, @Valid @RequestBody StudentUpdateDTO updateDTO) {
+        return studentService.update(studentId, updateDTO);
     }
 
-    @DeleteMapping("/{mssv}")
+    @DeleteMapping("/{studentId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public void delete(@PathVariable String mssv) {
-        studentService.delete(mssv);
+    public void delete(@PathVariable String studentId) {
+        studentService.delete(studentId);
     }
 
     @GetMapping("/availableRooms/list")
@@ -83,28 +83,27 @@ public class StudentController {
         return studentService.getAvailablePhuHuynh();
     }
 
-    @PutMapping("/{mssv}/reset-password")
+    @PutMapping("/{studentId}/reset-password")
     @PreAuthorize("hasRole('ADMIN')")
-    public Map<String, String> resetPassword(@PathVariable String mssv, @RequestBody Map<String, String> request) {
+    public Map<String, String> resetPassword(@PathVariable String studentId, @RequestBody Map<String, String> request) {
         String newPassword = request.get("password");
         if (newPassword == null || newPassword.length() < 6) {
             throw new AppException("Mật khẩu phải có ít nhất 6 ký tự");
         }
-        studentService.resetPassword(mssv, newPassword);
-        return Map.of("message", "Đã reset mật khẩu cho sinh viên " + mssv);
+        studentService.resetPassword(studentId, newPassword);
+        return Map.of("message", "Đã reset mật khẩu cho sinh viên " + studentId);
     }
-    
-    // ⭐ SINH VIÊN TỰ ĐỔI MẬT KHẨU
+
     @PutMapping("/change-password")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Map<String, String> changePassword(@RequestBody Map<String, String> request) {
         String oldPassword = request.get("oldPassword");
         String newPassword = request.get("newPassword");
-        
+
         if (newPassword == null || newPassword.length() < 6) {
             throw new AppException("Mật khẩu mới phải có ít nhất 6 ký tự");
         }
-        
+
         studentService.changePassword(oldPassword, newPassword);
         return Map.of("message", "Đổi mật khẩu thành công");
     }

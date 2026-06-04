@@ -49,66 +49,55 @@ public class AuthService {
 
     @Transactional
     public Map<String, String> signup(SignupRequest req) {
-        logger.info("Đăng ký: username={}, mssv={}", req.getMssv(), req.getMssv());
+        logger.info("Đăng ký: username={}, studentId={}", req.getStudentId(), req.getStudentId());
 
-        // Kiểm tra username đã tồn tại
         if (accountRepository.existsById(req.getUsername())) {
             throw new AppException("Tên đăng nhập đã được sử dụng");
         }
 
-        // ⭐ TÌM HOẶC TẠO STUDENT NẾU CHƯA TỒN TẠI
-        Student student = studentRepository.findById(req.getMssv())
+        Student student = studentRepository.findById(req.getStudentId())
             .orElseGet(() -> {
-                // Nếu student chưa tồn tại, tạo mới
-                logger.info("Tạo student mới: {}", req.getMssv());
+                logger.info("Tạo student mới: {}", req.getStudentId());
                 Student newStudent = new Student();
-                newStudent.setMssv(req.getMssv());
+                newStudent.setStudentId(req.getStudentId());
                 return newStudent;
             });
 
-        // ⭐ KIỂM TRA STUDENT ĐÃ CÓ TÀI KHOẢN CHƯA
         if (student.getAccount() != null) {
             throw new AppException("Sinh viên này đã có tài khoản. Vui lòng đăng nhập bằng MSSV của bạn.");
         }
 
-        // Kiểm tra email trùng (nếu có)
         if (req.getEmail() != null && (student.getEmail() == null || !req.getEmail().equals(student.getEmail()))) {
             if (studentRepository.findByEmail(req.getEmail()).isPresent()) {
                 throw new AppException("Email đã được sử dụng");
             }
         }
 
-        // Kiểm tra sdt trùng (nếu có)
-        if (req.getSdt() != null && (student.getSdt() == null || !req.getSdt().equals(student.getSdt()))) {
-            if (studentRepository.findBySdt(req.getSdt()).isPresent()) {
+        if (req.getPhone() != null && (student.getPhone() == null || !req.getPhone().equals(student.getPhone()))) {
+            if (studentRepository.findByPhone(req.getPhone()).isPresent()) {
                 throw new AppException("Số điện thoại đã được sử dụng");
             }
         }
 
-        // ⭐ CẬP NHẬT HOẶC TẠO THÔNG TIN CHO STUDENT
-        student.setName(req.getName());
+        student.setFullName(req.getFullName());
         student.setClassName(req.getClassName());
-        student.setUserDate(req.getUserDate());
-        student.setUserGender(req.getUserGender());
-        student.setUserAddress(req.getUserAddress());
-        if (req.getSdt() != null) student.setSdt(req.getSdt());
+        student.setBirthDate(req.getBirthDate());
+        student.setGender(req.getGender());
+        student.setAddress(req.getAddress());
+        if (req.getPhone() != null) student.setPhone(req.getPhone());
         if (req.getEmail() != null) student.setEmail(req.getEmail());
 
-        // Tạo Account với username = MSSV
         Account account = new Account();
-        account.setUsername(req.getMssv()); // ⭐ Username = MSSV
-        account.setPassword(req.getPassword()); 
+        account.setUsername(req.getStudentId());
+        account.setPassword(req.getPassword());
         account.setRole(req.getRole() != null ? req.getRole() : "USER");
         account.setStudent(student);
 
-        // Liên kết hai chiều
         student.setAccount(account);
 
-        // Lưu (cả student và account)
         studentRepository.save(student);
         accountRepository.save(account);
 
-        // Tạo token trả về
         String roleWithPrefix = "ROLE_" + account.getRole().toUpperCase();
         String token = jwt.generateToken(account.getUsername(), roleWithPrefix);
         return Map.of(

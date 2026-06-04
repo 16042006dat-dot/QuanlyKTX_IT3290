@@ -18,11 +18,20 @@ import java.util.List;
 public class Room {
 
     @Id
-    private Integer maPhong;
-    private String tenPhong;
-    private Integer sucChua;
-    private Double giaPhong;
-    private String tinhTrang;
+    @Column(name = "room_id")
+    private Integer roomId;
+
+    @Column(name = "room_name")
+    private String roomName;
+
+    @Column(name = "capacity")
+    private Integer capacity;
+
+    @Column(name = "price")
+    private Double price;
+
+    @Column(name = "status")
+    private String status;
 
     @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
     @JsonIgnoreProperties("room")
@@ -30,23 +39,23 @@ public class Room {
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.REMOVE)
     @JsonIgnoreProperties("room")
-    private List<HopDong> hopDongs = new ArrayList<>();
+    private List<HopDong> contracts = new ArrayList<>();
 
     @ManyToOne
-    @JoinColumn(name = "ma_toa")
+    @JoinColumn(name = "building_id")
     @JsonBackReference
-    private ToaNha toaNha;
+    private ToaNha building;
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL)
-    private List<HoaDon> hoaDons = new ArrayList<>();
+    private List<HoaDon> invoices = new ArrayList<>();
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL)
-    private List<ThietBi> thietBis = new ArrayList<>();
+    private List<ThietBi> equipments = new ArrayList<>();
 
     // Helper methods
     public void addStudent(Student student) {
         if (students == null) students = new ArrayList<>();
-        if (students.size() >= sucChua) {
+        if (students.size() >= capacity) {
             throw new RuntimeException("Phòng đã đầy");
         }
         if (!students.contains(student)) {

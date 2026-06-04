@@ -24,33 +24,33 @@ public class PhieuThuController {
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<PhieuThuSummaryDTO> search(
-            @RequestParam(required = false) Integer maPhieu,
-            @RequestParam(required = false) String trangThaiPhieuThu,
-            @RequestParam(required = false) String studentMssv,
+            @RequestParam(required = false) Integer receiptId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String studentId,
             @RequestParam(required = false) String studentName,
-            @RequestParam(required = false) Integer maHoaDon,
-            @RequestParam(required = false) String ngayDong,
+            @RequestParam(required = false) Integer invoiceId,
+            @RequestParam(required = false) String paymentDate,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maPhieu") String sortBy,
+            @RequestParam(defaultValue = "receiptId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         PhieuThuFilterDTO filterDTO = new PhieuThuFilterDTO();
-        filterDTO.setTrangThaiPhieuThu(trangThaiPhieuThu);
-        filterDTO.setStudentMssv(studentMssv);
+        filterDTO.setStatus(status);
+        filterDTO.setStudentId(studentId);
         filterDTO.setStudentName(studentName);
-        filterDTO.setMaHoaDon(maHoaDon);
-        filterDTO.setMaPhieu(maPhieu);
+        filterDTO.setInvoiceId(invoiceId);
+        filterDTO.setReceiptId(receiptId);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
 
-        if (ngayDong != null && !ngayDong.isEmpty()) {
+        if (paymentDate != null && !paymentDate.isEmpty()) {
             try {
-                filterDTO.setNgayDong(LocalDate.parse(ngayDong));
+                filterDTO.setPaymentDate(LocalDate.parse(paymentDate));
             } catch (Exception e) {
-                // Bỏ qua nếu parse lỗi
+                // ignore parse errors
             }
         }
         return phieuThuService.searchAndFilter(filterDTO);
@@ -61,15 +61,15 @@ public class PhieuThuController {
     public Page<PhieuThuSummaryDTO> getAll(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maPhieu") String sortBy,
+            @RequestParam(defaultValue = "receiptId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
-        
+
         PhieuThuFilterDTO filterDTO = new PhieuThuFilterDTO();
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
-        
+
         return phieuThuService.searchAndFilter(filterDTO);
     }
 

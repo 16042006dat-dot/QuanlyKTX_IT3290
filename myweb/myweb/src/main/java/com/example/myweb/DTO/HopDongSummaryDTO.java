@@ -9,12 +9,12 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class HopDongSummaryDTO {
-    private Integer maHopDong;
-    private LocalDate ngayBatDau;
-    private LocalDate ngayKetThuc;
-    private String trangThai;
+    private Integer contractId;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private String status;
     private String studentName;
-    private String studentMssv;
-    private Integer roomMaPhong;
-    private Double tienCoc;
+    private String studentId;
+    private Integer roomId;
+    private Double deposit;
 }

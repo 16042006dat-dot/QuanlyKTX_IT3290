@@ -4,25 +4,23 @@ import com.example.myweb.Entity.PhieuThu;
 import com.example.myweb.DTO.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE,
-        uses = {StudentMapper.class})  // ⭐ BỎ HoaDonMapper
+        uses = {StudentMapper.class})
 public interface PhieuThuMapper {
 
-    @Mapping(target = "studentMssv", source = "student.mssv")
-    @Mapping(target = "studentName", source = "student.name")
-    @Mapping(target = "maHoaDon", source = "hoaDon.maHoaDon")
+    @Mapping(target = "studentId", source = "student.studentId")
+    @Mapping(target = "studentName", source = "student.fullName")
+    @Mapping(target = "invoiceId", source = "invoice.invoiceId")
     PhieuThuSummaryDTO toSummaryDTO(PhieuThu phieuThu);
 
-    // ⭐ KHÔNG MAP hoaDon ở đây để tránh vòng lặp
     @Mapping(target = "student", source = "student")
-    @Mapping(target = "hoaDon", ignore = true)  // Bỏ qua, sẽ set riêng trong Service
+    @Mapping(target = "invoice", ignore = true)
     PhieuThuDetailDTO toDetailDTO(PhieuThu phieuThu);
 
     @Mapping(target = "student", ignore = true)
-    @Mapping(target = "hoaDon", ignore = true)
-    @Mapping(target = "maPhieu", ignore = true)
+    @Mapping(target = "invoice", ignore = true)
+    @Mapping(target = "receiptId", ignore = true)
     PhieuThu toEntity(PhieuThuCreateDTO dto);
 }

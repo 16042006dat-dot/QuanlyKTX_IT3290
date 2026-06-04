@@ -7,19 +7,19 @@ import lombok.Data;
 public class RoomCreateDTO {
 
     @NotNull(message = "Mã phòng không được để trống")
-    private Integer maPhong;
+    private Integer roomId;
 
     @NotBlank(message = "Tên phòng không được để trống")
-    private String tenPhong;
+    private String roomName;
 
     @NotNull(message = "Sức chứa không được để trống")
     @Min(value = 1, message = "Sức chứa tối thiểu là 1")
-    private Integer sucChua;
+    private Integer capacity;
 
     @NotNull(message = "Giá phòng không được để trống")
     @Positive(message = "Giá phòng phải lớn hơn 0")
-    private Double giaPhong;
+    private Double price;
 
     @NotBlank(message = "Tình trạng không được để trống")
-    private String tinhTrang;
+    private String status;
 }

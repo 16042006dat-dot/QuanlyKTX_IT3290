@@ -11,25 +11,25 @@ import org.mapstruct.ReportingPolicy;
         uses = {ToaNhaMapper.class})
 public interface NhanVienMapper {
 
-    @Mapping(target = "nguoiPhuTrachName", expression = "java(nv.getNguoiPhuTrach() != null ? nv.getNguoiPhuTrach().getFullName() : null)")
-    @Mapping(target = "soNhanVienCapDuoi", expression = "java(nv.getNhanVienDuocQuanLy() != null ? nv.getNhanVienDuocQuanLy().size() : 0)")
-    @Mapping(target = "soToaNhaQuanLy", expression = "java(nv.getToaNhas() != null ? nv.getToaNhas().size() : 0)")
+    @Mapping(target = "supervisorName", expression = "java(nv.getSupervisor() != null ? nv.getSupervisor().getFullName() : null)")
+    @Mapping(target = "subordinateCount", expression = "java(nv.getSubordinates() != null ? nv.getSubordinates().size() : 0)")
+    @Mapping(target = "managedBuildingCount", expression = "java(nv.getBuildings() != null ? nv.getBuildings().size() : 0)")
     NhanVienSummaryDTO toSummaryDTO(NhanVien nv);
 
-    @Mapping(target = "nguoiPhuTrach", source = "nguoiPhuTrach")
-    @Mapping(target = "nhanVienCapDuoi", source = "nhanVienDuocQuanLy")
-    @Mapping(target = "toaNhas", source = "toaNhas")
+    @Mapping(target = "supervisor", source = "supervisor")
+    @Mapping(target = "subordinates", source = "subordinates")
+    @Mapping(target = "buildings", source = "buildings")
     NhanVienDetailDTO toDetailDTO(NhanVien nv);
 
-    @Mapping(target = "maNv", ignore = true)
-    @Mapping(target = "nguoiPhuTrach", ignore = true)
-    @Mapping(target = "nhanVienDuocQuanLy", ignore = true)
-    @Mapping(target = "toaNhas", ignore = true)
+    @Mapping(target = "staffId", ignore = true)
+    @Mapping(target = "supervisor", ignore = true)
+    @Mapping(target = "subordinates", ignore = true)
+    @Mapping(target = "buildings", ignore = true)
     NhanVien toEntity(NhanVienCreateDTO dto);
 
-    @Mapping(target = "maNv", ignore = true)
-    @Mapping(target = "nguoiPhuTrach", ignore = true)
-    @Mapping(target = "nhanVienDuocQuanLy", ignore = true)
-    @Mapping(target = "toaNhas", ignore = true)
+    @Mapping(target = "staffId", ignore = true)
+    @Mapping(target = "supervisor", ignore = true)
+    @Mapping(target = "subordinates", ignore = true)
+    @Mapping(target = "buildings", ignore = true)
     void updateEntity(NhanVienUpdateDTO dto, @MappingTarget NhanVien nv);
 }

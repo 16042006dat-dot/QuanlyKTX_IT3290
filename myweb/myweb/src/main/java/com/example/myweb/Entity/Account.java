@@ -4,22 +4,24 @@ import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
-@Table(name = "accounts")
+@Table(name = "account")
 public class Account {
 
     @Id
+    @Column(name = "username")
     private String username;
 
+    @Column(name = "password")
     private String password;
 
+    @Column(name = "role")
     private String role; // ADMIN / USER
 
     @OneToOne
-    @JoinColumn(name = "mssv", referencedColumnName = "mssv", unique = true)
+    @JoinColumn(name = "student_id", referencedColumnName = "student_id", unique = true)
     @JsonIgnoreProperties("account")
-    private Student student; // Liên kết tới Student (cho USER); NULL nếu là ADMIN
+    private Student student;
 
-    // GETTER SETTER
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
 

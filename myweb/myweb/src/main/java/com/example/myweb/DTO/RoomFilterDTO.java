@@ -4,13 +4,13 @@ import lombok.Data;
 
 @Data
 public class RoomFilterDTO {
-    private String searchTenPhong;
-    private Integer searchMaPhong;
-    private Double minGia;
-    private Double maxGia;
-    private String tinhTrang;
+    private String searchRoomName;
+    private Integer searchRoomId;
+    private Double minPrice;
+    private Double maxPrice;
+    private String status;
     private Integer page = 0;
     private Integer size = 10;
-    private String sortBy = "maPhong";
+    private String sortBy = "roomId";
     private String sortDir = "asc";
 }

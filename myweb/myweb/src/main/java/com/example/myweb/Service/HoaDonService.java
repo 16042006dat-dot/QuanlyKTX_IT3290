@@ -61,17 +61,17 @@ public class HoaDonService {
     }
 
     private String mapSortField(String sortBy) {
-        if (sortBy == null) return "maHoaDon";
-        
+        if (sortBy == null) return "invoiceId";
+
         switch (sortBy) {
-            case "maHoaDon": return "maHoaDon";
-            case "maPhong": return "room.maPhong";
-            case "ngayLap": return "ngayLap";
-            case "soNuoc": return "soNuoc";
-            case "soDien": return "soDien";
-            case "trangThaiHoaDon": return "trangThaiHoaDon";
-            case "tongTien": return "maHoaDon";
-            default: return "maHoaDon";
+            case "invoiceId": return "invoiceId";
+            case "roomId": return "room.roomId";
+            case "issueDate": return "issueDate";
+            case "waterUsage": return "waterUsage";
+            case "electricityUsage": return "electricityUsage";
+            case "status": return "status";
+            case "totalAmount": return "invoiceId";
+            default: return "invoiceId";
         }
     }
 
@@ -98,14 +98,14 @@ public class HoaDonService {
         }
 
         HoaDonDetailDTO detailDTO = hoaDonMapper.toDetailDTO(hoaDon);
-        
-        if (detailDTO != null && hoaDon.getPhieuThus() != null) {
-            List<PhieuThuSummaryDTO> phieuThuList = hoaDon.getPhieuThus().stream()
+
+        if (detailDTO != null && hoaDon.getReceipts() != null) {
+            List<PhieuThuSummaryDTO> receiptList = hoaDon.getReceipts().stream()
                     .map(pt -> phieuThuMapper.toSummaryDTO(pt))
                     .collect(Collectors.toList());
-            detailDTO.setPhieuThus(phieuThuList);
+            detailDTO.setReceipts(receiptList);
         }
-        
+
         return detailDTO;
     }
 
@@ -116,86 +116,79 @@ public class HoaDonService {
 
     @Transactional
     public HoaDonDetailDTO create(HoaDonCreateDTO createDTO) {
-        Room room = roomService.getRoomEntityById(createDTO.getMaPhong());
-        
+        Room room = roomService.getRoomEntityById(createDTO.getRoomId());
+
         HoaDon hoaDon = hoaDonMapper.toEntity(createDTO);
         hoaDon.setRoom(room);
-        hoaDon.setTrangThaiHoaDon(createDTO.getTrangThaiHoaDon() != null ? createDTO.getTrangThaiHoaDon() : "PENDING");
-        
-        double giaNuoc = 15000;
-        double giaDien = 3000;
-        double tongTienDichVu = (createDTO.getSoNuoc() * giaNuoc) + (createDTO.getSoDien() * giaDien);
-        
+        hoaDon.setStatus(createDTO.getStatus() != null ? createDTO.getStatus() : "PENDING");
+
+        double waterPrice = 15000;
+        double electricityPrice = 3000;
+        double totalServiceFee = (createDTO.getWaterUsage() * waterPrice) + (createDTO.getElectricityUsage() * electricityPrice);
+
         List<Student> students = room.getStudents();
         if (students.isEmpty()) {
             throw new AppException("Phòng không có sinh viên, không thể tạo hóa đơn");
         }
-        
-        double tienMoiSinhVien = tongTienDichVu / students.size();
-        
+
+        double feePerStudent = totalServiceFee / students.size();
+
         for (Student student : students) {
-            PhieuThu phieuThu = new PhieuThu();
-            phieuThu.setStudent(student);
-            phieuThu.setHoaDon(hoaDon);
-            phieuThu.setSoTienPhaiDong(tienMoiSinhVien + room.getGiaPhong());
-            phieuThu.setTrangThaiPhieuThu("PENDING");
-            phieuThu.setNgayDong(null);
-            hoaDon.addPhieuThu(phieuThu);
+            PhieuThu receipt = new PhieuThu();
+            receipt.setStudent(student);
+            receipt.setInvoice(hoaDon);
+            receipt.setAmountDue(feePerStudent + room.getPrice());
+            receipt.setStatus("PENDING");
+            receipt.setPaymentDate(null);
+            hoaDon.addReceipt(receipt);
         }
-        
+
         HoaDon saved = hoaDonRepository.save(hoaDon);
-        return getDetail(saved.getMaHoaDon());
+        return getDetail(saved.getInvoiceId());
     }
 
-    // ⭐ CẬP NHẬT HÓA ĐƠN - TÍNH LẠI TIỀN KHI SỬA SỐ NƯỚC/ĐIỆN
     @Transactional
     public HoaDonDetailDTO update(Integer id, HoaDonCreateDTO updateDTO) {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền cập nhật hóa đơn");
         }
-        
+
         HoaDon hoaDon = hoaDonRepository.findById(id)
                 .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
-        
-        // ⭐ KIỂM TRA NẾU ĐÃ THANH TOÁN THÌ KHÔNG CHO SỬA
-        if ("PAID".equals(hoaDon.getTrangThaiHoaDon())) {
+
+        if ("PAID".equals(hoaDon.getStatus())) {
             throw new AppException("Hóa đơn đã được thanh toán, không thể sửa!");
         }
-        
-        // Cập nhật số nước, số điện, ngày lập
-        hoaDon.setSoNuoc(updateDTO.getSoNuoc());
-        hoaDon.setSoDien(updateDTO.getSoDien());
-        hoaDon.setNgayLap(updateDTO.getNgayLap());
-        if (updateDTO.getTrangThaiHoaDon() != null) {
-            hoaDon.setTrangThaiHoaDon(updateDTO.getTrangThaiHoaDon());
+
+        hoaDon.setWaterUsage(updateDTO.getWaterUsage());
+        hoaDon.setElectricityUsage(updateDTO.getElectricityUsage());
+        hoaDon.setIssueDate(updateDTO.getIssueDate());
+        if (updateDTO.getStatus() != null) {
+            hoaDon.setStatus(updateDTO.getStatus());
         }
-        
-        // Cập nhật phòng nếu thay đổi
-        if (updateDTO.getMaPhong() != null && !updateDTO.getMaPhong().equals(hoaDon.getRoom().getMaPhong())) {
-            Room newRoom = roomService.getRoomEntityById(updateDTO.getMaPhong());
+
+        if (updateDTO.getRoomId() != null && !updateDTO.getRoomId().equals(hoaDon.getRoom().getRoomId())) {
+            Room newRoom = roomService.getRoomEntityById(updateDTO.getRoomId());
             hoaDon.setRoom(newRoom);
         }
-        
-        // ⭐ TÍNH LẠI TIỀN CHO TỪNG PHIẾU THU
-        double giaNuoc = 15000;
-        double giaDien = 3000;
-        double tongTienDichVu = (hoaDon.getSoNuoc() * giaNuoc) + (hoaDon.getSoDien() * giaDien);
-        
+
+        double waterPrice = 15000;
+        double electricityPrice = 3000;
+        double totalServiceFee = (hoaDon.getWaterUsage() * waterPrice) + (hoaDon.getElectricityUsage() * electricityPrice);
+
         List<Student> students = hoaDon.getRoom().getStudents();
         if (!students.isEmpty()) {
-            double tienMoiSinhVien = tongTienDichVu / students.size();
-            
-            // Cập nhật từng phiếu thu
-            for (PhieuThu phieuThu : hoaDon.getPhieuThus()) {
-                // Chỉ cập nhật nếu phiếu thu chưa thanh toán
-                if (!"PAID".equals(phieuThu.getTrangThaiPhieuThu())) {
-                    phieuThu.setSoTienPhaiDong(tienMoiSinhVien + hoaDon.getRoom().getGiaPhong());
+            double feePerStudent = totalServiceFee / students.size();
+
+            for (PhieuThu receipt : hoaDon.getReceipts()) {
+                if (!"PAID".equals(receipt.getStatus())) {
+                    receipt.setAmountDue(feePerStudent + hoaDon.getRoom().getPrice());
                 }
             }
         }
-        
+
         HoaDon updated = hoaDonRepository.save(hoaDon);
-        return getDetail(updated.getMaHoaDon());
+        return getDetail(updated.getInvoiceId());
     }
 
     @Transactional
@@ -203,11 +196,11 @@ public class HoaDonService {
         if (!isAdmin()) {
             throw new AppException("Chỉ admin mới có quyền xóa hóa đơn");
         }
-        
+
         HoaDon hoaDon = hoaDonRepository.findById(id)
                 .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
-        
-        phieuThuRepository.deleteAll(hoaDon.getPhieuThus());
+
+        phieuThuRepository.deleteAll(hoaDon.getReceipts());
         hoaDonRepository.delete(hoaDon);
     }
 }

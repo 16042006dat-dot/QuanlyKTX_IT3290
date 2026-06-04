@@ -13,27 +13,29 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "toa_nha")
+@Table(name = "building")
 public class ToaNha {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer maToa;
+    @Column(name = "building_id")
+    private Integer buildingId;
 
-    @Column(nullable = false)
-    private String tenToa;
-    
-    private Integer soTang;
+    @Column(name = "building_name", nullable = false)
+    private String buildingName;
 
-    @Column(name = "ngay_bd")
-    private LocalDate ngayBD;
+    @Column(name = "floor_count")
+    private Integer floorCount;
+
+    @Column(name = "start_date")
+    private LocalDate startDate;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ma_nv")
+    @JoinColumn(name = "staff_id")
     @JsonIgnore
-    private NhanVien quanLy;
+    private NhanVien manager;
 
-    @OneToMany(mappedBy = "toaNha", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "building", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonIgnore
     private List<Room> rooms = new ArrayList<>();
 }

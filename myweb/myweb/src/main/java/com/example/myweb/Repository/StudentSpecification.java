@@ -12,18 +12,18 @@ public class StudentSpecification {
             Predicate predicate = cb.conjunction();
 
             if (filterDTO.getSearchName() != null && !filterDTO.getSearchName().trim().isEmpty()) {
-                predicate = cb.and(predicate, 
-                    cb.like(cb.lower(root.get("name")), "%" + filterDTO.getSearchName().toLowerCase() + "%"));
+                predicate = cb.and(predicate,
+                    cb.like(cb.lower(root.get("fullName")), "%" + filterDTO.getSearchName().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getSearchMssv() != null && !filterDTO.getSearchMssv().trim().isEmpty()) {
+            if (filterDTO.getSearchStudentId() != null && !filterDTO.getSearchStudentId().trim().isEmpty()) {
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(root.get("mssv")), "%" + filterDTO.getSearchMssv().toLowerCase() + "%"));
+                    cb.like(cb.lower(root.get("studentId")), "%" + filterDTO.getSearchStudentId().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getSearchIdRoom() != null) {
+            if (filterDTO.getSearchRoomId() != null) {
                 predicate = cb.and(predicate,
-                    cb.equal(root.get("room").get("maPhong"), filterDTO.getSearchIdRoom()));
+                    cb.equal(root.get("room").get("roomId"), filterDTO.getSearchRoomId()));
             }
 
             if (filterDTO.getSearchClass() != null && !filterDTO.getSearchClass().trim().isEmpty()) {

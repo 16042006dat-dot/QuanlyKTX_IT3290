@@ -7,5 +7,5 @@ import java.util.List;
 
 @Repository
 public interface ThietBiRepository extends JpaRepository<ThietBi, Integer> {
-    List<ThietBi> findByRoom_MaPhong(Integer maPhong);
+    List<ThietBi> findByRoom_RoomId(Integer roomId);
 }
