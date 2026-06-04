@@ -4,6 +4,58 @@
     <meta charset="UTF-8">
     <title>Hệ thống Quản lý KTX</title>
     <link rel="stylesheet" href="css/base.css">
+    <style>
+        /* Thêm style cho dashboard mới */
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        .attendance-bar {
+            background: #f1f5f9;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .attendance-fill {
+            background: #3b82f6;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        .chart-bar {
+            background: #f1f5f9;
+            border-radius: 16px;
+            height: 120px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .chart-fill {
+            background: #3b82f6;
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            border-radius: 16px 16px 0 0;
+            transition: height 0.3s;
+        }
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 12px !important;
+            }
+            .attendance-grid {
+                gap: 8px !important;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -11,107 +63,197 @@
         // Import các module cần thiết
         import { api } from "./js/common/api.js";
         
-        // Import từ layout.js (vì layout.js đang dùng export)
+        // Import từ layout.js
         import { checkAuth, renderLayout, logout, isAdmin, getUsername } from "./js/layout.js";
         
         // Đưa logout ra global để button có thể gọi
         window.handleLogout = logout;
 
-        // 1. Kiểm tra đăng nhập (Nếu chưa login sẽ bị đá về login.html ngay)
+        // 1. Kiểm tra đăng nhập
         checkAuth();
 
         // 2. Vẽ khung giao diện Sidebar + Header
-        renderLayout("Trang chủ Dashboard");
+        renderLayout("Dashboard");
 
-        // 3. Đổ nội dung chính vào phần app-content
+        // 3. Đổ nội dung chính vào phần app-content (giao diện như trong ảnh, đã bỏ Illustration và My Schedule)
         const contentArea = document.getElementById("app-content");
         if (contentArea) {
             contentArea.innerHTML = `
-                <div class="welcome-card">
-                    <h1>Chào mừng ${getUsername()} 💢</h1>
-                    <p>Đây là hệ thống quản lý ký túc xá.</p>
-                    <hr>
-                    
-                    <!-- Hàng 1: 4 thống kê chính -->
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px;">
-                        <div style="padding: 20px; background: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">🏠 Phòng trống</h4>
-                            <p id="empty-rooms" style="font-size: 24px; font-weight: bold; color: #1976d2; margin: 10px 0 0 0;">...</p>
-                        </div>
-                        <div style="padding: 20px; background: #f1f8e9; border: 1px solid #dcedc8; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">🎓 Sinh viên</h4>
-                            <p id="total-users" style="font-size: 24px; font-weight: bold; color: #388e3c; margin: 10px 0 0 0;">...</p>
-                        </div>
-                        <div style="padding: 20px; background: #fff3e0; border: 1px solid #ffe0b2; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">📜 Hợp đồng</h4>
-                            <p id="new-contracts" style="font-size: 24px; font-weight: bold; color: #f57c00; margin: 10px 0 0 0;">...</p>
-                        </div>
-                        <div style="padding: 20px; background: #f3e5f5; border: 1px solid #e1bee7; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">🧾 Hóa đơn chờ</h4>
-                            <p id="pending-bills" style="font-size: 24px; font-weight: bold; color: #9b59b6; margin: 10px 0 0 0;">...</p>
+                <div style="max-width: 1400px; margin: 0 auto;">
+                    <!-- Header Search -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h1 style="font-size: 24px; font-weight: 600; color: #1a1a2e;">Search</h1>
+                        <div style="display: flex; gap: 12px;">
+                            <span style="background: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer;">🔍 Tìm kiếm</span>
                         </div>
                     </div>
 
-                    <!-- Hàng 2: 3 thống kê nhân viên, tòa nhà, phụ huynh -->
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;">
-                        <div style="padding: 20px; background: #e8eaf6; border: 1px solid #c5cae9; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">👥 Nhân viên</h4>
-                            <p id="total-nhanvien" style="font-size: 24px; font-weight: bold; color: #3949ab; margin: 10px 0 0 0;">...</p>
+                    <!-- 4 thẻ thống kê chính -->
+                    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px;">
+                        <!-- Total Courses -->
+                        <div class="stat-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <span style="font-size: 14px; font-weight: 500; color: #6c7a91;">Total Courses</span>
+                                <span style="font-size: 20px;">📚</span>
+                            </div>
+                            <div style="font-size: 32px; font-weight: 700; color: #1e293b;">16</div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+                                <span style="color: #22c55e; font-size: 13px; font-weight: 500;">+2</span>
+                                <span style="color: #94a3b8; font-size: 12px;">vs last month</span>
+                            </div>
                         </div>
-                        <div style="padding: 20px; background: #e0f7fa; border: 1px solid #b2ebf2; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">🏢 Tòa nhà</h4>
-                            <p id="total-toanha" style="font-size: 24px; font-weight: bold; color: #00838f; margin: 10px 0 0 0;">...</p>
+
+                        <!-- Progress -->
+                        <div class="stat-card">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                <span style="font-size: 14px; font-weight: 500; color: #6c7a91;">Progress</span>
+                                <span>📈</span>
+                            </div>
+                            <div style="font-size: 32px; font-weight: 700; color: #1e293b;">89%</div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+                                <span style="color: #22c55e; font-size: 13px;">+3%</span>
+                                <span style="color: #94a3b8; font-size: 12px;">vs last month</span>
+                            </div>
+                            <div class="attendance-bar" style="margin-top: 14px;">
+                                <div class="attendance-fill" style="width: 89%;"></div>
+                            </div>
                         </div>
-                        <div style="padding: 20px; background: #fce4ec; border: 1px solid #f8bbd0; border-radius: 8px; text-align: center;">
-                            <h4 style="margin:0">👪 Phụ huynh</h4>
-                            <p id="total-phuhuynh" style="font-size: 24px; font-weight: bold; color: #c2185b; margin: 10px 0 0 0;">...</p>
+
+                        <!-- Average Score -->
+                        <div class="stat-card">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                <span style="font-size: 14px; font-weight: 500; color: #6c7a91;">Average Score</span>
+                                <span>⭐</span>
+                            </div>
+                            <div style="font-size: 32px; font-weight: 700; color: #1e293b;">94%</div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+                                <span style="color: #22c55e; font-size: 13px;">+3%</span>
+                                <span style="color: #94a3b8; font-size: 12px;">vs last month</span>
+                            </div>
                         </div>
+
+                        <!-- Active Days -->
+                        <div class="stat-card">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                <span style="font-size: 14px; font-weight: 500; color: #6c7a91;">Active Days</span>
+                                <span>🔥</span>
+                            </div>
+                            <div style="font-size: 32px; font-weight: 700; color: #1e293b;">27</div>
+                            <div style="margin-top: 8px; font-size: 13px; color: #475569;">
+                                Best Streak: <strong style="color: #1e293b;">32 days</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Class Attendance biểu đồ -->
+                    <div style="background: white; border-radius: 24px; padding: 24px; margin-bottom: 28px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 style="font-size: 18px; font-weight: 600; color: #1e293b;">Class attendance</h3>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="background: #f1f5f9; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer;">Week ▼</span>
+                            </div>
+                        </div>
+
+                        <div class="attendance-grid" style="display: flex; align-items: flex-end; gap: 16px; justify-content: space-between;">
+                            <div style="flex: 1; text-align: center;">
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="height: 55%;"></div>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 4px;">Mon</div>
+                                <div style="font-size: 11px; color: #94a3b8;">2,2h</div>
+                            </div>
+                            <div style="flex: 1; text-align: center;">
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="height: 75%;"></div>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 4px;">Tue</div>
+                                <div style="font-size: 11px; color: #94a3b8;">3,0h</div>
+                            </div>
+                            <div style="flex: 1; text-align: center;">
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="height: 70%;"></div>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 4px;">Wed</div>
+                                <div style="font-size: 11px; color: #94a3b8;">2,8h</div>
+                            </div>
+                            <div style="flex: 1; text-align: center;">
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="height: 40%;"></div>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 4px;">Thu</div>
+                                <div style="font-size: 11px; color: #94a3b8;">1,6h</div>
+                            </div>
+                            <div style="flex: 1; text-align: center;">
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="height: 38%;"></div>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 4px;">Fri</div>
+                                <div style="font-size: 11px; color: #94a3b8;">1h 32min</div>
+                            </div>
+                            <div style="flex: 1; text-align: center;">
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="height: 20%;"></div>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 4px;">Sat</div>
+                                <div style="font-size: 11px; color: #94a3b8;">0,8h</div>
+                            </div>
+                            <div style="flex: 1; text-align: center;">
+                                <div class="chart-bar">
+                                    <div class="chart-fill" style="height: 10%;"></div>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 4px;">Sun</div>
+                                <div style="font-size: 11px; color: #94a3b8;">0,4h</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; text-align: right; border-top: 1px solid #eef2ff; padding-top: 16px;">
+                            <span style="background: #eef2ff; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; color: #3b82f6;">Friday · 1h 32min</span>
+                        </div>
+                    </div>
+
+                    <!-- Banner thay thế (đã bỏ Illustration và My Schedule) -->
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; padding: 30px; color: white; text-align: center;">
+                        <div style="font-size: 40px; margin-bottom: 12px;">🎯</div>
+                        <h3 style="font-size: 20px; margin-bottom: 8px;">Continue your learning journey</h3>
+                        <p style="font-size: 14px; opacity: 0.9;">You're making great progress! Keep up the momentum.</p>
                     </div>
                 </div>
             `;
         }
 
-        // 4. Gọi API lấy thống kê thực tế
+        // 4. Gọi API lấy thống kê thực tế (nếu cần)
         async function loadDashboard() {
             try {
                 // Phòng trống
                 const rooms = await api.get("/rooms/available");
-                document.getElementById("empty-rooms").innerText = rooms?.length || 0;
+                console.log("Số phòng trống:", rooms?.length || 0);
                 
                 // Sinh viên
                 const students = await api.get("/students/search?page=0&size=1");
-                document.getElementById("total-users").innerText = students?.totalElements || 0;
+                console.log("Tổng sinh viên:", students?.totalElements || 0);
                 
                 // Hợp đồng
                 const contracts = await api.get("/hop-dong/search?page=0&size=1");
-                document.getElementById("new-contracts").innerText = contracts?.totalElements || 0;
+                console.log("Tổng hợp đồng:", contracts?.totalElements || 0);
                 
                 // Hóa đơn chờ thanh toán
                 const bills = await api.get("/hoa-don/search?trangThaiHoaDon=PENDING&page=0&size=1");
-                document.getElementById("pending-bills").innerText = bills?.totalElements || 0;
+                console.log("Hóa đơn chờ:", bills?.totalElements || 0);
                 
                 // Nhân viên
                 const nhanViens = await api.get("/nhan-vien/search?page=0&size=1");
-                document.getElementById("total-nhanvien").innerText = nhanViens?.totalElements || 0;
+                console.log("Tổng nhân viên:", nhanViens?.totalElements || 0);
                 
                 // Tòa nhà
                 const toaNhas = await api.get("/toa-nha/search?page=0&size=1");
-                document.getElementById("total-toanha").innerText = toaNhas?.totalElements || 0;
+                console.log("Tổng tòa nhà:", toaNhas?.totalElements || 0);
                 
                 // Phụ huynh
                 const phuHuynhs = await api.get("/phu-huynh/search?page=0&size=1");
-                document.getElementById("total-phuhuynh").innerText = phuHuynhs?.totalElements || 0;
+                console.log("Tổng phụ huynh:", phuHuynhs?.totalElements || 0);
                 
             } catch (err) {
                 console.log("Lỗi tải thống kê:", err.message);
-                // Dữ liệu mặc định nếu API lỗi
-                document.getElementById("empty-rooms").innerText = "0";
-                document.getElementById("total-users").innerText = "0";
-                document.getElementById("new-contracts").innerText = "0";
-                document.getElementById("pending-bills").innerText = "0";
-                document.getElementById("total-nhanvien").innerText = "0";
-                document.getElementById("total-toanha").innerText = "0";
-                document.getElementById("total-phuhuynh").innerText = "0";
             }
         }
 
