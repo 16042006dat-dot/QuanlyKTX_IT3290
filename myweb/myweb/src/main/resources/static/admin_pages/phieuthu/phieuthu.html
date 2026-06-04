@@ -17,15 +17,14 @@
                 </div>
             </div>
 
-            <!-- Thanh tìm kiếm & filter -->
             <div class="filter-bar">
                 <div class="filter-group">
                     <label>🔍 Mã phiếu</label>
-                    <input type="text" id="searchMaPhieu" placeholder="Mã phiếu thu">
+                    <input type="text" id="searchReceiptId" placeholder="Mã phiếu thu">
                 </div>
                 <div class="filter-group">
                     <label>🔢 MSSV:</label>
-                    <input type="text" id="searchStudentMssv" placeholder="Mã số sinh viên">
+                    <input type="text" id="searchStudentId" placeholder="Mã số sinh viên">
                 </div>
                 <div class="filter-group">
                     <label>🔍 Tên sinh viên:</label>
@@ -33,15 +32,15 @@
                 </div>
                 <div class="filter-group">
                     <label>🏠 Mã hóa đơn:</label>
-                    <input type="number" id="searchMaHoaDon" placeholder="Mã hóa đơn">
+                    <input type="number" id="searchInvoiceId" placeholder="Mã hóa đơn">
                 </div>
                 <div class="filter-group">
                     <label>📅 Ngày đóng:</label>
-                    <input type="date" id="searchNgayDong">
+                    <input type="date" id="searchPaymentDate">
                 </div>
                 <div class="filter-group">
                     <label>📌 Trạng thái:</label>
-                    <select id="filterTrangThai">
+                    <select id="filterStatus">
                         <option value="">-- Tất cả --</option>
                         <option value="PENDING">Chờ thanh toán</option>
                         <option value="PAID">Đã thanh toán</option>
@@ -56,13 +55,13 @@
                 <table class="pt-table">
                     <thead>
                         <tr>
-                            <th class="sortable" data-sort="maPhieu">Mã phiếu</th>
-                            <th class="sortable" data-sort="studentMssv">MSSV</th>
+                            <th class="sortable" data-sort="receiptId">Mã phiếu</th>
+                            <th class="sortable" data-sort="studentId">MSSV</th>
                             <th class="sortable" data-sort="studentName">Sinh viên</th>
-                            <th class="sortable" data-sort="maHoaDon">Mã HĐ</th>
-                            <th class="sortable" data-sort="soTienPhaiDong">Số tiền</th>
-                            <th class="sortable" data-sort="trangThaiPhieuThu">Trạng thái</th>
-                            <th class="sortable" data-sort="ngayDong">Ngày đóng</th>
+                            <th class="sortable" data-sort="invoiceId">Mã HĐ</th>
+                            <th class="sortable" data-sort="amountDue">Số tiền</th>
+                            <th class="sortable" data-sort="status">Trạng thái</th>
+                            <th class="sortable" data-sort="paymentDate">Ngày đóng</th>
                             <th style="text-align:center">Thao tác</th>
                         </tr>
                     </thead>
@@ -72,7 +71,6 @@
                 </table>
             </div>
 
-            <!-- Phân trang -->
             <div class="pagination">
                 <button id="btnPrevPage" class="page-btn">◀️</button>
                 <span id="pageInfo" class="page-info">Trang 1</span>
@@ -80,7 +78,6 @@
             </div>
         </div>
 
-        <!-- PANEL CHI TIẾT PHIẾU THU -->
         <div id="detailPanel" class="detail-panel" style="display: none;">
             <div class="detail-header">
                 <h3 id="detailPanelTitle">📋 Chi tiết phiếu thu</h3>
@@ -92,16 +89,15 @@
             </div>
         </div>
 
-        <!-- TEMPLATE DÒNG BẢNG -->
         <template id="phieuthu-row-template">
             <tr style="border-bottom: 1px solid #eee">
-                <td style="padding:12px"><b class="pt-maphieu"></b></td>
-                <td style="padding:12px" class="pt-mssv"></td>
-                <td style="padding:12px" class="pt-tensv"></td>
-                <td style="padding:12px" class="pt-mahoadon"></td>
-                <td style="padding:12px" class="pt-sotien"></td>
-                <td style="padding:12px" class="pt-trangthai"></td>
-                <td style="padding:12px" class="pt-ngaydong"></td>
+                <td style="padding:12px"><b class="pt-receiptid"></b></td>
+                <td style="padding:12px" class="pt-studentid"></td>
+                <td style="padding:12px" class="pt-studentname"></td>
+                <td style="padding:12px" class="pt-invoiceid"></td>
+                <td style="padding:12px" class="pt-amount"></td>
+                <td style="padding:12px" class="pt-status"></td>
+                <td style="padding:12px" class="pt-paymentdate"></td>
                 <td class="action-buttons">
                     <button class="btn-view-pt btn-view">👁️ Chi tiết</button>
                     <button class="btn-pay-pt btn-pay" style="display:none">💳 Thanh toán</button>
@@ -109,19 +105,18 @@
                 </td>
              </tr>
         </template>
-        
-        <!-- TEMPLATE NỘI DUNG CHI TIẾT -->
+
         <template id="detailContentTemplate">
             <div class="detail-info">
-                <p><strong>Mã phiếu thu:</strong> <span class="detail-maphieu"></span></p>
-                <p><strong>MSSV:</strong> <span class="detail-mssv"></span></p>
-                <p><strong>Sinh viên:</strong> <span class="detail-tensv"></span></p>
-                <p><strong>Lớp:</strong> <span class="detail-lop"></span></p>
-                <p><strong>Mã hóa đơn:</strong> <span class="detail-mahoadon"></span></p>
-                <p><strong>Phòng:</strong> <span class="detail-phong"></span></p>
-                <p><strong>Số tiền phải đóng:</strong> <b class="detail-sotien" style="color:#e67e22"></b></p>
-                <p><strong>Trạng thái:</strong> <span class="detail-trangthai"></span></p>
-                <p><strong>Ngày đóng:</strong> <span class="detail-ngaydong"></span></p>
+                <p><strong>Mã phiếu thu:</strong> <span class="detail-receiptid"></span></p>
+                <p><strong>MSSV:</strong> <span class="detail-studentid"></span></p>
+                <p><strong>Sinh viên:</strong> <span class="detail-studentname"></span></p>
+                <p><strong>Lớp:</strong> <span class="detail-class"></span></p>
+                <p><strong>Mã hóa đơn:</strong> <span class="detail-invoiceid"></span></p>
+                <p><strong>Phòng:</strong> <span class="detail-roomid"></span></p>
+                <p><strong>Số tiền phải đóng:</strong> <b class="detail-amount" style="color:#e67e22"></b></p>
+                <p><strong>Trạng thái:</strong> <span class="detail-status"></span></p>
+                <p><strong>Ngày đóng:</strong> <span class="detail-paymentdate"></span></p>
             </div>
         </template>
     </template>

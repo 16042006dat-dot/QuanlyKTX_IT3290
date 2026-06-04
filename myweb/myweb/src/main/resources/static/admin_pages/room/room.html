@@ -15,27 +15,26 @@
                 <button id="btnOpenAdd" class="btn-primary">➕ Thêm phòng mới</button>
             </div>
 
-            <!-- Thanh tìm kiếm & filter -->
             <div class="filter-bar">
                 <div class="filter-group">
                     <label>🔍 Tên phòng:</label>
-                    <input type="text" id="searchTenPhong" placeholder="Tên phòng">
+                    <input type="text" id="searchRoomName" placeholder="Tên phòng">
                 </div>
                 <div class="filter-group">
                     <label>🔢 Mã phòng:</label>
-                    <input type="number" id="searchMaPhong" placeholder="Mã phòng">
+                    <input type="number" id="searchRoomId" placeholder="Mã phòng">
                 </div>
                 <div class="filter-group">
                     <label>💰 Giá từ:</label>
-                    <input type="number" id="minGia" placeholder="Tối thiểu">
+                    <input type="number" id="minPrice" placeholder="Tối thiểu">
                 </div>
                 <div class="filter-group">
                     <label>💰 Giá đến:</label>
-                    <input type="number" id="maxGia" placeholder="Tối đa">
+                    <input type="number" id="maxPrice" placeholder="Tối đa">
                 </div>
                 <div class="filter-group">
                     <label>📌 Trạng thái:</label>
-                    <select id="filterTinhTrang">
+                    <select id="filterStatus">
                         <option value="">-- Tất cả --</option>
                         <option value="Trống">Trống</option>
                         <option value="Đầy">Đầy</option>
@@ -50,11 +49,11 @@
                 <table class="room-table">
                     <thead>
                         <tr>
-                            <th class="sortable" data-sort="maPhong">Mã phòng</th>
-                            <th class="sortable" data-sort="tenPhong">Tên phòng</th>
-                            <th class="sortable" data-sort="sucChua">Số người</th>
-                            <th class="sortable" data-sort="giaPhong">Giá phòng</th>
-                            <th class="sortable" data-sort="tinhTrang">Trạng thái</th>
+                            <th class="sortable" data-sort="roomId">Mã phòng</th>
+                            <th class="sortable" data-sort="roomName">Tên phòng</th>
+                            <th class="sortable" data-sort="capacity">Số người</th>
+                            <th class="sortable" data-sort="price">Giá phòng</th>
+                            <th class="sortable" data-sort="status">Trạng thái</th>
                             <th style="text-align:center">Thao tác</th>
                         </tr>
                     </thead>
@@ -71,19 +70,18 @@
             </div>
         </div>
 
-        <!-- PANEL THÊM/SỬA PHÒNG -->
         <div id="roomPanel" class="detail-panel" style="display: none;">
             <div class="detail-header">
                 <h3 id="roomPanelTitle">➕ Thêm phòng mới</h3>
                 <button id="btnCloseRoomPanel" class="btn-close-detail">✖️ Đóng</button>
             </div>
             <form id="roomForm" class="edit-form">
-                <div class="form-group"><label>Mã phòng</label><input type="number" id="maPhong" required></div>
-                <div class="form-group"><label>Tên phòng</label><input type="text" id="tenPhong" required></div>
-                <div class="form-group"><label>Sức chứa tối đa</label><input type="number" id="sucChua" required></div>
-                <div class="form-group"><label>Giá phòng (VNĐ)</label><input type="number" id="giaPhong" required></div>
+                <div class="form-group"><label>Mã phòng</label><input type="number" id="roomId" required></div>
+                <div class="form-group"><label>Tên phòng</label><input type="text" id="roomName" required></div>
+                <div class="form-group"><label>Sức chứa tối đa</label><input type="number" id="capacity" required></div>
+                <div class="form-group"><label>Giá phòng (VNĐ)</label><input type="number" id="price" required></div>
                 <div class="form-group"><label>Trạng thái</label>
-                    <select id="tinhTrang">
+                    <select id="status">
                         <option value="Trống">Trống</option>
                         <option value="Đầy">Đầy</option>
                         <option value="Đang sửa chữa">Sửa chữa</option>
@@ -96,7 +94,6 @@
             </form>
         </div>
 
-        <!-- PANEL DANH SÁCH THÀNH VIÊN -->
         <div id="memberPanel" class="detail-panel" style="display: none;">
             <div class="detail-header">
                 <h3 id="memberPanelTitle">👥 Danh sách thành viên</h3>
@@ -105,7 +102,6 @@
             <div id="memberListContent" class="member-list-container"></div>
         </div>
 
-        <!-- PANEL DANH SÁCH THIẾT BỊ -->
         <div id="devicePanel" class="detail-panel" style="display: none;">
             <div class="detail-header">
                 <h3 id="devicePanelTitle">🔌 Danh sách thiết bị</h3>
@@ -114,14 +110,13 @@
             <div id="deviceListContent" class="device-list-container"></div>
         </div>
 
-        <!-- TEMPLATE DÒNG BẢNG -->
         <template id="room-row-template">
             <tr style="border-bottom: 1px solid #eee">
-                <td style="padding:12px"><b class="room-maphong"></b></td>
-                <td style="padding:12px" class="room-tenphong"></td>
-                <td style="padding:12px" class="room-soluong"></td>
-                <td style="padding:12px" class="room-gia"></td>
-                <td style="padding:12px" class="room-tinhtrang"></td>
+                <td style="padding:12px"><b class="room-roomid"></b></td>
+                <td style="padding:12px" class="room-roomname"></td>
+                <td style="padding:12px" class="room-count"></td>
+                <td style="padding:12px" class="room-price"></td>
+                <td style="padding:12px" class="room-status"></td>
                 <td class="action-buttons">
                     <button class="btn-view-members btn-view">👥 Thành viên</button>
                     <button class="btn-view-devices btn-view">🔌 Thiết bị</button>
@@ -130,8 +125,7 @@
                 </td>
              </tr>
         </template>
-        
-        <!-- TEMPLATE DANH SÁCH THÀNH VIÊN -->
+
         <template id="member-list-template">
             <table class="student-table" style="width:100%; border-collapse:collapse;">
                 <thead>
@@ -145,7 +139,6 @@
             </table>
         </template>
 
-        <!-- TEMPLATE DANH SÁCH THIẾT BỊ -->
         <template id="device-list-template">
             <table class="device-table" style="width:100%; border-collapse:collapse;">
                 <thead>

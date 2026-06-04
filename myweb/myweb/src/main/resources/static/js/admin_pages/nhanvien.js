@@ -6,12 +6,12 @@ const isUserAdmin = isAdmin();
 let currentPage = 0;
 let pageSize = 10;
 let totalPages = 0;
-let sortBy = "maNv";
+let sortBy = "staffId";
 let sortDir = "asc";
 
 let currentNhanVien = null;
 let currentSubordinates = [];
-let currentToaNhas = [];
+let currentBuildings = [];
 
 async function init() {
     const template = document.getElementById("nhanvien-template");
@@ -29,9 +29,9 @@ async function init() {
         container.innerHTML = cachedHTML;
         initEvents();
         await loadData();
-        await loadSuperiorOptions();
+        await loadSupervisorOptions();
         await loadSubordinateOptions();
-        await loadToaNhaOptions();
+        await loadBuildingOptions();
     }
 }
 
@@ -46,12 +46,8 @@ function initEvents() {
 
     const btnPrevPage = document.getElementById("btnPrevPage");
     const btnNextPage = document.getElementById("btnNextPage");
-    if (btnPrevPage) {
-        btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadData(); } };
-    }
-    if (btnNextPage) {
-        btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadData(); } };
-    }
+    if (btnPrevPage) btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadData(); } };
+    if (btnNextPage) btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadData(); } };
 
     const searchBtn = document.getElementById("searchBtn");
     if (searchBtn) {
@@ -62,9 +58,7 @@ function initEvents() {
     }
 
     const btnClearFilter = document.getElementById("btnClearFilter");
-    if (btnClearFilter) {
-        btnClearFilter.onclick = clearFilter;
-    }
+    if (btnClearFilter) btnClearFilter.onclick = clearFilter;
 
     document.querySelectorAll(".sortable").forEach(th => {
         th.onclick = () => {
@@ -75,16 +69,16 @@ function initEvents() {
             loadData();
         };
     });
-    
+
     const btnClosePanel = document.getElementById("btnClosePanel");
     if (btnClosePanel) btnClosePanel.onclick = closeAllPanels;
-    
+
     const btnCancelPanel = document.getElementById("btnCancelPanel");
     if (btnCancelPanel) btnCancelPanel.onclick = closeAllPanels;
-    
+
     const form = document.getElementById("nhanvienForm");
     if (form) form.onsubmit = saveNhanVien;
-    
+
     const btnCloseDetailPanel = document.getElementById("btnCloseDetailPanel");
     if (btnCloseDetailPanel) btnCloseDetailPanel.onclick = closeAllPanels;
 }
@@ -96,30 +90,30 @@ function closeAllPanels() {
     if (detailPanel) detailPanel.style.display = "none";
     currentNhanVien = null;
     currentSubordinates = [];
-    currentToaNhas = [];
+    currentBuildings = [];
 }
 
 function clearFilter() {
-    document.getElementById("searchMaNv").value = "";
-    document.getElementById("searchTen").value = "";
-    document.getElementById("filterChucVu").value = "";
+    document.getElementById("searchStaffId").value = "";
+    document.getElementById("searchName").value = "";
+    document.getElementById("filterPosition").value = "";
     currentPage = 0;
     loadData();
 }
 
-async function loadSuperiorOptions(selectedId = null, excludeId = null) {
+async function loadSupervisorOptions(selectedId = null, excludeId = null) {
     try {
         const response = await api.getWithParams("/nhan-vien/search", { page: 0, size: 100 });
         let nhanViens = response.content || [];
-        
+
         if (excludeId) {
-            nhanViens = nhanViens.filter(nv => nv.maNv !== excludeId);
+            nhanViens = nhanViens.filter(nv => nv.staffId !== excludeId);
         }
-        
-        const select = document.getElementById("maNguoiPhuTrach");
+
+        const select = document.getElementById("supervisorId");
         if (select) {
             select.innerHTML = '<option value="">-- Chọn cấp trên (không bắt buộc) --</option>' +
-                nhanViens.map(nv => `<option value="${nv.maNv}">${escapeHtml(nv.fullName)} (${escapeHtml(nv.chucVu)})</option>`).join('');
+                nhanViens.map(nv => `<option value="${nv.staffId}">${escapeHtml(nv.fullName)} (${escapeHtml(nv.position)})</option>`).join('');
         }
         if (selectedId) select.value = selectedId;
     } catch (err) {
@@ -131,36 +125,36 @@ async function loadSubordinateOptions(excludeId = null) {
     try {
         const response = await api.getWithParams("/nhan-vien/search", { page: 0, size: 100 });
         let nhanViens = response.content || [];
-        
+
         nhanViens = nhanViens.filter(nv => {
-            if (excludeId && nv.maNv === excludeId) return false;
-            return !nv.nguoiPhuTrachName || nv.nguoiPhuTrachName === '---';
+            if (excludeId && nv.staffId === excludeId) return false;
+            return !nv.supervisorName || nv.supervisorName === '---';
         });
-        
+
         const select = document.getElementById("selectSubordinate");
         if (select) {
             select.innerHTML = '<option value="">-- Chọn nhân viên để thêm làm cấp dưới --</option>' +
-                nhanViens.map(nv => `<option value="${nv.maNv}">${escapeHtml(nv.fullName)} (${escapeHtml(nv.chucVu)}) - Mã: ${nv.maNv}</option>`).join('');
+                nhanViens.map(nv => `<option value="${nv.staffId}">${escapeHtml(nv.fullName)} (${escapeHtml(nv.position)}) - Mã: ${nv.staffId}</option>`).join('');
         }
     } catch (err) {
         console.error("Lỗi load cấp dưới:", err);
     }
 }
 
-async function loadToaNhaOptions(excludeIds = []) {
+async function loadBuildingOptions(excludeIds = []) {
     try {
         const response = await api.getWithParams("/toa-nha/search", { page: 0, size: 100 });
-        let toaNhas = response.content || [];
-        
-        toaNhas = toaNhas.filter(tn => {
-            if (excludeIds.includes(tn.maToa)) return false;
-            return !tn.nguoiQuanLy || tn.nguoiQuanLy === '---';
+        let buildings = response.content || [];
+
+        buildings = buildings.filter(tn => {
+            if (excludeIds.includes(tn.buildingId)) return false;
+            return !tn.managerName || tn.managerName === '---';
         });
-        
-        const select = document.getElementById("selectToaNha");
+
+        const select = document.getElementById("selectBuilding");
         if (select) {
             select.innerHTML = '<option value="">-- Chọn tòa nhà để quản lý --</option>' +
-                toaNhas.map(tn => `<option value="${tn.maToa}">${escapeHtml(tn.tenToa)} (Mã: ${tn.maToa})</option>`).join('');
+                buildings.map(tn => `<option value="${tn.buildingId}">${escapeHtml(tn.buildingName)} (Mã: ${tn.buildingId})</option>`).join('');
         }
     } catch (err) {
         console.error("Lỗi load tòa nhà:", err);
@@ -170,46 +164,46 @@ async function loadToaNhaOptions(excludeIds = []) {
 function renderSubordinatesList() {
     const container = document.querySelector(".subordinate-list-content");
     if (!container) return;
-    
+
     if (!currentSubordinates || currentSubordinates.length === 0) {
         container.innerHTML = '<em>Chưa có cấp dưới</em>';
         return;
     }
-    
-    const template = document.getElementById("capduoi-row-template");
+
+    const template = document.getElementById("subordinate-row-template");
     container.innerHTML = '';
-    
+
     currentSubordinates.forEach(sub => {
         const row = template.content.cloneNode(true);
-        row.querySelector(".cd-manv").textContent = sub.maNv;
-        row.querySelector(".cd-fullname").textContent = escapeHtml(sub.fullName);
-        row.querySelector(".cd-chucvu").textContent = escapeHtml(sub.chucVu);
+        row.querySelector(".sub-staffid").textContent = sub.staffId;
+        row.querySelector(".sub-fullname").textContent = escapeHtml(sub.fullName);
+        row.querySelector(".sub-position").textContent = escapeHtml(sub.position);
         const removeBtn = row.querySelector(".btn-remove-subordinate");
-        removeBtn.dataset.id = sub.maNv;
-        removeBtn.onclick = () => removeSubordinate(sub.maNv);
+        removeBtn.dataset.id = sub.staffId;
+        removeBtn.onclick = () => removeSubordinate(sub.staffId);
         container.appendChild(row);
     });
 }
 
-function renderToaNhasList() {
-    const container = document.querySelector(".toanha-list-content");
+function renderBuildingsList() {
+    const container = document.querySelector(".building-list-content");
     if (!container) return;
-    
-    if (!currentToaNhas || currentToaNhas.length === 0) {
+
+    if (!currentBuildings || currentBuildings.length === 0) {
         container.innerHTML = '<em>Chưa có tòa nhà quản lý</em>';
         return;
     }
-    
-    const template = document.getElementById("toanha-row-template");
+
+    const template = document.getElementById("building-row-template");
     container.innerHTML = '';
-    
-    currentToaNhas.forEach(tn => {
+
+    currentBuildings.forEach(tn => {
         const row = template.content.cloneNode(true);
-        row.querySelector(".tn-matoa").textContent = tn.maToa;
-        row.querySelector(".tn-tentoa").textContent = escapeHtml(tn.tenToa);
-        const removeBtn = row.querySelector(".btn-remove-toanha");
-        removeBtn.dataset.id = tn.maToa;
-        removeBtn.onclick = () => removeToaNha(tn.maToa);
+        row.querySelector(".bld-buildingid").textContent = tn.buildingId;
+        row.querySelector(".bld-buildingname").textContent = escapeHtml(tn.buildingName);
+        const removeBtn = row.querySelector(".btn-remove-building");
+        removeBtn.dataset.id = tn.buildingId;
+        removeBtn.onclick = () => removeBuilding(tn.buildingId);
         container.appendChild(row);
     });
 }
@@ -221,7 +215,7 @@ function openAddPanel() {
     document.getElementById("panelTitle").innerText = "➕ Thêm nhân viên mới";
     document.getElementById("nhanvienForm").reset();
     document.getElementById("nhanvienPanel").style.display = "block";
-    loadSuperiorOptions();
+    loadSupervisorOptions();
     document.getElementById("nhanvienPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -229,35 +223,35 @@ function openEditPanel(nv) {
     if (!isUserAdmin) { showError("Bạn không có quyền sửa nhân viên"); return; }
     closeAllPanels();
     currentNhanVien = nv;
-    document.getElementById("panelTitle").innerText = `✏️ Sửa nhân viên #${nv.maNv}`;
+    document.getElementById("panelTitle").innerText = `✏️ Sửa nhân viên #${nv.staffId}`;
     document.getElementById("fullName").value = nv.fullName || "";
-    document.getElementById("chucVu").value = nv.chucVu || "";
-    document.getElementById("soDienThoais").value = (nv.soDienThoais || []).join(", ");
+    document.getElementById("position").value = nv.position || "";
+    document.getElementById("phoneNumbers").value = (nv.phoneNumbers || []).join(", ");
     document.getElementById("nhanvienPanel").style.display = "block";
-    loadSuperiorOptions(nv.nguoiPhuTrach?.maNv, nv.maNv);
+    loadSupervisorOptions(nv.supervisor?.staffId, nv.staffId);
     document.getElementById("nhanvienPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 async function saveNhanVien(e) {
     e.preventDefault();
     if (!isUserAdmin) return;
-    
+
     const formData = {
         fullName: document.getElementById("fullName").value,
-        chucVu: document.getElementById("chucVu").value,
-        maNguoiPhuTrach: document.getElementById("maNguoiPhuTrach").value ? Number(document.getElementById("maNguoiPhuTrach").value) : null,
-        soDienThoais: document.getElementById("soDienThoais").value.split(",").map(s => s.trim()).filter(s => s)
+        position: document.getElementById("position").value,
+        supervisorId: document.getElementById("supervisorId").value ? Number(document.getElementById("supervisorId").value) : null,
+        phoneNumbers: document.getElementById("phoneNumbers").value.split(",").map(s => s.trim()).filter(s => s)
     };
-    
-    if (!formData.fullName || !formData.chucVu) {
+
+    if (!formData.fullName || !formData.position) {
         showError("Vui lòng điền đầy đủ thông tin bắt buộc");
         return;
     }
-    
+
     try {
         showLoading();
         if (currentNhanVien) {
-            await api.put(`/nhan-vien/${currentNhanVien.maNv}`, formData);
+            await api.put(`/nhan-vien/${currentNhanVien.staffId}`, formData);
             showSuccess("Cập nhật nhân viên thành công!");
         } else {
             await api.post("/nhan-vien", formData);
@@ -275,15 +269,15 @@ async function saveNhanVien(e) {
 async function loadData() {
     try {
         showLoading();
-        
-        const maNv = document.getElementById("searchMaNv")?.value || "";
-        const ten = document.getElementById("searchTen")?.value || "";
-        const chucVu = document.getElementById("filterChucVu")?.value || "";
+
+        const staffId = document.getElementById("searchStaffId")?.value || "";
+        const name = document.getElementById("searchName")?.value || "";
+        const position = document.getElementById("filterPosition")?.value || "";
 
         const params = { page: currentPage, size: pageSize, sortBy, sortDir };
-        if (maNv && maNv.trim() !== "") params.searchMaNv = parseInt(maNv);
-        if (ten && ten.trim() !== "") params.searchTen = ten;
-        if (chucVu && chucVu.trim() !== "") params.chucVu = chucVu;
+        if (staffId && staffId.trim() !== "") params.searchStaffId = parseInt(staffId);
+        if (name && name.trim() !== "") params.searchName = name;
+        if (position && position.trim() !== "") params.position = position;
 
         const response = await api.getWithParams("/nhan-vien/search", params);
         const data = response.content || [];
@@ -297,29 +291,29 @@ async function loadData() {
         if (pageInfo) pageInfo.textContent = `Trang ${currentPage + 1} / ${totalPages || 1} (${data.length} bản ghi)`;
 
         if (!data || data.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px">Không có nhân viên nào<\/td><\/tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px">Không có nhân viên nào</td></tr>`;
             return;
         }
 
         tbody.innerHTML = "";
         data.forEach(nv => {
             const row = rowTemplate.content.cloneNode(true);
-            row.querySelector(".nv-manv").textContent = nv.maNv;
+            row.querySelector(".nv-staffid").textContent = nv.staffId;
             row.querySelector(".nv-fullname").textContent = escapeHtml(nv.fullName);
-            row.querySelector(".nv-chucvu").textContent = escapeHtml(nv.chucVu);
-            row.querySelector(".nv-socapduoi").textContent = nv.soNhanVienCapDuoi || 0;
-            row.querySelector(".nv-sotoa").textContent = nv.soToaNhaQuanLy || 0;
-            
+            row.querySelector(".nv-position").textContent = escapeHtml(nv.position);
+            row.querySelector(".nv-subordinatecount").textContent = nv.subordinateCount || 0;
+            row.querySelector(".nv-buildingcount").textContent = nv.managedBuildingCount || 0;
+
             const btnView = row.querySelector(".btn-view-nv");
             const btnEdit = row.querySelector(".btn-edit-nv");
             const btnDelete = row.querySelector(".btn-delete-nv");
-            
-            btnView.onclick = () => viewDetail(nv.maNv);
+
+            btnView.onclick = () => viewDetail(nv.staffId);
             if (isUserAdmin) {
                 btnEdit.style.display = "inline-block";
                 btnDelete.style.display = "inline-block";
                 btnEdit.onclick = () => openEditPanel(nv);
-                btnDelete.onclick = () => deleteNhanVien(nv.maNv);
+                btnDelete.onclick = () => deleteNhanVien(nv.staffId);
             }
             tbody.appendChild(row);
         });
@@ -334,47 +328,43 @@ async function viewDetail(id) {
     try {
         showLoading();
         const nv = await api.get(`/nhan-vien/${id}`);
-        
+
         closeAllPanels();
-        
+
         currentNhanVien = nv;
-        currentSubordinates = nv.nhanVienCapDuoi || [];
-        currentToaNhas = nv.toaNhas || [];
-        
+        currentSubordinates = nv.subordinates || [];
+        currentBuildings = nv.buildings || [];
+
         const detailTitle = document.getElementById("detailPanelTitle");
-        if (detailTitle) detailTitle.innerText = `📋 Chi tiết nhân viên #${nv.maNv}`;
-        
+        if (detailTitle) detailTitle.innerText = `📋 Chi tiết nhân viên #${nv.staffId}`;
+
         const contentTemplate = document.getElementById("detailContentTemplate");
         const clone = contentTemplate.content.cloneNode(true);
-        
-        clone.querySelector('.detail-manv').textContent = nv.maNv;
+
+        clone.querySelector('.detail-staffid').textContent = nv.staffId;
         clone.querySelector('.detail-fullname').textContent = escapeHtml(nv.fullName);
-        clone.querySelector('.detail-chucvu').textContent = escapeHtml(nv.chucVu);
-        clone.querySelector('.detail-nguoiphutrach').textContent = escapeHtml(nv.nguoiPhuTrach?.fullName || '---');
-        clone.querySelector('.detail-sdt').textContent = (nv.soDienThoais || []).join(", ") || '---';
-        clone.querySelector('.detail-socapduoi').textContent = nv.soNhanVienCapDuoi || 0;
-        clone.querySelector('.detail-sotoa').textContent = nv.soToaNhaQuanLy || 0;
-        
+        clone.querySelector('.detail-position').textContent = escapeHtml(nv.position);
+        clone.querySelector('.detail-supervisor').textContent = escapeHtml(nv.supervisor?.fullName || '---');
+        clone.querySelector('.detail-phones').textContent = (nv.phoneNumbers || []).join(", ") || '---';
+        clone.querySelector('.detail-subordinatecount').textContent = nv.subordinateCount || 0;
+        clone.querySelector('.detail-buildingcount').textContent = nv.managedBuildingCount || 0;
+
         const detailContent = document.getElementById("detailContent");
         detailContent.innerHTML = '';
         detailContent.appendChild(clone);
-        
+
         renderSubordinatesList();
-        renderToaNhasList();
-        
-        await loadSubordinateOptions(nv.maNv);
-        await loadToaNhaOptions(currentToaNhas.map(t => t.maToa));
-        
+        renderBuildingsList();
+
+        await loadSubordinateOptions(nv.staffId);
+        await loadBuildingOptions(currentBuildings.map(t => t.buildingId));
+
         const btnAddSubordinate = document.getElementById("btnAddSubordinate");
-        const btnAddToaNha = document.getElementById("btnAddToaNha");
-        
-        if (btnAddSubordinate) {
-            btnAddSubordinate.onclick = addSubordinate;
-        }
-        if (btnAddToaNha) {
-            btnAddToaNha.onclick = addToaNha;
-        }
-        
+        const btnAddBuilding = document.getElementById("btnAddBuilding");
+
+        if (btnAddSubordinate) btnAddSubordinate.onclick = addSubordinate;
+        if (btnAddBuilding) btnAddBuilding.onclick = addBuilding;
+
         document.getElementById("detailPanel").style.display = "block";
         document.getElementById("detailPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
@@ -391,12 +381,12 @@ async function addSubordinate() {
         showError("Vui lòng chọn nhân viên để thêm làm cấp dưới");
         return;
     }
-    
+
     try {
         showLoading();
-        await api.post(`/nhan-vien/${currentNhanVien.maNv}/add-subordinate/${subordinateId}`);
+        await api.post(`/nhan-vien/${currentNhanVien.staffId}/add-subordinate/${subordinateId}`);
         showSuccess("Đã thêm cấp dưới!");
-        await viewDetail(currentNhanVien.maNv);
+        await viewDetail(currentNhanVien.staffId);
         select.value = "";
     } catch (err) {
         showError("Lỗi: " + err.message);
@@ -407,12 +397,12 @@ async function addSubordinate() {
 
 async function removeSubordinate(subordinateId) {
     if (!confirm("Xóa nhân viên này khỏi danh sách cấp dưới?")) return;
-    
+
     try {
         showLoading();
-        await api.delete(`/nhan-vien/${currentNhanVien.maNv}/remove-subordinate/${subordinateId}`);
+        await api.delete(`/nhan-vien/${currentNhanVien.staffId}/remove-subordinate/${subordinateId}`);
         showSuccess("Đã gỡ cấp dưới!");
-        await viewDetail(currentNhanVien.maNv);
+        await viewDetail(currentNhanVien.staffId);
     } catch (err) {
         showError("Lỗi: " + err.message);
     } finally {
@@ -420,19 +410,19 @@ async function removeSubordinate(subordinateId) {
     }
 }
 
-async function addToaNha() {
-    const select = document.getElementById("selectToaNha");
-    const toaNhaId = select.value;
-    if (!toaNhaId) {
+async function addBuilding() {
+    const select = document.getElementById("selectBuilding");
+    const buildingId = select.value;
+    if (!buildingId) {
         showError("Vui lòng chọn tòa nhà để quản lý");
         return;
     }
-    
+
     try {
         showLoading();
-        await api.post(`/nhan-vien/${currentNhanVien.maNv}/add-toanha/${toaNhaId}`);
+        await api.post(`/nhan-vien/${currentNhanVien.staffId}/add-building/${buildingId}`);
         showSuccess("Đã thêm tòa nhà quản lý!");
-        await viewDetail(currentNhanVien.maNv);
+        await viewDetail(currentNhanVien.staffId);
         select.value = "";
     } catch (err) {
         showError("Lỗi: " + err.message);
@@ -441,14 +431,14 @@ async function addToaNha() {
     }
 }
 
-async function removeToaNha(toaNhaId) {
+async function removeBuilding(buildingId) {
     if (!confirm("Xóa tòa nhà này khỏi danh sách quản lý?")) return;
-    
+
     try {
         showLoading();
-        await api.delete(`/nhan-vien/${currentNhanVien.maNv}/remove-toanha/${toaNhaId}`);
+        await api.delete(`/nhan-vien/${currentNhanVien.staffId}/remove-building/${buildingId}`);
         showSuccess("Đã gỡ tòa nhà!");
-        await viewDetail(currentNhanVien.maNv);
+        await viewDetail(currentNhanVien.staffId);
     } catch (err) {
         showError("Lỗi: " + err.message);
     } finally {

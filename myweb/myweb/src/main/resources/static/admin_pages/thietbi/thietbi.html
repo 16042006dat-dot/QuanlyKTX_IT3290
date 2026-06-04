@@ -23,7 +23,7 @@
                     </div>
                     <div class="filter-group">
                         <label>🏷️ Phòng:</label>
-                        <input type="text" id="searchPhong" placeholder="Tên hoặc mã phòng">
+                        <input type="text" id="searchRoom" placeholder="Tên hoặc mã phòng">
                     </div>
                 </div>
                 <div class="filter-row actions">
@@ -50,23 +50,29 @@
             </table>
         </div>
 
+        <div class="pagination">
+            <button id="btnPrevPage" class="page-btn">◀️</button>
+            <span id="pageInfo" class="page-info">Trang 1</span>
+            <button id="btnNextPage" class="page-btn">▶️</button>
+        </div>
+
         <div id="addPanel" class="detail-panel" style="display:none;">
             <div class="detail-header">
                 <h3>➕ Thêm thiết bị</h3>
                 <button id="btnCloseAddPanel" class="btn-close-detail">✖️ Đóng</button>
             </div>
             <form id="addForm" class="edit-form">
-                <div class="form-group"><label>Tên thiết bị</label><input id="addTen" required></div>
-                <div class="form-group"><label>Ngày trang bị</label><input type="date" id="addNgay"></div>
+                <div class="form-group"><label>Tên thiết bị</label><input id="addName" required></div>
+                <div class="form-group"><label>Ngày trang bị</label><input type="date" id="addDate"></div>
                 <div class="form-group"><label>Tình trạng</label>
-                    <select id="addTinhTrang" required>
+                    <select id="addStatus" required>
                         <option value="">-- Chọn tình trạng --</option>
                         <option value="Hoạt động">Hoạt động</option>
                         <option value="Hỏng">Hỏng</option>
                     </select>
                 </div>
                 <div class="form-group"><label>Gán phòng</label>
-                    <select id="addMaPhong"></select>
+                    <select id="addRoomId"></select>
                 </div>
                 <div class="form-actions"><button type="button" id="btnCancelAdd" class="btn-cancel">Hủy</button><button type="submit" class="btn-save">Lưu</button></div>
             </form>

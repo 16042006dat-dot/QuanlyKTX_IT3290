@@ -5,11 +5,10 @@ import { checkAuth, renderLayout, isAdmin, getUsername } from "../layout.js";
 const isUserAdmin = isAdmin();
 const currentUsername = getUsername();
 
-// Biến phân trang
 let currentPage = 0;
 let pageSize = 10;
 let totalPages = 0;
-let sortBy = "maPhieu";
+let sortBy = "receiptId";
 let sortDir = "asc";
 
 let currentPhieuThu = null;
@@ -39,17 +38,11 @@ function initEvents() {
         roleBadge.innerText = isUserAdmin ? "👑 ADMIN" : "👤 USER";
     }
 
-    // Phân trang
     const btnPrevPage = document.getElementById("btnPrevPage");
     const btnNextPage = document.getElementById("btnNextPage");
-    if (btnPrevPage) {
-        btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadData(); } };
-    }
-    if (btnNextPage) {
-        btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadData(); } };
-    }
+    if (btnPrevPage) btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadData(); } };
+    if (btnNextPage) btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadData(); } };
 
-    // Tìm kiếm
     const searchBtn = document.getElementById("searchBtn");
     if (searchBtn) {
         searchBtn.onclick = () => {
@@ -58,13 +51,9 @@ function initEvents() {
         };
     }
 
-    // Xóa bộ lọc
     const btnClearFilter = document.getElementById("btnClearFilter");
-    if (btnClearFilter) {
-        btnClearFilter.onclick = clearFilter;
-    }
+    if (btnClearFilter) btnClearFilter.onclick = clearFilter;
 
-    // Sắp xếp
     document.querySelectorAll(".sortable").forEach(th => {
         th.onclick = () => {
             const field = th.getAttribute("data-sort");
@@ -74,8 +63,7 @@ function initEvents() {
             loadData();
         };
     });
-    
-    // Đóng panel
+
     const btnCloseDetailPanel = document.getElementById("btnCloseDetailPanel");
     if (btnCloseDetailPanel) btnCloseDetailPanel.onclick = closeDetailPanel;
 }
@@ -86,12 +74,12 @@ function closeDetailPanel() {
 }
 
 function clearFilter() {
-    document.getElementById("searchMaPhieu").value = "";
+    document.getElementById("searchReceiptId").value = "";
     document.getElementById("searchStudentName").value = "";
-    document.getElementById("searchStudentMssv").value = "";
-    document.getElementById("searchMaHoaDon").value = "";
-    document.getElementById("searchNgayDong").value = "";
-    document.getElementById("filterTrangThai").value = "";
+    document.getElementById("searchStudentId").value = "";
+    document.getElementById("searchInvoiceId").value = "";
+    document.getElementById("searchPaymentDate").value = "";
+    document.getElementById("filterStatus").value = "";
     currentPage = 0;
     loadData();
 }
@@ -100,22 +88,21 @@ async function loadData() {
     try {
         showLoading();
 
-        // ⭐ ĐỌC TRỰC TIẾP TỪ INPUT
-        const maPhieu = document.getElementById("searchMaPhieu")?.value || "";
+        const receiptId = document.getElementById("searchReceiptId")?.value || "";
         const studentName = document.getElementById("searchStudentName")?.value || "";
-        const studentMssv = document.getElementById("searchStudentMssv")?.value || "";
-        const maHoaDon = document.getElementById("searchMaHoaDon")?.value || "";
-        const ngayDong = document.getElementById("searchNgayDong")?.value || "";
-        const trangThai = document.getElementById("filterTrangThai")?.value || "";
+        const studentId = document.getElementById("searchStudentId")?.value || "";
+        const invoiceId = document.getElementById("searchInvoiceId")?.value || "";
+        const paymentDate = document.getElementById("searchPaymentDate")?.value || "";
+        const status = document.getElementById("filterStatus")?.value || "";
 
         const params = { page: currentPage, size: pageSize, sortBy, sortDir };
-        
-        if (maPhieu && maPhieu.trim() !== "") params.maPhieu = parseInt(maPhieu);
+
+        if (receiptId && receiptId.trim() !== "") params.receiptId = parseInt(receiptId);
         if (studentName && studentName.trim() !== "") params.studentName = studentName;
-        if (studentMssv && studentMssv.trim() !== "") params.studentMssv = studentMssv;
-        if (maHoaDon && maHoaDon.trim() !== "") params.maHoaDon = parseInt(maHoaDon);
-        if (trangThai && trangThai.trim() !== "") params.trangThaiPhieuThu = trangThai;
-        if (ngayDong && ngayDong.trim() !== "") params.ngayDong = ngayDong;
+        if (studentId && studentId.trim() !== "") params.studentId = studentId;
+        if (invoiceId && invoiceId.trim() !== "") params.invoiceId = parseInt(invoiceId);
+        if (status && status.trim() !== "") params.status = status;
+        if (paymentDate && paymentDate.trim() !== "") params.paymentDate = paymentDate;
 
         const response = await api.getWithParams("/phieu-thu/search", params);
         const data = response.content || [];
@@ -136,12 +123,12 @@ async function loadData() {
         tbody.innerHTML = "";
         data.forEach(pt => {
             const row = rowTemplate.content.cloneNode(true);
-            row.querySelector(".pt-maphieu").textContent = pt.maPhieu;
-            row.querySelector(".pt-mssv").textContent = escapeHtml(pt.studentMssv || 'N/A');
-            row.querySelector(".pt-tensv").textContent = escapeHtml(pt.studentName || 'N/A');
-            row.querySelector(".pt-mahoadon").textContent = pt.maHoaDon || 'N/A';
-            row.querySelector(".pt-sotien").textContent = (pt.soTienPhaiDong || 0).toLocaleString() + ' VNĐ';
-            
+            row.querySelector(".pt-receiptid").textContent = pt.receiptId;
+            row.querySelector(".pt-studentid").textContent = escapeHtml(pt.studentId || 'N/A');
+            row.querySelector(".pt-studentname").textContent = escapeHtml(pt.studentName || 'N/A');
+            row.querySelector(".pt-invoiceid").textContent = pt.invoiceId || 'N/A';
+            row.querySelector(".pt-amount").textContent = (pt.amountDue || 0).toLocaleString() + ' VNĐ';
+
             const getStatusClass = (status) => {
                 if (status === 'PAID') return 'status-paid';
                 if (status === 'OVERDUE') return 'status-overdue';
@@ -152,23 +139,23 @@ async function loadData() {
                 if (status === 'OVERDUE') return 'Quá hạn';
                 return 'Chờ thanh toán';
             };
-            row.querySelector(".pt-trangthai").innerHTML = `<span class="${getStatusClass(pt.trangThaiPhieuThu)}">${getStatusText(pt.trangThaiPhieuThu)}</span>`;
-            row.querySelector(".pt-ngaydong").textContent = pt.ngayDong || 'Chưa đóng';
-            
+            row.querySelector(".pt-status").innerHTML = `<span class="${getStatusClass(pt.status)}">${getStatusText(pt.status)}</span>`;
+            row.querySelector(".pt-paymentdate").textContent = pt.paymentDate || 'Chưa đóng';
+
             const btnView = row.querySelector(".btn-view-pt");
             const btnPay = row.querySelector(".btn-pay-pt");
             const btnDelete = row.querySelector(".btn-delete-pt");
-            
-            btnView.onclick = () => viewDetail(pt.maPhieu);
-            
-            const canPay = !isUserAdmin && pt.trangThaiPhieuThu === 'PENDING' && pt.studentMssv === currentUsername;
+
+            btnView.onclick = () => viewDetail(pt.receiptId);
+
+            const canPay = !isUserAdmin && pt.status === 'PENDING' && pt.studentId === currentUsername;
             if (canPay) {
                 btnPay.style.display = "inline-block";
-                btnPay.onclick = () => payPhieuThu(pt.maPhieu);
+                btnPay.onclick = () => payPhieuThu(pt.receiptId);
             }
             if (isUserAdmin) {
                 btnDelete.style.display = "inline-block";
-                btnDelete.onclick = () => deletePhieuThu(pt.maPhieu);
+                btnDelete.onclick = () => deletePhieuThu(pt.receiptId);
             }
             tbody.appendChild(row);
         });
@@ -184,21 +171,21 @@ window.viewDetail = async (id) => {
         showLoading();
         const pt = await api.get(`/phieu-thu/${id}`);
         currentPhieuThu = pt;
-        
+
         const detailTitle = document.getElementById("detailPanelTitle");
-        detailTitle.innerText = `📋 Chi tiết phiếu thu #${pt.maPhieu}`;
-        
+        detailTitle.innerText = `📋 Chi tiết phiếu thu #${pt.receiptId}`;
+
         const contentTemplate = document.getElementById("detailContentTemplate");
         const clone = contentTemplate.content.cloneNode(true);
-        
-        clone.querySelector('.detail-maphieu').textContent = pt.maPhieu;
-        clone.querySelector('.detail-mssv').textContent = escapeHtml(pt.student?.mssv || 'N/A');
-        clone.querySelector('.detail-tensv').textContent = escapeHtml(pt.student?.name || 'N/A');
-        clone.querySelector('.detail-lop').textContent = escapeHtml(pt.student?.className || 'N/A');
-        clone.querySelector('.detail-mahoadon').textContent = pt.hoaDon?.maHoaDon || 'N/A';
-        clone.querySelector('.detail-phong').textContent = escapeHtml(pt.hoaDon?.maPhong || 'N/A');
-        clone.querySelector('.detail-sotien').textContent = (pt.soTienPhaiDong || 0).toLocaleString() + ' VNĐ';
-        
+
+        clone.querySelector('.detail-receiptid').textContent = pt.receiptId;
+        clone.querySelector('.detail-studentid').textContent = escapeHtml(pt.student?.studentId || 'N/A');
+        clone.querySelector('.detail-studentname').textContent = escapeHtml(pt.student?.fullName || 'N/A');
+        clone.querySelector('.detail-class').textContent = escapeHtml(pt.student?.className || 'N/A');
+        clone.querySelector('.detail-invoiceid').textContent = pt.invoice?.invoiceId || 'N/A';
+        clone.querySelector('.detail-roomid').textContent = escapeHtml(pt.invoice?.roomId || 'N/A');
+        clone.querySelector('.detail-amount').textContent = (pt.amountDue || 0).toLocaleString() + ' VNĐ';
+
         const getStatusClass = (status) => {
             if (status === 'PAID') return 'status-paid';
             if (status === 'OVERDUE') return 'status-overdue';
@@ -209,24 +196,24 @@ window.viewDetail = async (id) => {
             if (status === 'OVERDUE') return 'Quá hạn';
             return 'Chờ thanh toán';
         };
-        clone.querySelector('.detail-trangthai').innerHTML = `<span class="${getStatusClass(pt.trangThaiPhieuThu)}">${getStatusText(pt.trangThaiPhieuThu)}</span>`;
-        clone.querySelector('.detail-ngaydong').textContent = pt.ngayDong || 'Chưa đóng';
-        
+        clone.querySelector('.detail-status').innerHTML = `<span class="${getStatusClass(pt.status)}">${getStatusText(pt.status)}</span>`;
+        clone.querySelector('.detail-paymentdate').textContent = pt.paymentDate || 'Chưa đóng';
+
         const detailContent = document.getElementById("detailContent");
         detailContent.innerHTML = '';
         detailContent.appendChild(clone);
-        
-        const canPay = !isUserAdmin && pt.trangThaiPhieuThu === 'PENDING';
+
+        const canPay = !isUserAdmin && pt.status === 'PENDING';
         const detailActions = document.getElementById("detailActions");
         const btnPayInDetail = document.getElementById("btnPayInDetail");
-        
+
         if (canPay) {
             detailActions.style.display = "block";
-            btnPayInDetail.onclick = () => payPhieuThu(pt.maPhieu);
+            btnPayInDetail.onclick = () => payPhieuThu(pt.receiptId);
         } else {
             detailActions.style.display = "none";
         }
-        
+
         document.getElementById("detailPanel").style.display = "block";
         document.getElementById("detailPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {

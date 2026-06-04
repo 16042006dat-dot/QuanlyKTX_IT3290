@@ -6,7 +6,7 @@ const isUserAdmin = isAdmin();
 let currentPage = 0;
 let pageSize = 10;
 let totalPages = 0;
-let sortBy = "maToa";
+let sortBy = "buildingId";
 let sortDir = "asc";
 
 let currentToaNha = null;
@@ -28,7 +28,6 @@ async function init() {
         container.innerHTML = cachedHTML;
         initEvents();
         await loadData();
-        await loadNhanVienOptions();
     }
 }
 
@@ -43,25 +42,14 @@ function initEvents() {
 
     const btnPrevPage = document.getElementById("btnPrevPage");
     const btnNextPage = document.getElementById("btnNextPage");
-    if (btnPrevPage) {
-        btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadData(); } };
-    }
-    if (btnNextPage) {
-        btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadData(); } };
-    }
+    if (btnPrevPage) btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadData(); } };
+    if (btnNextPage) btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadData(); } };
 
     const searchBtn = document.getElementById("searchBtn");
-    if (searchBtn) {
-        searchBtn.onclick = () => {
-            currentPage = 0;
-            loadData();
-        };
-    }
+    if (searchBtn) searchBtn.onclick = () => { currentPage = 0; loadData(); };
 
     const btnClearFilter = document.getElementById("btnClearFilter");
-    if (btnClearFilter) {
-        btnClearFilter.onclick = clearFilter;
-    }
+    if (btnClearFilter) btnClearFilter.onclick = clearFilter;
 
     document.querySelectorAll(".sortable").forEach(th => {
         th.onclick = () => {
@@ -72,16 +60,16 @@ function initEvents() {
             loadData();
         };
     });
-    
+
     const btnClosePanel = document.getElementById("btnClosePanel");
     if (btnClosePanel) btnClosePanel.onclick = closeAllPanels;
-    
+
     const btnCancelPanel = document.getElementById("btnCancelPanel");
     if (btnCancelPanel) btnCancelPanel.onclick = closeAllPanels;
-    
+
     const form = document.getElementById("tnForm");
     if (form) form.onsubmit = saveToaNha;
-    
+
     const btnCloseDetailPanel = document.getElementById("btnCloseDetailPanel");
     if (btnCloseDetailPanel) btnCloseDetailPanel.onclick = closeAllPanels;
 }
@@ -96,25 +84,24 @@ function closeAllPanels() {
 }
 
 function clearFilter() {
-    document.getElementById("searchMaToa").value = "";
-    document.getElementById("searchTenToa").value = "";
-    document.getElementById("searchNguoiQuanLy").value = "";
+    document.getElementById("searchBuildingId").value = "";
+    document.getElementById("searchBuildingName").value = "";
+    document.getElementById("searchManagerName").value = "";
     currentPage = 0;
     loadData();
 }
 
-
 async function loadAvailableRooms(excludeIds = []) {
     try {
-        const response = await api.get("/rooms/without-toanha");
+        const response = await api.get("/rooms/without-building");
         let rooms = response || [];
-        
-        rooms = rooms.filter(r => !excludeIds.includes(r.maPhong));
-        
+
+        rooms = rooms.filter(r => !excludeIds.includes(r.roomId));
+
         const select = document.getElementById("selectRoomToAdd");
         if (select) {
             select.innerHTML = '<option value="">-- Chọn phòng để thêm --</option>' +
-                rooms.map(r => `<option value="${r.maPhong}">${escapeHtml(r.tenPhong)} (ID: ${r.maPhong}) - ${r.soLuongSinhVienHienTai || 0}/${r.sucChua} người</option>`).join('');
+                rooms.map(r => `<option value="${r.roomId}">${escapeHtml(r.roomName)} (ID: ${r.roomId}) - ${r.currentStudentCount || 0}/${r.capacity} người</option>`).join('');
         }
     } catch (err) {
         console.error("Lỗi load phòng trống:", err);
@@ -124,24 +111,24 @@ async function loadAvailableRooms(excludeIds = []) {
 function renderRoomsList() {
     const container = document.querySelector(".room-list-content");
     if (!container) return;
-    
+
     if (!currentRooms || currentRooms.length === 0) {
         container.innerHTML = '<em>Chưa có phòng nào</em>';
         return;
     }
-    
+
     const template = document.getElementById("phong-row-template");
     container.innerHTML = '';
-    
+
     currentRooms.forEach(room => {
         const row = template.content.cloneNode(true);
-        row.querySelector(".room-maphong").textContent = room.maPhong;
-        row.querySelector(".room-tenphong").textContent = escapeHtml(room.tenPhong);
-        row.querySelector(".room-succhua").textContent = `${room.soLuongSinhVienHienTai || 0}/${room.sucChua}`;
-        row.querySelector(".room-gia").textContent = `${(room.giaPhong || 0).toLocaleString()} VNĐ`;
+        row.querySelector(".room-roomid").textContent = room.roomId;
+        row.querySelector(".room-roomname").textContent = escapeHtml(room.roomName);
+        row.querySelector(".room-capacity").textContent = `${room.currentStudentCount || 0}/${room.capacity}`;
+        row.querySelector(".room-price").textContent = `${(room.price || 0).toLocaleString()} VNĐ`;
         const removeBtn = row.querySelector(".btn-remove-room");
-        removeBtn.dataset.id = room.maPhong;
-        removeBtn.onclick = () => removeRoom(room.maPhong);
+        removeBtn.dataset.id = room.roomId;
+        removeBtn.onclick = () => removeRoom(room.roomId);
         container.appendChild(row);
     });
 }
@@ -153,7 +140,6 @@ function openAddPanel() {
     document.getElementById("panelTitle").innerText = "➕ Thêm tòa nhà mới";
     document.getElementById("tnForm").reset();
     document.getElementById("tnPanel").style.display = "block";
-    loadNhanVienOptions();
     document.getElementById("tnPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -161,36 +147,33 @@ function openEditPanel(tn) {
     if (!isUserAdmin) { showError("Bạn không có quyền sửa tòa nhà"); return; }
     closeAllPanels();
     currentToaNha = tn;
-    document.getElementById("panelTitle").innerText = `✏️ Sửa tòa nhà #${tn.maToa}`;
-    document.getElementById("tenToa").value = tn.tenToa || "";
-    document.getElementById("soTang").value = tn.soTang || "";
-    document.getElementById("ngayBD").value = tn.ngayBD || "";
+    document.getElementById("panelTitle").innerText = `✏️ Sửa tòa nhà #${tn.buildingId}`;
+    document.getElementById("buildingName").value = tn.buildingName || "";
+    document.getElementById("floorCount").value = tn.floorCount || "";
+    document.getElementById("startDate").value = tn.startDate || "";
     document.getElementById("tnPanel").style.display = "block";
-    setTimeout(() => {
-        document.getElementById("maNvQuanLy").value = tn.maNguoiQuanLy || "";
-    }, 500);
     document.getElementById("tnPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 async function saveToaNha(e) {
     e.preventDefault();
     if (!isUserAdmin) return;
-    
+
     const formData = {
-        tenToa: document.getElementById("tenToa").value,
-        soTang: Number(document.getElementById("soTang").value),
-        ngayBD: document.getElementById("ngayBD").value,
+        buildingName: document.getElementById("buildingName").value,
+        floorCount: Number(document.getElementById("floorCount").value),
+        startDate: document.getElementById("startDate").value,
     };
-    
-    if (!formData.tenToa || !formData.soTang || !formData.ngayBD ) {
+
+    if (!formData.buildingName || !formData.floorCount || !formData.startDate) {
         showError("Vui lòng điền đầy đủ thông tin bắt buộc");
         return;
     }
-    
+
     try {
         showLoading();
         if (currentToaNha) {
-            await api.put(`/toa-nha/${currentToaNha.maToa}`, formData);
+            await api.put(`/toa-nha/${currentToaNha.buildingId}`, formData);
             showSuccess("Cập nhật tòa nhà thành công!");
         } else {
             await api.post("/toa-nha", formData);
@@ -208,15 +191,15 @@ async function saveToaNha(e) {
 async function loadData() {
     try {
         showLoading();
-        
-        const maToa = document.getElementById("searchMaToa")?.value || "";
-        const tenToa = document.getElementById("searchTenToa")?.value || "";
-        const nguoiQuanLy = document.getElementById("searchNguoiQuanLy")?.value || "";
+
+        const buildingId = document.getElementById("searchBuildingId")?.value || "";
+        const buildingName = document.getElementById("searchBuildingName")?.value || "";
+        const managerName = document.getElementById("searchManagerName")?.value || "";
 
         const params = { page: currentPage, size: pageSize, sortBy, sortDir };
-        if (maToa && maToa.trim() !== "") params.maToa = parseInt(maToa);
-        if (tenToa && tenToa.trim() !== "") params.searchTenToa = tenToa;
-        if (nguoiQuanLy && nguoiQuanLy.trim() !== "") params.nguoiQuanLy = nguoiQuanLy;
+        if (buildingId && buildingId.trim() !== "") params.buildingId = parseInt(buildingId);
+        if (buildingName && buildingName.trim() !== "") params.searchBuildingName = buildingName;
+        if (managerName && managerName.trim() !== "") params.managerName = managerName;
 
         const response = await api.getWithParams("/toa-nha/search", params);
         const data = response.content || [];
@@ -237,22 +220,22 @@ async function loadData() {
         tbody.innerHTML = "";
         data.forEach(tn => {
             const row = rowTemplate.content.cloneNode(true);
-            row.querySelector(".tn-matoa").textContent = tn.maToa;
-            row.querySelector(".tn-tentoa").textContent = escapeHtml(tn.tenToa);
-            row.querySelector(".tn-sotang").textContent = tn.soTang || 0;
-            row.querySelector(".tn-quanly").textContent = escapeHtml(tn.nguoiQuanLy || 'N/A');
-            row.querySelector(".tn-sophong").textContent = tn.soPhong || 0;
-            
+            row.querySelector(".tn-buildingid").textContent = tn.buildingId;
+            row.querySelector(".tn-buildingname").textContent = escapeHtml(tn.buildingName);
+            row.querySelector(".tn-floorcount").textContent = tn.floorCount || 0;
+            row.querySelector(".tn-manager").textContent = escapeHtml(tn.managerName || 'N/A');
+            row.querySelector(".tn-roomcount").textContent = tn.roomCount || 0;
+
             const btnView = row.querySelector(".btn-view-tn");
             const btnEdit = row.querySelector(".btn-edit-tn");
             const btnDelete = row.querySelector(".btn-delete-tn");
-            
-            btnView.onclick = () => viewDetail(tn.maToa);
+
+            btnView.onclick = () => viewDetail(tn.buildingId);
             if (isUserAdmin) {
                 btnEdit.style.display = "inline-block";
                 btnDelete.style.display = "inline-block";
                 btnEdit.onclick = () => openEditPanel(tn);
-                btnDelete.onclick = () => deleteToaNha(tn.maToa);
+                btnDelete.onclick = () => deleteToaNha(tn.buildingId);
             }
             tbody.appendChild(row);
         });
@@ -267,38 +250,36 @@ async function viewDetail(id) {
     try {
         showLoading();
         const tn = await api.get(`/toa-nha/${id}`);
-        
+
         closeAllPanels();
-        
+
         currentToaNha = tn;
         currentRooms = tn.rooms || [];
-        
+
         const detailTitle = document.getElementById("detailPanelTitle");
-        if (detailTitle) detailTitle.innerText = `📋 Chi tiết tòa nhà #${tn.maToa}`;
-        
+        if (detailTitle) detailTitle.innerText = `📋 Chi tiết tòa nhà #${tn.buildingId}`;
+
         const contentTemplate = document.getElementById("detailContentTemplate");
         const clone = contentTemplate.content.cloneNode(true);
-        
-        clone.querySelector('.detail-matoa').textContent = tn.maToa;
-        clone.querySelector('.detail-tentoa').textContent = escapeHtml(tn.tenToa);
-        clone.querySelector('.detail-sotang').textContent = tn.soTang;
-        clone.querySelector('.detail-ngaybd').textContent = tn.ngayBD || 'N/A';
-        clone.querySelector('.detail-quanly').textContent = escapeHtml(tn.tenNguoiQuanLy || 'N/A');
-        clone.querySelector('.detail-sophong').textContent = (tn.rooms || []).length;
-        
+
+        clone.querySelector('.detail-buildingid').textContent = tn.buildingId;
+        clone.querySelector('.detail-buildingname').textContent = escapeHtml(tn.buildingName);
+        clone.querySelector('.detail-floorcount').textContent = tn.floorCount;
+        clone.querySelector('.detail-startdate').textContent = tn.startDate || 'N/A';
+        clone.querySelector('.detail-manager').textContent = escapeHtml(tn.managerName || 'N/A');
+        clone.querySelector('.detail-roomcount').textContent = (tn.rooms || []).length;
+
         const detailContent = document.getElementById("detailContent");
         detailContent.innerHTML = '';
         detailContent.appendChild(clone);
-        
+
         renderRoomsList();
-        
-        await loadAvailableRooms(currentRooms.map(r => r.maPhong));
-        
+
+        await loadAvailableRooms(currentRooms.map(r => r.roomId));
+
         const btnAddRoom = document.getElementById("btnAddRoom");
-        if (btnAddRoom) {
-            btnAddRoom.onclick = addRoom;
-        }
-        
+        if (btnAddRoom) btnAddRoom.onclick = addRoom;
+
         document.getElementById("detailPanel").style.display = "block";
         document.getElementById("detailPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
@@ -315,12 +296,12 @@ async function addRoom() {
         showError("Vui lòng chọn phòng để thêm");
         return;
     }
-    
+
     try {
         showLoading();
-        await api.post(`/toa-nha/${currentToaNha.maToa}/add-room/${roomId}`);
+        await api.post(`/toa-nha/${currentToaNha.buildingId}/add-room/${roomId}`);
         showSuccess("Đã thêm phòng vào tòa nhà!");
-        await viewDetail(currentToaNha.maToa);
+        await viewDetail(currentToaNha.buildingId);
         select.value = "";
     } catch (err) {
         showError("Lỗi: " + err.message);
@@ -331,12 +312,12 @@ async function addRoom() {
 
 async function removeRoom(roomId) {
     if (!confirm("Gỡ phòng này khỏi tòa nhà?")) return;
-    
+
     try {
         showLoading();
-        await api.delete(`/toa-nha/${currentToaNha.maToa}/remove-room/${roomId}`);
+        await api.delete(`/toa-nha/${currentToaNha.buildingId}/remove-room/${roomId}`);
         showSuccess("Đã gỡ phòng!");
-        await viewDetail(currentToaNha.maToa);
+        await viewDetail(currentToaNha.buildingId);
     } catch (err) {
         showError("Lỗi: " + err.message);
     } finally {

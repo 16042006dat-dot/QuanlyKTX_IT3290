@@ -18,15 +18,15 @@
             <div class="filter-bar">
                 <div class="filter-group">
                     <label>🔍 Mã NV:</label>
-                    <input type="number" id="searchMaNv" placeholder="Nhập mã nhân viên">
+                    <input type="number" id="searchStaffId" placeholder="Nhập mã nhân viên">
                 </div>
                 <div class="filter-group">
                     <label>🔍 Họ tên:</label>
-                    <input type="text" id="searchTen" placeholder="Nhập họ tên">
+                    <input type="text" id="searchName" placeholder="Nhập họ tên">
                 </div>
                 <div class="filter-group">
                     <label>📌 Chức vụ:</label>
-                    <select id="filterChucVu">
+                    <select id="filterPosition">
                         <option value="">-- Tất cả --</option>
                         <option value="Quản lý">Quản lý</option>
                         <option value="Nhân viên">Nhân viên</option>
@@ -42,11 +42,11 @@
                 <table class="nv-table">
                     <thead>
                         <tr>
-                            <th class="sortable" data-sort="maNv">Mã NV</th>
+                            <th class="sortable" data-sort="staffId">Mã NV</th>
                             <th class="sortable" data-sort="fullName">Họ tên</th>
-                            <th class="sortable" data-sort="chucVu">Chức vụ</th>
-                            <th class="sortable" data-sort="soNhanVienCapDuoi">Số NV cấp dưới</th>
-                            <th class="sortable" data-sort="soToaNhaQuanLy">Số tòa quản lý</th>
+                            <th class="sortable" data-sort="position">Chức vụ</th>
+                            <th>Số NV cấp dưới</th>
+                            <th>Số tòa quản lý</th>
                             <th style="text-align:center">Thao tác</th>
                         </tr>
                     </thead>
@@ -63,7 +63,6 @@
             </div>
         </div>
 
-        <!-- PANEL THÊM/SỬA NHÂN VIÊN -->
         <div id="nhanvienPanel" class="detail-panel" style="display: none;">
             <div class="detail-header">
                 <h3 id="panelTitle">➕ Thêm nhân viên mới</h3>
@@ -72,7 +71,7 @@
             <form id="nhanvienForm" class="edit-form">
                 <div class="form-group"><label>Họ tên</label><input type="text" id="fullName" required></div>
                 <div class="form-group"><label>Chức vụ</label>
-                    <select id="chucVu" required>
+                    <select id="position" required>
                         <option value="Nhân viên">Nhân viên</option>
                         <option value="Quản lý">Quản lý</option>
                         <option value="Bảo vệ">Bảo vệ</option>
@@ -80,11 +79,11 @@
                     </select>
                 </div>
                 <div class="form-group"><label>Cấp trên</label>
-                    <select id="maNguoiPhuTrach">
+                    <select id="supervisorId">
                         <option value="">-- Chọn cấp trên (không bắt buộc) --</option>
                     </select>
                 </div>
-                <div class="form-group"><label>Số điện thoại (cách nhau dấu phẩy)</label><input type="text" id="soDienThoais" placeholder="0123456789, 0987654321"></div>
+                <div class="form-group"><label>Số điện thoại (cách nhau dấu phẩy)</label><input type="text" id="phoneNumbers" placeholder="0123456789, 0987654321"></div>
                 <div class="form-actions">
                     <button type="button" id="btnCancelPanel" class="btn-cancel">Hủy</button>
                     <button type="submit" class="btn-save">Lưu</button>
@@ -92,7 +91,6 @@
             </form>
         </div>
 
-        <!-- PANEL CHI TIẾT NHÂN VIÊN -->
         <div id="detailPanel" class="detail-panel" style="display: none;">
             <div class="detail-header">
                 <h3 id="detailPanelTitle">📋 Chi tiết nhân viên</h3>
@@ -101,14 +99,13 @@
             <div id="detailContent"></div>
         </div>
 
-        <!-- TEMPLATE DÒNG BẢNG -->
         <template id="nhanvien-row-template">
             <tr style="border-bottom: 1px solid #eee">
-                <td style="padding:12px"><b class="nv-manv"></b></td>
+                <td style="padding:12px"><b class="nv-staffid"></b></td>
                 <td style="padding:12px" class="nv-fullname"></td>
-                <td style="padding:12px" class="nv-chucvu"></td>
-                <td style="padding:12px" class="nv-socapduoi"></td>
-                <td style="padding:12px" class="nv-sotoa"></td>
+                <td style="padding:12px" class="nv-position"></td>
+                <td style="padding:12px" class="nv-subordinatecount"></td>
+                <td style="padding:12px" class="nv-buildingcount"></td>
                 <td class="action-buttons">
                     <button class="btn-view-nv btn-view">👁️ Chi tiết</button>
                     <button class="btn-edit-nv btn-edit" style="display:none">✏️ Sửa</button>
@@ -116,25 +113,24 @@
                 </td>
              </tr>
         </template>
-        
-        <!-- TEMPLATE NỘI DUNG CHI TIẾT -->
+
         <template id="detailContentTemplate">
             <div class="detail-info">
-                <p><strong>Mã nhân viên:</strong> <span class="detail-manv"></span></p>
+                <p><strong>Mã nhân viên:</strong> <span class="detail-staffid"></span></p>
                 <p><strong>Họ tên:</strong> <span class="detail-fullname"></span></p>
-                <p><strong>Chức vụ:</strong> <span class="detail-chucvu"></span></p>
-                <p><strong>Cấp trên:</strong> <span class="detail-nguoiphutrach"></span></p>
-                <p><strong>Số điện thoại:</strong> <span class="detail-sdt"></span></p>
-                <p><strong>Số nhân viên cấp dưới:</strong> <span class="detail-socapduoi"></span></p>
-                <p><strong>Số tòa nhà quản lý:</strong> <span class="detail-sotoa"></span></p>
+                <p><strong>Chức vụ:</strong> <span class="detail-position"></span></p>
+                <p><strong>Cấp trên:</strong> <span class="detail-supervisor"></span></p>
+                <p><strong>Số điện thoại:</strong> <span class="detail-phones"></span></p>
+                <p><strong>Số nhân viên cấp dưới:</strong> <span class="detail-subordinatecount"></span></p>
+                <p><strong>Số tòa nhà quản lý:</strong> <span class="detail-buildingcount"></span></p>
             </div>
             <div class="subordinate-list">
                 <h4>📋 Nhân viên cấp dưới</h4>
                 <div class="subordinate-list-content"></div>
             </div>
-            <div class="toanha-list">
+            <div class="building-list">
                 <h4>🏢 Tòa nhà quản lý</h4>
-                <div class="toanha-list-content"></div>
+                <div class="building-list-content"></div>
             </div>
             <div class="action-section">
                 <h4>➕ Thêm cấp dưới</h4>
@@ -146,33 +142,31 @@
                 </div>
                 <h4>🏢 Thêm tòa nhà quản lý</h4>
                 <div style="display: flex; gap: 10px;">
-                    <select id="selectToaNha" style="flex:1; padding: 6px;">
+                    <select id="selectBuilding" style="flex:1; padding: 6px;">
                         <option value="">-- Chọn tòa nhà chưa có quản lý --</option>
                     </select>
-                    <button id="btnAddToaNha" class="btn-add">Thêm</button>
+                    <button id="btnAddBuilding" class="btn-add">Thêm</button>
                 </div>
             </div>
         </template>
-        
-        <!-- TEMPLATE DÒNG CẤP DƯỚI -->
-        <template id="capduoi-row-template">
+
+        <template id="subordinate-row-template">
             <tr style="border-bottom: 1px solid #eee">
-                <td style="padding:6px" class="cd-manv"></td>
-                <td style="padding:6px" class="cd-fullname"></td>
-                <td style="padding:6px" class="cd-chucvu"></td>
+                <td style="padding:6px" class="sub-staffid"></td>
+                <td style="padding:6px" class="sub-fullname"></td>
+                <td style="padding:6px" class="sub-position"></td>
                 <td style="text-align:center">
                     <button class="btn-remove-subordinate btn-remove" data-id="">❌</button>
                 </td>
              </tr>
         </template>
-        
-        <!-- TEMPLATE DÒNG TÒA NHÀ -->
-        <template id="toanha-row-template">
+
+        <template id="building-row-template">
             <tr style="border-bottom: 1px solid #eee">
-                <td style="padding:6px" class="tn-matoa"></td>
-                <td style="padding:6px" class="tn-tentoa"></td>
+                <td style="padding:6px" class="bld-buildingid"></td>
+                <td style="padding:6px" class="bld-buildingname"></td>
                 <td style="text-align:center">
-                    <button class="btn-remove-toanha btn-remove" data-id="">❌</button>
+                    <button class="btn-remove-building btn-remove" data-id="">❌</button>
                 </td>
              </tr>
         </template>

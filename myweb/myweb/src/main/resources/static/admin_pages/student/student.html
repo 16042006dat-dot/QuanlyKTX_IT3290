@@ -19,7 +19,7 @@
                 <div class="filter-row">
                     <div class="filter-group">
                         <label>🔢 MSSV:</label>
-                        <input type="text" id="searchMssv" placeholder="Nhập MSSV...">
+                        <input type="text" id="searchStudentId" placeholder="Nhập MSSV...">
                     </div>
                     <div class="filter-group">
                         <label>🔍 Tên:</label>
@@ -27,7 +27,7 @@
                     </div>
                     <div class="filter-group">
                         <label>🏠 Phòng:</label>
-                        <input type="number" id="searchIdRoom" placeholder="Mã phòng">
+                        <input type="number" id="searchRoomId" placeholder="Mã phòng">
                     </div>
                     <div class="filter-group">
                         <label>📚 Lớp:</label>
@@ -45,8 +45,8 @@
             <table class="student-table">
                 <thead>
                     <tr>
-                        <th class="sortable" data-sort="mssv">MSSV</th>
-                        <th class="sortable" data-sort="name">Tên</th>
+                        <th class="sortable" data-sort="studentId">MSSV</th>
+                        <th class="sortable" data-sort="fullName">Tên</th>
                         <th>Lớp</th>
                         <th>Phòng</th>
                         <th>Hành động</th>
@@ -63,23 +63,22 @@
             <span id="pageInfo" class="page-info">Trang 1</span>
             <button id="btnNextPage" class="page-btn">▶️</button>
         </div>
-        
-        <!-- PANEL THÊM SINH VIÊN -->
+
         <div id="addPanel" class="detail-panel" style="display: none;">
             <div class="detail-header">
                 <h3>➕ Thêm sinh viên mới</h3>
                 <button id="btnCloseAddPanel" class="btn-close-detail">✖️ Đóng</button>
             </div>
             <form id="addStudentForm" class="edit-form">
-                <div class="form-group"><label>Mã số sinh viên </label><input type="text" id="addMssv" required></div>
+                <div class="form-group"><label>Mã số sinh viên </label><input type="text" id="addStudentId" required></div>
                 <div class="form-group"><label>Họ tên </label><input type="text" id="addName" required></div>
                 <div class="form-group"><label>Lớp </label><input type="text" id="addClassName" required></div>
-                <div class="form-group"><label>Ngày sinh</label><input type="date" id="addUserDate"></div>
+                <div class="form-group"><label>Ngày sinh</label><input type="date" id="addBirthDate"></div>
                 <div class="form-group"><label>Giới tính</label>
-                    <select id="addUserGender"><option value="">-- Chọn --</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select>
+                    <select id="addGender"><option value="">-- Chọn --</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select>
                 </div>
-                <div class="form-group"><label>Địa chỉ</label><textarea id="addUserAddress" rows="2"></textarea></div>
-                <div class="form-group"><label>Số điện thoại</label><input type="tel" id="addSdt" placeholder="0123456789"></div>
+                <div class="form-group"><label>Địa chỉ</label><textarea id="addAddress" rows="2"></textarea></div>
+                <div class="form-group"><label>Số điện thoại</label><input type="tel" id="addPhone" placeholder="0123456789"></div>
                 <div class="form-group"><label>Email</label><input type="email" id="addEmail" placeholder="user@gmail.com"></div>
                 <div class="form-group">
                     <label>Mật khẩu (để trống = 123456)</label>
@@ -92,14 +91,12 @@
                 </div>
             </form>
         </div>
-        
-        <!-- PANEL CHI TIẾT (nội dung sẽ được clone từ template) -->
+
         <div id="detailPanel" class="detail-panel" style="display: none;"></div>
-        
-        <!-- TEMPLATE DÒNG BẢNG -->
+
         <template id="student-row-template">
             <tr style="border-bottom: 1px solid #eee">
-                <td style="padding:12px"><b class="student-mssv"></b></td>
+                <td style="padding:12px"><b class="student-id"></b></td>
                 <td style="padding:12px" class="student-name"></td>
                 <td style="padding:12px" class="student-class"></td>
                 <td style="padding:12px" class="student-room"></td>
@@ -109,8 +106,7 @@
                 </td>
              </tr>
         </template>
-        
-        <!-- TEMPLATE CHI TIẾT (VIEW MODE) -->
+
         <template id="detailViewTemplate">
             <div class="detail-header">
                 <h3>📋 Chi tiết sinh viên</h3>
@@ -121,7 +117,7 @@
                 </div>
             </div>
             <div class="detail-info">
-                <p><strong>Mã số sinh viên:</strong> <span class="view-mssv"></span></p>
+                <p><strong>Mã số sinh viên:</strong> <span class="view-studentid"></span></p>
                 <p><strong>Họ tên:</strong> <span class="view-name"></span></p>
                 <p><strong>Lớp:</strong> <span class="view-class"></span></p>
                 <p><strong>Ngày sinh:</strong> <span class="view-birth"></span></p>
@@ -140,15 +136,14 @@
                 </div>
             </div>
         </template>
-        
-        <!-- TEMPLATE SỬA THÔNG TIN (EDIT MODE) -->
+
         <template id="detailEditTemplate">
             <div class="detail-header">
                 <h3>✏️ Sửa thông tin sinh viên</h3>
                 <button class="btn-back-to-view btn-close-detail">← Quay lại</button>
             </div>
             <form class="edit-form" id="editInfoForm">
-                <div class="form-group"><label>Mã số sinh viên</label><input type="text" class="edit-mssv" disabled style="background:#f0f0f0"></div>
+                <div class="form-group"><label>Mã số sinh viên</label><input type="text" class="edit-studentid" disabled style="background:#f0f0f0"></div>
                 <div class="form-group"><label>Họ tên</label><input type="text" class="edit-name" required></div>
                 <div class="form-group"><label>Lớp</label><input type="text" class="edit-class" required></div>
                 <div class="form-group"><label>Ngày sinh</label><input type="date" class="edit-birth"></div>
@@ -165,8 +160,7 @@
                 <div class="form-actions"><button type="button" class="btn-cancel-edit btn-cancel">Hủy</button><button type="submit" class="btn-save">Lưu thay đổi</button></div>
             </form>
         </template>
-        
-        <!-- TEMPLATE ĐỔI MẬT KHẨU (CHANGE PASSWORD MODE) -->
+
         <template id="detailChangePwdTemplate">
             <div class="detail-header">
                 <h3>🔑 Đổi mật khẩu</h3>

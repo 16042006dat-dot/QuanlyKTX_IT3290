@@ -6,17 +6,16 @@ const isUserAdmin = isAdmin();
 let currentPage = 0;
 let pageSize = 10;
 let totalPages = 0;
-let sortBy = "maHopDong";
+let sortBy = "contractId";
 let sortDir = "asc";
 
-// Biến lọc
-let searchMaHopDong = "";
+let searchContractId = "";
 let searchStudentName = "";
-let searchStudentMssv = "";
-let searchRoomMaPhong = "";
-let searchTuNgay = "";
-let searchDenNgay = "";
-let filterTrangThai = "";
+let searchStudentId = "";
+let searchRoomId = "";
+let searchFromDate = "";
+let searchToDate = "";
+let filterStatus = "";
 
 let currentHopDong = null;
 
@@ -40,21 +39,20 @@ async function init() {
     }
 }
 
-// Hàm cập nhật tiền cọc theo giá phòng (x2)
-async function updateTienCocByRoom() {
+async function updateDepositByRoom() {
     const roomId = document.getElementById("selectRoom").value;
     if (!roomId) return;
-    
+
     try {
         const room = await api.get(`/rooms/${roomId}`);
-        const giaPhong = room.giaPhong || 0;
-        document.getElementById("tienCoc").value = giaPhong * 2;
+        const price = room.price || 0;
+        document.getElementById("deposit").value = price * 2;
     } catch (err) {
         console.error("Lỗi lấy giá phòng:", err);
     }
 }
 
-window.updateTienCocByRoom = updateTienCocByRoom;
+window.updateDepositByRoom = updateDepositByRoom;
 
 function initEvents() {
     if (isUserAdmin) {
@@ -65,29 +63,17 @@ function initEvents() {
         }
     }
 
-    // Tìm kiếm
     const searchBtn = document.getElementById("searchBtn");
-    if (searchBtn) {
-        searchBtn.onclick = performSearch;
-    }
+    if (searchBtn) searchBtn.onclick = performSearch;
 
-    // Xóa bộ lọc
     const btnClearFilter = document.getElementById("btnClearFilter");
-    if (btnClearFilter) {
-        btnClearFilter.onclick = clearFilter;
-    }
+    if (btnClearFilter) btnClearFilter.onclick = clearFilter;
 
-    // Phân trang
     const btnPrevPage = document.getElementById("btnPrevPage");
     const btnNextPage = document.getElementById("btnNextPage");
-    if (btnPrevPage) {
-        btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadData(); } };
-    }
-    if (btnNextPage) {
-        btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadData(); } };
-    }
+    if (btnPrevPage) btnPrevPage.onclick = () => { if (currentPage > 0) { currentPage--; loadData(); } };
+    if (btnNextPage) btnNextPage.onclick = () => { if (currentPage < totalPages - 1) { currentPage++; loadData(); } };
 
-    // Sắp xếp
     document.querySelectorAll(".sortable").forEach(th => {
         th.onclick = () => {
             const field = th.getAttribute("data-sort");
@@ -97,14 +83,13 @@ function initEvents() {
             loadData();
         };
     });
-    
-    // Panel events
+
     const btnClosePanel = document.getElementById("btnClosePanel");
     if (btnClosePanel) btnClosePanel.onclick = closePanel;
-    
+
     const btnCancelPanel = document.getElementById("btnCancelPanel");
     if (btnCancelPanel) btnCancelPanel.onclick = closePanel;
-    
+
     const form = document.getElementById("hopdongForm");
     if (form) form.onsubmit = saveHopDong;
 }
@@ -114,62 +99,60 @@ function openAddPanel() {
     currentHopDong = null;
     document.getElementById("panelTitle").innerText = "➕ Thêm hợp đồng mới";
     document.getElementById("hopdongForm").reset();
-    document.getElementById("maHopDong").disabled = false;
-    document.getElementById("tienCoc").readOnly = true;
+    document.getElementById("contractId").disabled = false;
+    document.getElementById("deposit").readOnly = true;
     document.getElementById("hopdongPanel").style.display = "block";
     loadSelectOptions();
-    
+
     const roomSelect = document.getElementById("selectRoom");
-    roomSelect.onchange = updateTienCocByRoom;
-    
+    roomSelect.onchange = updateDepositByRoom;
+
     document.getElementById("hopdongPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function openEditPanel(hopdong) {
     if (!isUserAdmin) { showError("Bạn không có quyền sửa hợp đồng"); return; }
     currentHopDong = hopdong;
-    document.getElementById("panelTitle").innerText = `✏️ Sửa hợp đồng #${hopdong.maHopDong}`;
-    document.getElementById("maHopDong").value = hopdong.maHopDong;
-    document.getElementById("maHopDong").disabled = true;
-    document.getElementById("ngayBatDau").value = hopdong.ngayBatDau;
-    document.getElementById("ngayKetThuc").value = hopdong.ngayKetThuc;
-    document.getElementById("tienCoc").value = hopdong.tienCoc;
-    document.getElementById("tienCoc").readOnly = true;
-    document.getElementById("trangThai").value = hopdong.trangThai;
+    document.getElementById("panelTitle").innerText = `✏️ Sửa hợp đồng #${hopdong.contractId}`;
+    document.getElementById("contractId").value = hopdong.contractId;
+    document.getElementById("contractId").disabled = true;
+    document.getElementById("startDate").value = hopdong.startDate;
+    document.getElementById("endDate").value = hopdong.endDate;
+    document.getElementById("deposit").value = hopdong.deposit;
+    document.getElementById("deposit").readOnly = true;
+    document.getElementById("status").value = hopdong.status;
     document.getElementById("hopdongPanel").style.display = "block";
-    
-    const currentStudent = hopdong.student ? { 
-        mssv: hopdong.student.mssv, 
-        name: hopdong.student.name 
-    } : (hopdong.studentMssv ? { 
-        mssv: hopdong.studentMssv, 
-        name: hopdong.studentName 
+
+    const currentStudent = hopdong.student ? {
+        studentId: hopdong.student.studentId,
+        fullName: hopdong.student.fullName
+    } : (hopdong.studentId ? {
+        studentId: hopdong.studentId,
+        fullName: hopdong.studentName
     } : null);
-    
-    // ⭐ TẠO currentRoom VỚI DỮ LIỆU TỪ hopdong
-    // Ưu tiên dùng dữ liệu từ hopdong.room nếu có
+
     let currentRoom = null;
     if (hopdong.room) {
         currentRoom = {
-            maPhong: hopdong.room.maPhong,
-            tenPhong: hopdong.room.tenPhong,
-            soLuongSinhVienHienTai: hopdong.room.soLuongSinhVienHienTai || 0,
-            sucChua: hopdong.room.sucChua || 0
+            roomId: hopdong.room.roomId,
+            roomName: hopdong.room.roomName,
+            currentStudentCount: hopdong.room.currentStudentCount || 0,
+            capacity: hopdong.room.capacity || 0
         };
-    } else if (hopdong.roomMaPhong) {
+    } else if (hopdong.roomId) {
         currentRoom = {
-            maPhong: hopdong.roomMaPhong,
-            tenPhong: hopdong.roomTenPhong || 'Phòng ' + hopdong.roomMaPhong,
-            soLuongSinhVienHienTai: 0,
-            sucChua: 0
+            roomId: hopdong.roomId,
+            roomName: hopdong.roomName || 'Phòng ' + hopdong.roomId,
+            currentStudentCount: 0,
+            capacity: 0
         };
     }
-    
-    loadSelectOptions(hopdong.studentMssv, hopdong.roomMaPhong, currentStudent, currentRoom);
-    
+
+    loadSelectOptions(hopdong.studentId, hopdong.roomId, currentStudent, currentRoom);
+
     const roomSelect = document.getElementById("selectRoom");
-    roomSelect.onchange = updateTienCocByRoom;
-    
+    roomSelect.onchange = updateDepositByRoom;
+
     document.getElementById("hopdongPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -181,67 +164,61 @@ function closePanel() {
 async function loadSelectOptions(selectedUserId = null, selectedRoomId = null, currentUser = null, currentRoom = null) {
     if (!isUserAdmin) return;
     try {
-        // Lấy danh sách sinh viên chưa có phòng
         let availableStudents = await api.get("/students/availableRooms/list");
-        
+
         let allStudents = [...availableStudents];
         if (currentUser) {
-            const exists = allStudents.some(s => s.mssv === currentUser.mssv);
+            const exists = allStudents.some(s => s.studentId === currentUser.studentId);
             if (!exists) {
                 allStudents.unshift(currentUser);
             }
         }
-        
-        // Lấy danh sách phòng từ /rooms/search (có đầy đủ thông tin)
+
         const roomsResponse = await api.getWithParams("/rooms/search", { page: 0, size: 100 });
         const rooms = roomsResponse.content || [];
-        
+
         const userSelect = document.getElementById("selectUser");
         const roomSelect = document.getElementById("selectRoom");
-        
-        // Tạo dropdown sinh viên
+
         let userOptions = '';
         if (currentUser) {
-            userOptions += `<option value="${escapeHtml(currentUser.mssv)}" selected style="background:#e8f4fd; font-weight:bold;">⭐ ${escapeHtml(currentUser.name)} (MSSV: ${escapeHtml(currentUser.mssv)}) - Hiện tại</option>`;
+            userOptions += `<option value="${escapeHtml(currentUser.studentId)}" selected style="background:#e8f4fd; font-weight:bold;">⭐ ${escapeHtml(currentUser.fullName)} (MSSV: ${escapeHtml(currentUser.studentId)}) - Hiện tại</option>`;
         }
-        
-        const otherStudents = allStudents.filter(s => !currentUser || s.mssv !== currentUser.mssv);
-        userOptions += otherStudents.map(u => `<option value="${escapeHtml(u.mssv)}">${escapeHtml(u.name)} (MSSV: ${escapeHtml(u.mssv)})</option>`).join('');
-        
-        // ⭐ TẠO DROPDOWN PHÒNG - LẤY DỮ LIỆU TỪ rooms (API response)
+
+        const otherStudents = allStudents.filter(s => !currentUser || s.studentId !== currentUser.studentId);
+        userOptions += otherStudents.map(u => `<option value="${escapeHtml(u.studentId)}">${escapeHtml(u.fullName)} (MSSV: ${escapeHtml(u.studentId)})</option>`).join('');
+
         let roomOptions = '';
-        
-        // Nếu có currentRoom, tìm trong rooms để lấy dữ liệu mới nhất
+
         let currentRoomData = currentRoom;
-        if (currentRoom && currentRoom.maPhong) {
-            const foundRoom = rooms.find(r => r.maPhong === currentRoom.maPhong);
+        if (currentRoom && currentRoom.roomId) {
+            const foundRoom = rooms.find(r => r.roomId === currentRoom.roomId);
             if (foundRoom) {
                 currentRoomData = foundRoom;
             }
         }
-        
-        if (currentRoomData && currentRoomData.maPhong) {
-            const soLuong = currentRoomData.soLuongSinhVienHienTai || 0;
-            const sucChua = currentRoomData.sucChua || 0;
-            roomOptions += `<option value="${currentRoomData.maPhong}" selected style="background:#e8f4fd; font-weight:bold;">🏠 ${escapeHtml(currentRoomData.tenPhong)} (ID: ${currentRoomData.maPhong}) (Số lượng: ${soLuong}/${sucChua}) - Hiện tại</option>`;
+
+        if (currentRoomData && currentRoomData.roomId) {
+            const cur = currentRoomData.currentStudentCount || 0;
+            const cap = currentRoomData.capacity || 0;
+            roomOptions += `<option value="${currentRoomData.roomId}" selected style="background:#e8f4fd; font-weight:bold;">🏠 ${escapeHtml(currentRoomData.roomName)} (ID: ${currentRoomData.roomId}) (Số lượng: ${cur}/${cap}) - Hiện tại</option>`;
         }
-        
-        // ⭐ THÊM CÁC PHÒNG KHÁC (KHÔNG BAO GỒM PHÒNG HIỆN TẠI)
-        const otherRooms = rooms.filter(r => !currentRoomData || r.maPhong !== currentRoomData.maPhong);
+
+        const otherRooms = rooms.filter(r => !currentRoomData || r.roomId !== currentRoomData.roomId);
         roomOptions += otherRooms.map(r => {
-            const soLuong = r.soLuongSinhVienHienTai || 0;
-            const sucChua = r.sucChua || 0;
-            const isFull = soLuong >= sucChua;
-            const trangThaiText = isFull ? '🔴 Đã đầy' : `🟢 Còn ${sucChua - soLuong} chỗ`;
-            return `<option value="${r.maPhong}" ${isFull ? 'disabled style="color:#999; background:#f0f0f0"' : ''}>${escapeHtml(r.tenPhong)} (ID: ${r.maPhong}) (Số lượng: ${soLuong}/${sucChua}) - ${trangThaiText}</option>`;
+            const cur = r.currentStudentCount || 0;
+            const cap = r.capacity || 0;
+            const isFull = cur >= cap;
+            const statusText = isFull ? '🔴 Đã đầy' : `🟢 Còn ${cap - cur} chỗ`;
+            return `<option value="${r.roomId}" ${isFull ? 'disabled style="color:#999; background:#f0f0f0"' : ''}>${escapeHtml(r.roomName)} (ID: ${r.roomId}) (Số lượng: ${cur}/${cap}) - ${statusText}</option>`;
         }).join('');
-        
+
         userSelect.innerHTML = '<option value="">-- Chọn sinh viên --</option>' + userOptions;
         roomSelect.innerHTML = '<option value="">-- Chọn phòng --</option>' + roomOptions;
-        
+
         if (selectedUserId && !currentUser) userSelect.value = selectedUserId;
         if (selectedRoomId && !currentRoomData) roomSelect.value = selectedRoomId;
-        
+
     } catch (err) {
         console.error("Lỗi load options:", err);
     }
@@ -249,26 +226,26 @@ async function loadSelectOptions(selectedUserId = null, selectedRoomId = null, c
 
 async function saveHopDong(e) {
     e.preventDefault();
-    
+
     const formData = {
-        maHopDong: Number(document.getElementById("maHopDong").value),
-        ngayBatDau: document.getElementById("ngayBatDau").value,
-        ngayKetThuc: document.getElementById("ngayKetThuc").value,
-        tienCoc: Number(document.getElementById("tienCoc").value),
-        trangThai: document.getElementById("trangThai").value,
-        studentMssv: document.getElementById("selectUser").value,
-        roomMaPhong: Number(document.getElementById("selectRoom").value)
+        contractId: Number(document.getElementById("contractId").value),
+        startDate: document.getElementById("startDate").value,
+        endDate: document.getElementById("endDate").value,
+        deposit: Number(document.getElementById("deposit").value),
+        status: document.getElementById("status").value,
+        studentId: document.getElementById("selectUser").value,
+        roomId: Number(document.getElementById("selectRoom").value)
     };
-    
-    if (!formData.maHopDong || !formData.studentMssv || !formData.roomMaPhong) {
+
+    if (!formData.contractId || !formData.studentId || !formData.roomId) {
         showError("Vui lòng điền đầy đủ thông tin");
         return;
     }
-    
+
     try {
         showLoading();
         if (currentHopDong) {
-            await api.put(`/hop-dong/${currentHopDong.maHopDong}`, formData);
+            await api.put(`/hop-dong/${currentHopDong.contractId}`, formData);
             showSuccess("Cập nhật hợp đồng thành công!");
         } else {
             await api.post("/hop-dong", formData);
@@ -286,22 +263,22 @@ async function saveHopDong(e) {
 async function loadData() {
     try {
         showLoading();
-        searchMaHopDong = document.getElementById("searchMaHopDong")?.value || "";
+        searchContractId = document.getElementById("searchContractId")?.value || "";
         searchStudentName = document.getElementById("searchStudentName")?.value || "";
-        searchStudentMssv = document.getElementById("searchStudentMssv")?.value || "";
-        searchRoomMaPhong = document.getElementById("searchRoomMaPhong")?.value || "";
-        searchTuNgay = document.getElementById("searchTuNgay")?.value || "";
-        searchDenNgay = document.getElementById("searchDenNgay")?.value || "";
-        filterTrangThai = document.getElementById("filterTrangThai")?.value || "";
+        searchStudentId = document.getElementById("searchStudentId")?.value || "";
+        searchRoomId = document.getElementById("searchRoomId")?.value || "";
+        searchFromDate = document.getElementById("searchFromDate")?.value || "";
+        searchToDate = document.getElementById("searchToDate")?.value || "";
+        filterStatus = document.getElementById("filterStatus")?.value || "";
 
         const params = { page: currentPage, size: pageSize, sortBy, sortDir };
-        if (searchMaHopDong) params.searchMaHopDong = parseInt(searchMaHopDong);
+        if (searchContractId) params.searchContractId = parseInt(searchContractId);
         if (searchStudentName) params.searchStudentName = searchStudentName;
-        if (searchStudentMssv) params.searchStudentMssv = searchStudentMssv;
-        if (searchRoomMaPhong) params.searchRoomMaPhong = parseInt(searchRoomMaPhong);
-        if (searchTuNgay) params.searchStartDate = searchTuNgay;
-        if (searchDenNgay) params.searchEndDate = searchDenNgay;
-        if (filterTrangThai) params.trangThai = filterTrangThai;
+        if (searchStudentId) params.searchStudentId = searchStudentId;
+        if (searchRoomId) params.searchRoomId = parseInt(searchRoomId);
+        if (searchFromDate) params.searchStartDate = searchFromDate;
+        if (searchToDate) params.searchEndDate = searchToDate;
+        if (filterStatus) params.status = filterStatus;
 
         const response = await api.getWithParams("/hop-dong/search", params);
         const data = response.content || [];
@@ -322,22 +299,22 @@ async function loadData() {
         tbody.innerHTML = "";
         data.forEach(hd => {
             const row = rowTemplate.content.cloneNode(true);
-            row.querySelector(".hd-mahopdong").textContent = hd.maHopDong;
+            row.querySelector(".hd-contractid").textContent = hd.contractId;
             row.querySelector(".hd-studentname").textContent = escapeHtml(hd.studentName || 'N/A');
-            row.querySelector(".hd-studentmssv").textContent = escapeHtml(hd.studentMssv || 'N/A');
-            row.querySelector(".hd-roommaphong").textContent = hd.roomMaPhong || 'N/A';
-            row.querySelector(".hd-ngaybatdau").textContent = hd.ngayBatDau || '';
-            row.querySelector(".hd-ngayketthuc").textContent = hd.ngayKetThuc || '';
-            row.querySelector(".hd-tiencoc").textContent = (hd.tienCoc || 0).toLocaleString('vi-VN') + ' VNĐ';
-            const isActive = hd.trangThai === 'Hiệu lực';
-            row.querySelector(".hd-trangthai").innerHTML = `<span style="background:${isActive ? '#28a745' : '#ffc107'}; color:white; padding:4px 8px; border-radius:4px">${escapeHtml(hd.trangThai || 'Chưa rõ')}</span>`;
-            
+            row.querySelector(".hd-studentid").textContent = escapeHtml(hd.studentId || 'N/A');
+            row.querySelector(".hd-roomid").textContent = hd.roomId || 'N/A';
+            row.querySelector(".hd-startdate").textContent = hd.startDate || '';
+            row.querySelector(".hd-enddate").textContent = hd.endDate || '';
+            row.querySelector(".hd-deposit").textContent = (hd.deposit || 0).toLocaleString('vi-VN') + ' VNĐ';
+            const isActive = hd.status === 'ACTIVE' || hd.status === 'Hiệu lực';
+            row.querySelector(".hd-status").innerHTML = `<span style="background:${isActive ? '#28a745' : '#ffc107'}; color:white; padding:4px 8px; border-radius:4px">${escapeHtml(hd.status || 'Chưa rõ')}</span>`;
+
             const btnEdit = row.querySelector(".btn-edit-hd");
             const btnDelete = row.querySelector(".btn-delete-hd");
             btnEdit.onclick = () => openEditPanel(hd);
             if (isUserAdmin) {
                 btnDelete.style.display = "inline-block";
-                btnDelete.onclick = () => deleteHopDong(hd.maHopDong);
+                btnDelete.onclick = () => deleteHopDong(hd.contractId);
             }
             tbody.appendChild(row);
         });
@@ -348,19 +325,19 @@ async function loadData() {
     }
 }
 
-async function performSearch() { 
-    currentPage = 0; 
-    await loadData(); 
+async function performSearch() {
+    currentPage = 0;
+    await loadData();
 }
 
 function clearFilter() {
-    document.getElementById("searchMaHopDong").value = "";
+    document.getElementById("searchContractId").value = "";
     document.getElementById("searchStudentName").value = "";
-    document.getElementById("searchStudentMssv").value = "";
-    document.getElementById("searchRoomMaPhong").value = "";
-    document.getElementById("searchTuNgay").value = "";
-    document.getElementById("searchDenNgay").value = "";
-    document.getElementById("filterTrangThai").value = "";
+    document.getElementById("searchStudentId").value = "";
+    document.getElementById("searchRoomId").value = "";
+    document.getElementById("searchFromDate").value = "";
+    document.getElementById("searchToDate").value = "";
+    document.getElementById("filterStatus").value = "";
     currentPage = 0;
     loadData();
 }

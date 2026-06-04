@@ -15,7 +15,6 @@
                 <button id="btnOpenAdd" class="btn-primary" style="display:none;">➕ Thêm phụ huynh</button>
             </div>
 
-            <!-- Thanh tìm kiếm & filter -->
             <div class="filter-bar">
                 <div class="filter-group">
                     <label>🔍 Tên phụ huynh:</label>
@@ -23,7 +22,7 @@
                 </div>
                 <div class="filter-group">
                     <label>🎓 MSSV con:</label>
-                    <input type="text" id="searchStudentMssv" placeholder="Mã số sinh viên">
+                    <input type="text" id="searchStudentId" placeholder="Mã số sinh viên">
                 </div>
                 <div class="filter-group">
                     <label>👤 Tên con:</label>
@@ -36,7 +35,7 @@
                 <table class="ph-table">
                     <thead>
                         <tr>
-                            <th class="sortable" data-sort="maPh">Mã PH</th>
+                            <th class="sortable" data-sort="parentId">Mã PH</th>
                             <th class="sortable" data-sort="fullName">Họ tên</th>
                             <th style="text-align:center">Thao tác</th>
                         </tr>
@@ -47,7 +46,6 @@
                 </table>
             </div>
 
-            <!-- Phân trang -->
             <div class="pagination">
                 <button id="btnPrevPage" class="page-btn">← Trang trước</button>
                 <span id="pageInfo" class="page-info">Trang 1</span>
@@ -55,18 +53,17 @@
             </div>
         </div>
 
-        <!-- Modal Thêm/Sửa Phụ huynh -->
         <div id="phPanel" class="detail-panel" style="display:none; margin-top: 20px;">
             <div class="panel-header">
                 <h3 id="modalTitle">Thông tin phụ huynh</h3>
                 <button class="btn-close-detail" type="button" onclick="window.closeModal()">✖️</button>
             </div>
             <form id="phForm" class="form-flex">
-                <input type="number" id="maPh" class="input-field" placeholder="Mã phụ huynh" required>
+                <input type="number" id="parentId" class="input-field" placeholder="Mã phụ huynh" required>
                 <input type="text" id="fullName" class="input-field" placeholder="Họ tên phụ huynh" required>
-                <input type="text" id="diaChi" class="input-field" placeholder="Địa chỉ">
-                <input type="text" id="ngheNghiep" class="input-field" placeholder="Nghề nghiệp">
-                <input type="text" id="soDienThoais" class="input-field" placeholder="SĐT (cách nhau dấu phẩy)">
+                <input type="text" id="address" class="input-field" placeholder="Địa chỉ">
+                <input type="text" id="occupation" class="input-field" placeholder="Nghề nghiệp">
+                <input type="text" id="phoneNumbers" class="input-field" placeholder="SĐT (cách nhau dấu phẩy)">
                 <div class="form-actions">
                     <button type="button" onclick="window.closeModal()" class="btn-cancel">Hủy</button>
                     <button type="submit" class="btn-primary">Lưu</button>
