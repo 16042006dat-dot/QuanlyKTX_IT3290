@@ -36,14 +36,13 @@
         }
         .revenue-stats {
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             margin-top: 20px;
             padding-top: 16px;
             border-top: 1px solid #eef2ff;
         }
         .revenue-stat-item {
             text-align: center;
-            flex: 1;
         }
         .revenue-stat-label {
             font-size: 12px;
@@ -51,14 +50,9 @@
             margin-bottom: 4px;
         }
         .revenue-stat-value {
-            font-size: 18px;
+            font-size: 22px;
             font-weight: 700;
-        }
-        .revenue-stat-value.income {
             color: #10b981;
-        }
-        .revenue-stat-value.expense {
-            color: #ef4444;
         }
         .chart-container {
             position: relative;
@@ -84,7 +78,7 @@
     <script type="module">
         import { checkAuth, renderLayout, logout, getUsername } from "./js/layout.js";
         import { dashboardAPI } from "./js/dashboard-api.js";
-        
+
         window.handleLogout = logout;
         checkAuth();
         renderLayout("Dashboard Quản lý KTX");
@@ -94,29 +88,14 @@
             return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
         };
 
-        // Lấy 6 tháng gần nhất
-        const getLast6Months = () => {
-            const months = [];
-            const now = new Date();
-            for (let i = 5; i >= 0; i--) {
-                const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-                months.push({
-                    month: date.getMonth() + 1,
-                    year: date.getFullYear(),
-                    name: `Thg ${date.getMonth() + 1}`
-                });
-            }
-            return months;
-        };
-
         let revenueChart = null;
 
-        function renderLineChart(labels, revenueData, chiPhiData) {
+        function renderLineChart(labels, revenueData) {
             const ctx = document.getElementById('revenueChartCanvas')?.getContext('2d');
             if (!ctx) return;
-            
+
             if (revenueChart) revenueChart.destroy();
-            
+
             revenueChart = new Chart(ctx, {
                 type: 'line',
                 data: {
@@ -126,25 +105,11 @@
                             label: 'Doanh thu',
                             data: revenueData,
                             borderColor: '#10b981',
-                            backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                            backgroundColor: 'rgba(16, 185, 129, 0.08)',
                             borderWidth: 3,
                             fill: true,
                             tension: 0.3,
                             pointBackgroundColor: '#10b981',
-                            pointBorderColor: '#fff',
-                            pointBorderWidth: 2,
-                            pointRadius: 5,
-                            pointHoverRadius: 7,
-                        },
-                        {
-                            label: 'Chi phí',
-                            data: chiPhiData,
-                            borderColor: '#ef4444',
-                            backgroundColor: 'rgba(239, 68, 68, 0.05)',
-                            borderWidth: 3,
-                            fill: true,
-                            tension: 0.3,
-                            pointBackgroundColor: '#ef4444',
                             pointBorderColor: '#fff',
                             pointBorderWidth: 2,
                             pointRadius: 5,
@@ -178,15 +143,13 @@
             });
         }
 
-        async function renderDashboardContent(stats) {
+        function renderDashboardContent(stats, monthly) {
             const contentDiv = document.getElementById("app-content");
             if (!contentDiv) return;
 
-            const last6Months = getLast6Months();
-            const labels = last6Months.map(m => m.name);
-            const revenueData = stats.monthlyRevenue.map(m => m.revenue);
-            const chiPhiData = stats.monthlyChiPhi.map(c => c.chiPhi);
-            
+            const labels = monthly.map(m => `Thg ${m.month}`);
+            const revenueData = monthly.map(m => m.revenue);
+
             contentDiv.innerHTML = `
                 <div style="max-width: 1400px; margin: 0 auto;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
@@ -223,17 +186,17 @@
                         </div>
                         <div class="stat-card">
                             <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-                                <span class="stat-label">💰 Lợi nhuận</span>
+                                <span class="stat-label">💰 Tổng doanh thu</span>
                                 <span>💵</span>
                             </div>
-                            <div class="stat-number">${formatCurrency(stats.profit)}</div>
-                            <div class="trend-up">📅 Doanh thu - Chi phí</div>
+                            <div class="stat-number">${formatCurrency(stats.totalRevenue)}</div>
+                            <div class="trend-up">📅 Phiếu thu đã thanh toán</div>
                         </div>
                     </div>
 
                     <div style="background: white; border-radius: 24px; padding: 24px; margin-bottom: 28px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
-                            <h3 style="font-size: 18px; font-weight: 600;">📈 Doanh thu & Chi phí theo tháng</h3>
+                            <h3 style="font-size: 18px; font-weight: 600;">📈 Doanh thu theo tháng</h3>
                             <span style="background: #f1f5f9; padding: 6px 14px; border-radius: 20px; font-size: 13px;">6 tháng gần nhất</span>
                         </div>
                         <div class="chart-container">
@@ -241,16 +204,8 @@
                         </div>
                         <div class="revenue-stats">
                             <div class="revenue-stat-item">
-                                <div class="revenue-stat-label">💰 Tổng doanh thu</div>
-                                <div class="revenue-stat-value income">${formatCurrency(stats.totalRevenue)}</div>
-                            </div>
-                            <div class="revenue-stat-item">
-                                <div class="revenue-stat-label">📉 Tổng chi phí</div>
-                                <div class="revenue-stat-value expense">${formatCurrency(stats.totalChiPhi)}</div>
-                            </div>
-                            <div class="revenue-stat-item">
-                                <div class="revenue-stat-label">📊 Lợi nhuận ròng</div>
-                                <div class="revenue-stat-value income">${formatCurrency(stats.profit)}</div>
+                                <div class="revenue-stat-label">💰 Tổng doanh thu (toàn bộ)</div>
+                                <div class="revenue-stat-value">${formatCurrency(stats.totalRevenue)}</div>
                             </div>
                         </div>
                     </div>
@@ -281,49 +236,22 @@
                     </div>
                 </div>
             `;
-            
-            setTimeout(() => renderLineChart(labels, revenueData, chiPhiData), 100);
+
+            setTimeout(() => renderLineChart(labels, revenueData), 100);
         }
 
         async function loadDashboardStats() {
             try {
-                // Gọi song song các API
-                const [rooms, totalStudents, contracts, bills, chiPhiList] = await Promise.all([
-                    dashboardAPI.getAllRooms(),
-                    dashboardAPI.getTotalStudents(),
-                    dashboardAPI.getAllContracts(),
-                    dashboardAPI.getAllBills(),
-                    dashboardAPI.getAllChiPhi()
+                const [stats, monthly] = await Promise.all([
+                    dashboardAPI.getStats(),
+                    dashboardAPI.getMonthlyRevenue(6)
                 ]);
-                
-                const last6Months = getLast6Months();
-                
-                // Tính toán thống kê
-                const activeRooms = dashboardAPI.getActiveRooms(contracts);
-                const activeContracts = dashboardAPI.getActiveContracts(contracts);
-                const totalRevenue = dashboardAPI.getTotalRevenue(bills);
-                const pendingBills = dashboardAPI.getPendingBills(bills);
-                const totalChiPhi = chiPhiList.reduce((sum, cp) => sum + (cp.soTien || 0), 0);
-                const monthlyRevenue = dashboardAPI.getMonthlyRevenue(bills, last6Months);
-                const monthlyChiPhi = dashboardAPI.getMonthlyChiPhi(chiPhiList, last6Months);
-                
-                const stats = {
-                    activeRooms: activeRooms,
-                    totalStudents: totalStudents,
-                    totalBills: bills.length,
-                    pendingBills: pendingBills,
-                    totalRevenue: totalRevenue,
-                    totalChiPhi: totalChiPhi,
-                    profit: totalRevenue - totalChiPhi,
-                    activeContracts: activeContracts,
-                    totalRooms: rooms.length,
-                    emptyRooms: rooms.length - activeRooms,
-                    monthlyRevenue: monthlyRevenue,
-                    monthlyChiPhi: monthlyChiPhi
-                };
-                
-                await renderDashboardContent(stats);
-                
+
+                if (!stats) {
+                    throw new Error("Không nhận được dữ liệu thống kê");
+                }
+
+                renderDashboardContent(stats, monthly || []);
             } catch (error) {
                 console.error("Lỗi tải dashboard:", error);
                 const contentDiv = document.getElementById("app-content");
