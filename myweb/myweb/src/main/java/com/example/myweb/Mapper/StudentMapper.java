@@ -10,8 +10,10 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface StudentMapper {
 
-    // ⭐ THÊM mapping tenPhong
     @Mapping(target = "maPhong", source = "room.maPhong")
+    @Mapping(target = "tenPhong", source = "room.tenPhong")
+    @Mapping(target = "maPhuHuynh", source = "phuHuynh.maPh")
+    @Mapping(target = "tenPhuHuynh", source = "phuHuynh.fullName")
     StudentSummaryDTO toSummaryDTO(Student student);
 
     @Mapping(target = "maPhong", source = "room.maPhong")
