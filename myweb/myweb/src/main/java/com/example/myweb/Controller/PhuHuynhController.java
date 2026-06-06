@@ -19,7 +19,7 @@ public class PhuHuynhController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Page<PhuHuynhSummaryDTO> search(
             @RequestParam(required = false) String searchFullName,
             @RequestParam(required = false) String studentId,
@@ -42,7 +42,7 @@ public class PhuHuynhController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Page<PhuHuynhSummaryDTO> getAll(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
@@ -59,7 +59,7 @@ public class PhuHuynhController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public PhuHuynhDetailDTO getById(@PathVariable Integer id) {
         return phuHuynhService.getDetail(id);
     }

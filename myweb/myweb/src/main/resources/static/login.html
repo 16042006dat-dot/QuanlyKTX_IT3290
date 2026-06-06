@@ -105,7 +105,14 @@
                 if (data && (data.token || data.accessToken)) {
                     api.setToken(data.token || data.accessToken, data.role);
                     localStorage.setItem("username", data.username || user);
-                    window.location.replace("index.html");
+
+                    // Nhân viên bảo vệ/vệ sinh/bảo dưỡng -> thẳng tới trang phản hồi
+                    const role = (data.role || "").replace(/^ROLE_/, "").toUpperCase();
+                    const feedbackRoles = ["BAOVE", "VESINH", "BAODUONG"];
+                    const dest = feedbackRoles.includes(role)
+                        ? "/staff_pages/phanhoi/phanhoi_staff.html"
+                        : "/index.html";
+                    window.location.replace(dest);
                 }
             } catch (err) {
                 alert("Lỗi đăng nhập: " + err.message);

@@ -22,7 +22,7 @@ public class PhieuThuController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'THUNGAN', 'USER')")
     public Page<PhieuThuSummaryDTO> search(
             @RequestParam(required = false) Integer receiptId,
             @RequestParam(required = false) String status,
@@ -57,7 +57,7 @@ public class PhieuThuController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'THUNGAN', 'USER')")
     public Page<PhieuThuSummaryDTO> getAll(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
@@ -74,13 +74,13 @@ public class PhieuThuController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'THUNGAN', 'USER')")
     public PhieuThuDetailDTO getById(@PathVariable Integer id) {
         return phieuThuService.getDetail(id);
     }
 
     @PostMapping("/{id}/pay")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'THUNGAN', 'USER')")
     public PhieuThuDetailDTO pay(@PathVariable Integer id) {
         return phieuThuService.pay(id);
     }

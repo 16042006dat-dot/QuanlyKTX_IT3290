@@ -1,8 +1,11 @@
 package com.example.myweb.Service;
 
+import com.example.myweb.Entity.Account;
 import com.example.myweb.Entity.HopDong;
+import com.example.myweb.Entity.NhanVien;
 import com.example.myweb.Entity.Room;
 import com.example.myweb.Entity.Student;
+import com.example.myweb.Entity.ToaNha;
 import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
 import com.example.myweb.Mapper.HopDongMapper;
@@ -17,6 +20,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,15 +31,32 @@ public class HopDongService {
     private final StudentRepository studentRepo;
     private final RoomRepository roomRepo;
     private final HopDongMapper mapper;
+    private final AccountRepository accountRepo;
 
     public HopDongService(HopDongRepository repo,
                           StudentRepository studentRepo,
                           RoomRepository roomRepo,
-                          HopDongMapper mapper) {
+                          HopDongMapper mapper,
+                          AccountRepository accountRepo) {
         this.repo = repo;
         this.studentRepo = studentRepo;
         this.roomRepo = roomRepo;
         this.mapper = mapper;
+        this.accountRepo = accountRepo;
+    }
+
+    // QUANLY: danh sách buildingId quản lý (có thể rỗng); không phải QUANLY -> null (không giới hạn)
+    private List<Integer> quanLyBuildingIds() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return null;
+        boolean isQuanLy = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
+        if (!isQuanLy) return null;
+        NhanVien staff = accountRepo.findById(auth.getName())
+                .map(Account::getStaff).orElse(null);
+        if (staff == null || staff.getBuildings() == null) return Collections.emptyList();
+        return staff.getBuildings().stream()
+                .map(ToaNha::getBuildingId).collect(Collectors.toList());
     }
 
     private String mapSortField(String sortBy) {
@@ -71,13 +92,33 @@ public class HopDongService {
         if (isAdmin) {
             list = repo.findAll();
         } else {
-            list = repo.findByStudent_StudentId(username);
+            List<Integer> buildingIds = quanLyBuildingIds();
+            if (buildingIds != null) {
+                // QUANLY: hợp đồng thuộc các tòa mình quản lý
+                list = repo.findAll().stream()
+                        .filter(hd -> hd.getRoom() != null && hd.getRoom().getBuilding() != null
+                                && buildingIds.contains(hd.getRoom().getBuilding().getBuildingId()))
+                        .collect(Collectors.toList());
+            } else {
+                list = repo.findByStudent_StudentId(username);
+            }
         }
         return list.stream().map(mapper::toSummaryDTO).collect(Collectors.toList());
     }
 
     public Page<HopDongSummaryDTO> searchAndFilter(HopDongFilterDTO filterDTO) {
         Specification<HopDong> spec = HopDongSpecification.filter(filterDTO);
+
+        // Quản lý chỉ thấy hợp đồng thuộc tòa mình quản lý
+        List<Integer> buildingIds = quanLyBuildingIds();
+        if (buildingIds != null) {
+            if (buildingIds.isEmpty()) {
+                return Page.empty(PageRequest.of(filterDTO.getPage(), filterDTO.getSize()));
+            }
+            Specification<HopDong> buildingSpec = (root, query, cb) ->
+                    root.get("room").get("building").get("buildingId").in(buildingIds);
+            spec = spec == null ? buildingSpec : spec.and(buildingSpec);
+        }
 
         String sortBy = mapSortField(filterDTO.getSortBy());
 

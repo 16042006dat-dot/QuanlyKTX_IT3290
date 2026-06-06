@@ -1,19 +1,26 @@
 package com.example.myweb.Service;
 
+import com.example.myweb.Entity.Account;
+import com.example.myweb.Entity.NhanVien;
 import com.example.myweb.Entity.Room;
 import com.example.myweb.Entity.Student;
+import com.example.myweb.Entity.ToaNha;
 import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
 import com.example.myweb.Mapper.RoomMapper;
 import com.example.myweb.Repository.*;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Sort;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -24,15 +31,33 @@ public class RoomService {
     private final StudentRepository studentRepo;
     private final HopDongRepository hopRepo;
     private final RoomMapper roomMapper;
+    private final AccountRepository accountRepo;
 
     public RoomService(RoomRepository repo,
                        StudentRepository studentRepo,
                        HopDongRepository hopRepo,
-                       RoomMapper roomMapper) {
+                       RoomMapper roomMapper,
+                       AccountRepository accountRepo) {
         this.repo = repo;
         this.studentRepo = studentRepo;
         this.hopRepo = hopRepo;
         this.roomMapper = roomMapper;
+        this.accountRepo = accountRepo;
+    }
+
+    // Nếu người dùng là QUANLY: trả về danh sách buildingId họ quản lý (có thể rỗng).
+    // Nếu không phải QUANLY (vd admin): trả về null = không giới hạn theo tòa.
+    private List<Integer> quanLyBuildingIds() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return null;
+        boolean isQuanLy = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
+        if (!isQuanLy) return null;
+        NhanVien staff = accountRepo.findById(auth.getName())
+                .map(Account::getStaff).orElse(null);
+        if (staff == null || staff.getBuildings() == null) return Collections.emptyList();
+        return staff.getBuildings().stream()
+                .map(ToaNha::getBuildingId).collect(Collectors.toList());
     }
 
     private String mapSortField(String sortBy) {
@@ -57,13 +82,27 @@ public class RoomService {
     }
 
     public List<RoomSummaryDTO> getAllSummaries() {
+        List<Integer> buildingIds = quanLyBuildingIds();
         return repo.findAll().stream()
+                .filter(room -> buildingIds == null
+                        || (room.getBuilding() != null && buildingIds.contains(room.getBuilding().getBuildingId())))
                 .map(roomMapper::toSummaryDTO)
                 .collect(Collectors.toList());
     }
 
     public Page<RoomSummaryDTO> searchAndFilter(RoomFilterDTO filterDTO) {
         Specification<Room> spec = RoomSpecification.filter(filterDTO);
+
+        // Quản lý chỉ thấy phòng thuộc tòa mình quản lý
+        List<Integer> buildingIds = quanLyBuildingIds();
+        if (buildingIds != null) {
+            if (buildingIds.isEmpty()) {
+                return Page.empty(PageRequest.of(filterDTO.getPage(), filterDTO.getSize()));
+            }
+            Specification<Room> buildingSpec = (root, query, cb) ->
+                    root.get("building").get("buildingId").in(buildingIds);
+            spec = spec == null ? buildingSpec : spec.and(buildingSpec);
+        }
 
         String sortBy = mapSortField(filterDTO.getSortBy());
 

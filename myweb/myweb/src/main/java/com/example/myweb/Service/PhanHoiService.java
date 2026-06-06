@@ -1,0 +1,157 @@
+package com.example.myweb.Service;
+
+import com.example.myweb.DTO.PhanHoiCreateDTO;
+import com.example.myweb.DTO.PhanHoiDTO;
+import com.example.myweb.Entity.PhanHoi;
+import com.example.myweb.Entity.Student;
+import com.example.myweb.Exception.AppException;
+import com.example.myweb.Repository.PhanHoiRepository;
+import com.example.myweb.Repository.StudentRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class PhanHoiService {
+
+    private final PhanHoiRepository phanHoiRepository;
+    private final StudentRepository studentRepository;
+
+    public PhanHoiService(PhanHoiRepository phanHoiRepository, StudentRepository studentRepository) {
+        this.phanHoiRepository = phanHoiRepository;
+        this.studentRepository = studentRepository;
+    }
+
+    private boolean isAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    // Vai trò hiện tại không có tiền tố ROLE_ (vd ADMIN, BAOVE, VESINH...)
+    private String getCurrentRole() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return null;
+        return auth.getAuthorities().stream()
+                .map(a -> a.getAuthority())
+                .filter(a -> a.startsWith("ROLE_"))
+                .map(a -> a.substring(5))
+                .findFirst().orElse(null);
+    }
+
+    // Bản đồ vai trò nhân viên -> loại phản hồi họ phụ trách
+    private String categoryOfRole(String role) {
+        if (role == null) return null;
+        switch (role) {
+            case "BAOVE":    return "An ninh";
+            case "VESINH":   return "Vệ sinh";
+            case "BAODUONG": return "CSVC";
+            default:          return null;
+        }
+    }
+
+    private String getCurrentUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return "anonymous";
+        return auth.getName();
+    }
+
+    private PhanHoiDTO toDTO(PhanHoi phanHoi) {
+        PhanHoiDTO dto = new PhanHoiDTO();
+        dto.setFeedbackId(phanHoi.getFeedbackId());
+        dto.setCategory(phanHoi.getCategory());
+        dto.setContent(phanHoi.getContent());
+        dto.setStatus(phanHoi.getStatus());
+        dto.setCreatedAt(phanHoi.getCreatedAt());
+        Student student = phanHoi.getStudent();
+        if (student != null) {
+            dto.setStudentId(student.getStudentId());
+            dto.setStudentName(student.getFullName());
+        }
+        return dto;
+    }
+
+    // Sinh viên tạo phản hồi mới
+    @Transactional
+    public PhanHoiDTO create(PhanHoiCreateDTO createDTO) {
+        String username = getCurrentUsername();
+        if (username == null || "anonymous".equals(username)) {
+            throw new AppException("Không tìm thấy người dùng");
+        }
+
+        Student student = studentRepository.findByAccount_Username(username)
+                .orElseThrow(() -> new AppException("Chỉ sinh viên mới có thể gửi phản hồi"));
+
+        PhanHoi phanHoi = new PhanHoi();
+        phanHoi.setStudent(student);
+        phanHoi.setCategory(createDTO.getCategory());
+        phanHoi.setContent(createDTO.getContent());
+        phanHoi.setStatus("Chưa xử lý");
+
+        phanHoi = phanHoiRepository.save(phanHoi);
+        return toDTO(phanHoi);
+    }
+
+    // Sinh viên xem các phản hồi của chính mình
+    public List<PhanHoiDTO> getMyFeedbacks() {
+        String username = getCurrentUsername();
+        Student student = studentRepository.findByAccount_Username(username)
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
+
+        return phanHoiRepository.findByStudent_StudentIdOrderByCreatedAtDesc(student.getStudentId())
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    // Admin xem toàn bộ phản hồi
+    public List<PhanHoiDTO> getAll() {
+        if (!isAdmin()) {
+            throw new AppException("Chỉ admin mới có quyền xem toàn bộ phản hồi");
+        }
+        return phanHoiRepository.findAllByOrderByCreatedAtDesc()
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    // Phản hồi mà người dùng hiện tại được phụ trách:
+    // - Admin: tất cả
+    // - Bảo vệ/Vệ sinh/Bảo dưỡng: chỉ loại của mình
+    public List<PhanHoiDTO> getAssigned() {
+        if (isAdmin()) {
+            return phanHoiRepository.findAllByOrderByCreatedAtDesc()
+                    .stream().map(this::toDTO).collect(Collectors.toList());
+        }
+        String category = categoryOfRole(getCurrentRole());
+        if (category == null) {
+            throw new AppException("Bạn không có quyền xem phản hồi");
+        }
+        return phanHoiRepository.findByCategoryOrderByCreatedAtDesc(category)
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    // Cập nhật trạng thái xử lý (duyệt):
+    // - Admin: mọi phản hồi
+    // - Nhân viên: chỉ phản hồi đúng loại mình phụ trách
+    @Transactional
+    public PhanHoiDTO updateStatus(Integer feedbackId, String status) {
+        if (status == null || !List.of("Chưa xử lý", "Đang xử lý", "Đã xử lý").contains(status)) {
+            throw new AppException("Trạng thái không hợp lệ");
+        }
+
+        PhanHoi phanHoi = phanHoiRepository.findById(feedbackId)
+                .orElseThrow(() -> new AppException("Không tìm thấy phản hồi"));
+
+        if (!isAdmin()) {
+            String category = categoryOfRole(getCurrentRole());
+            if (category == null || !category.equals(phanHoi.getCategory())) {
+                throw new AppException("Bạn không có quyền duyệt phản hồi loại này");
+            }
+        }
+
+        phanHoi.setStatus(status);
+        phanHoi = phanHoiRepository.save(phanHoi);
+        return toDTO(phanHoi);
+    }
+}

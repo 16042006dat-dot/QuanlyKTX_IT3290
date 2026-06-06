@@ -1,100 +1,72 @@
-import { checkAuth, logout, getRole, isAdmin, getUsername } from "./common/auth.js";
+import { checkAuth, logout, getRole, getRoleLabel, isAdmin, isQuanLy, isThuNgan, isFeedbackStaff, getUsername } from "./common/auth.js";
+
+// Tạo 1 mục menu (chỉ hiện icon, tooltip khi hover)
+const navItem = (href, icon, label) => `
+        <a href="${href}" class="nav-link" data-tooltip="${label}">
+            <div class="nav-icon-wrapper">
+                <span class="nav-icon">${icon}</span>
+            </div>
+            <span class="tooltip-bubble">${label}</span>
+        </a>
+`;
+
+// Menu theo từng vai trò
+const buildMenu = (role) => {
+    const home = navItem("/index.html", "🏠", "Trang chủ");
+
+    switch (role) {
+        case "ADMIN":
+            return home
+                + navItem("/admin_pages/student/student.html", "👨‍🎓", "Sinh viên")
+                + navItem("/admin_pages/room/room.html", "🚪", "Quản lý phòng")
+                + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
+                + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
+                + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu")
+                + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên")
+                + navItem("/admin_pages/toanha/toanha.html", "🏢", "Tòa nhà")
+                + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị")
+                + navItem("/admin_pages/phuhuynh/phuhuynh.html", "👪", "Phụ huynh")
+                + navItem("/admin_pages/phanhoi/phanhoi.html", "📢", "Phản hồi");
+
+        case "QUANLY":
+            return home
+                + navItem("/admin_pages/room/room.html", "🚪", "Phòng của tòa")
+                + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
+                + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên của tôi");
+
+        case "THUNGAN":
+            return home
+                + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
+                + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu");
+
+        case "BAOVE":
+        case "VESINH":
+        case "BAODUONG":
+            // 3 vai trò xử lý phản hồi: chỉ có trang phản hồi (không vào dashboard)
+            return navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi");
+
+        case "USER":
+        default:
+            return home
+                + navItem("/student_pages/student/student_user.html", "👤", "Thông tin của tôi")
+                + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu của tôi")
+                + navItem("/student_pages/phanhoi/phanhoi_user.html", "📢", "Phản hồi");
+    }
+};
 
 export const renderLayout = (title) => {
     const role = getRole();
-    const isUserAdmin = isAdmin();
     const username = getUsername();
 
     // XÂY DỰNG MENU - CHỈ HIỆN ICON
-    let menuItems = `
-        <a href="/index.html" class="nav-link" data-tooltip="Trang chủ">
-            <div class="nav-icon-wrapper">
-                <span class="nav-icon">🏠</span>
-            </div>
-            <span class="tooltip-bubble">Trang chủ</span>
-        </a>
-    `;
-    
-    if (isUserAdmin) {
-        menuItems += `
-            <a href="/admin_pages/student/student.html" class="nav-link" data-tooltip="Sinh viên">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">👨‍🎓</span>
-                </div>
-                <span class="tooltip-bubble">Sinh viên</span>
-            </a>
-            <a href="/admin_pages/room/room.html" class="nav-link" data-tooltip="Quản lý phòng">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">🚪</span>
-                </div>
-                <span class="tooltip-bubble">Quản lý phòng</span>
-            </a>
-            <a href="/admin_pages/hopdong/hopdong.html" class="nav-link" data-tooltip="Hợp đồng">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">📄</span>
-                </div>
-                <span class="tooltip-bubble">Hợp đồng</span>
-            </a>
-            <a href="/admin_pages/hoadon/hoadon.html" class="nav-link" data-tooltip="Hóa đơn">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">🧾</span>
-                </div>
-                <span class="tooltip-bubble">Hóa đơn</span>
-            </a>
-            <a href="/admin_pages/phieuthu/phieuthu.html" class="nav-link" data-tooltip="Phiếu thu">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">💰</span>
-                </div>
-                <span class="tooltip-bubble">Phiếu thu</span>
-            </a>
-            <a href="/admin_pages/nhanvien/nhanvien.html" class="nav-link" data-tooltip="Nhân viên">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">👥</span>
-                </div>
-                <span class="tooltip-bubble">Nhân viên</span>
-            </a>
-            <a href="/admin_pages/toanha/toanha.html" class="nav-link" data-tooltip="Tòa nhà">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">🏢</span>
-                </div>
-                <span class="tooltip-bubble">Tòa nhà</span>
-            </a>
-            <a href="/admin_pages/thietbi/thietbi.html" class="nav-link" data-tooltip="Thiết bị">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">🔧</span>
-                </div>
-                <span class="tooltip-bubble">Thiết bị</span>
-            </a>
-            <a href="/admin_pages/phuhuynh/phuhuynh.html" class="nav-link" data-tooltip="Phụ huynh">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">👪</span>
-                </div>
-                <span class="tooltip-bubble">Phụ huynh</span>
-            </a>
-        `;
-    } else {
-        menuItems += `
-            <a href="/student_pages/student/student_user.html" class="nav-link" data-tooltip="Thông tin của tôi">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">👤</span>
-                </div>
-                <span class="tooltip-bubble">Thông tin của tôi</span>
-            </a>
-            <a href="/admin_pages/phieuthu/phieuthu.html" class="nav-link" data-tooltip="Phiếu thu của tôi">
-                <div class="nav-icon-wrapper">
-                    <span class="nav-icon">💰</span>
-                </div>
-                <span class="tooltip-bubble">Phiếu thu của tôi</span>
-            </a>
-        `;
-    }
+    let menuItems = buildMenu(role);
 
     const layoutHTML = `
         <div class="app-container" style="display: flex; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
             <div class="sidebar" style="width: 90px; background: white; padding: 20px 0; flex-shrink: 0; box-shadow: 2px 0 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center;">
                 <div style="font-size: 32px; margin-bottom: 10px;">🏢</div>
                 <p style="font-size: 0.65em; text-align:center; color: #7f8c8d; margin-bottom: 20px;">
-                    <span style="color: #3498db; font-weight: bold;">${role === 'ADMIN' ? 'ADMIN' : 'USER'}</span>
+                    <span style="color: #3498db; font-weight: bold;">${getRoleLabel()}</span>
                 </p>
                 <hr style="border: 0; border-top: 1px solid #e0e0e0; margin-bottom: 20px; width: 50px;">
                 

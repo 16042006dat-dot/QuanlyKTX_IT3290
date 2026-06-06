@@ -21,7 +21,7 @@ public class HopDongController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public Page<HopDongSummaryDTO> search(
             @RequestParam(required = false) Integer searchContractId,
             @RequestParam(required = false) String searchStudentName,
@@ -52,13 +52,13 @@ public class HopDongController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public List<HopDongSummaryDTO> getAll() {
         return service.getAllSummaries();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public HopDongDetailDTO getById(@PathVariable Integer id) {
         return service.getDetail(id);
     }

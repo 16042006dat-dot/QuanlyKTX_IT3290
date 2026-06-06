@@ -19,7 +19,7 @@ public class NhanVienController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public Page<NhanVienSummaryDTO> search(
             @RequestParam(required = false) Integer searchStaffId,
             @RequestParam(required = false) String searchName,
@@ -42,9 +42,18 @@ public class NhanVienController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public NhanVienDetailDTO getById(@PathVariable Integer id) {
         return nhanVienService.getDetail(id);
+    }
+
+    // Admin tạo tài khoản đăng nhập cho nhân viên
+    @PostMapping("/{id}/account")
+    @PreAuthorize("hasRole('ADMIN')")
+    public java.util.Map<String, String> createAccount(@PathVariable Integer id,
+                                                        @RequestBody java.util.Map<String, String> request) {
+        nhanVienService.createAccount(id, request.get("username"), request.get("password"));
+        return java.util.Map.of("message", "Đã tạo tài khoản đăng nhập cho nhân viên");
     }
 
     @PostMapping
@@ -66,13 +75,13 @@ public class NhanVienController {
     }
 
     @PostMapping("/{id}/add-subordinate/{subordinateId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public NhanVienDetailDTO addSubordinate(@PathVariable Integer id, @PathVariable Integer subordinateId) {
         return nhanVienService.addSubordinate(id, subordinateId);
     }
 
     @DeleteMapping("/{id}/remove-subordinate/{subordinateId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public NhanVienDetailDTO removeSubordinate(@PathVariable Integer id, @PathVariable Integer subordinateId) {
         return nhanVienService.removeSubordinate(id, subordinateId);
     }

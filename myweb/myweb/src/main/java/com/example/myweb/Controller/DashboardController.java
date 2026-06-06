@@ -24,13 +24,13 @@ public class DashboardController {
     }
 
     @GetMapping("/stats")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER', 'QUANLY', 'THUNGAN')")
     public DashboardStatsDTO getStats() {
         return service.getStats();
     }
 
     @GetMapping("/monthly-revenue")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER', 'QUANLY', 'THUNGAN')")
     public List<MonthlyRevenueDTO> getMonthlyRevenue(@RequestParam(defaultValue = "6") int months) {
         return service.getMonthlyRevenue(months);
     }

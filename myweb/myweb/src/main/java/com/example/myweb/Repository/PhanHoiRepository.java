@@ -1,0 +1,15 @@
+package com.example.myweb.Repository;
+
+import com.example.myweb.Entity.PhanHoi;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface PhanHoiRepository extends JpaRepository<PhanHoi, Integer> {
+
+    List<PhanHoi> findByStudent_StudentIdOrderByCreatedAtDesc(String studentId);
+
+    List<PhanHoi> findAllByOrderByCreatedAtDesc();
+
+    List<PhanHoi> findByCategoryOrderByCreatedAtDesc(String category);
+}

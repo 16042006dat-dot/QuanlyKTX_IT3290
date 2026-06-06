@@ -71,6 +71,14 @@ public class PhieuThuService {
         return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    // Thu ngân được xem toàn bộ phiếu thu (chỉ đọc)
+    private boolean isFullViewer() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_THUNGAN"));
+    }
+
     private String getCurrentUsername() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return "anonymous";
@@ -88,7 +96,7 @@ public class PhieuThuService {
 
         Page<PhieuThu> page;
 
-        if (!isAdmin()) {
+        if (!isFullViewer()) {
             String currentUser = getCurrentUsername();
             Student student = studentService.getStudentByUsername(currentUser);
             if (student == null) {
@@ -108,7 +116,7 @@ public class PhieuThuService {
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("PHIEU_THU_NOT_FOUND"));
 
-        if (!isAdmin()) {
+        if (!isFullViewer()) {
             String currentUser = getCurrentUsername();
             if (phieuThu.getStudent().getAccount() == null ||
                 !phieuThu.getStudent().getAccount().getUsername().equals(currentUser)) {

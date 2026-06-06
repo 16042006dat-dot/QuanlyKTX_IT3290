@@ -22,6 +22,12 @@ public class Account {
     @JsonIgnoreProperties("account")
     private Student student;
 
+    // Một tài khoản gắn HOẶC với sinh viên (USER) HOẶC với nhân viên (các role NV)
+    @OneToOne
+    @JoinColumn(name = "staff_id", referencedColumnName = "staff_id", unique = true)
+    @JsonIgnoreProperties({"subordinates", "supervisor", "buildings", "phoneNumbers"})
+    private NhanVien staff;
+
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
 
@@ -33,4 +39,7 @@ public class Account {
 
     public Student getStudent() { return student; }
     public void setStudent(Student student) { this.student = student; }
+
+    public NhanVien getStaff() { return staff; }
+    public void setStaff(NhanVien staff) { this.staff = staff; }
 }

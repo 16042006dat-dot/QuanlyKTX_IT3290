@@ -38,6 +38,10 @@ public class NhanVien {
     @JsonIgnore
     private List<ToaNha> buildings = new ArrayList<>();
 
+    @OneToOne(mappedBy = "staff", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private Account account;
+
     @ElementCollection
     @CollectionTable(name = "staff_phone", joinColumns = @JoinColumn(name = "staff_id"))
     @Column(name = "phone")

@@ -365,6 +365,9 @@ async function viewDetail(id) {
         if (btnAddSubordinate) btnAddSubordinate.onclick = addSubordinate;
         if (btnAddBuilding) btnAddBuilding.onclick = addBuilding;
 
+        const btnCreateAccount = document.getElementById("btnCreateAccount");
+        if (btnCreateAccount) btnCreateAccount.onclick = createAccount;
+
         document.getElementById("detailPanel").style.display = "block";
         document.getElementById("detailPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
@@ -424,6 +427,26 @@ async function addBuilding() {
         showSuccess("Đã thêm tòa nhà quản lý!");
         await viewDetail(currentNhanVien.staffId);
         select.value = "";
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+async function createAccount() {
+    if (!currentNhanVien) return;
+    const username = document.getElementById("accUsername").value.trim();
+    const password = document.getElementById("accPassword").value;
+    if (!username) { showError("Vui lòng nhập tên đăng nhập"); return; }
+    if (!password || password.length < 6) { showError("Mật khẩu phải có ít nhất 6 ký tự"); return; }
+
+    try {
+        showLoading();
+        await api.post(`/nhan-vien/${currentNhanVien.staffId}/account`, { username, password });
+        showSuccess("Đã tạo tài khoản đăng nhập cho nhân viên!");
+        document.getElementById("accUsername").value = "";
+        document.getElementById("accPassword").value = "";
     } catch (err) {
         showError("Lỗi: " + err.message);
     } finally {

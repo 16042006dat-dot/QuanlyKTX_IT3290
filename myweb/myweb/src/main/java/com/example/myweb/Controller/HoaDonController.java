@@ -19,7 +19,7 @@ public class HoaDonController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'THUNGAN')")
     public Page<HoaDonSummaryDTO> search(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Integer roomId,
@@ -50,7 +50,7 @@ public class HoaDonController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'THUNGAN')")
     public Page<HoaDonSummaryDTO> getAll(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
@@ -67,7 +67,7 @@ public class HoaDonController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'THUNGAN')")
     public HoaDonDetailDTO getById(@PathVariable Integer id) {
         return hoaDonService.getDetail(id);
     }

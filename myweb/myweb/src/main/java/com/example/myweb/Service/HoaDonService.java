@@ -54,6 +54,14 @@ public class HoaDonService {
         return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    // Thu ngân được xem toàn bộ hóa đơn (chỉ đọc)
+    private boolean isFullViewer() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_THUNGAN"));
+    }
+
     private String getCurrentUsername() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return "anonymous";
@@ -88,7 +96,7 @@ public class HoaDonService {
         HoaDon hoaDon = hoaDonRepository.findById(id)
                 .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
 
-        if (!isAdmin()) {
+        if (!isFullViewer()) {
             String currentUser = getCurrentUsername();
             boolean isInRoom = hoaDon.getRoom().getStudents().stream()
                     .anyMatch(s -> s.getAccount() != null && s.getAccount().getUsername().equals(currentUser));

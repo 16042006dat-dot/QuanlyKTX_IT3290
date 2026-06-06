@@ -21,7 +21,7 @@ public class RoomController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public Page<RoomSummaryDTO> search(
             @RequestParam(required = false) String searchRoomName,
             @RequestParam(required = false) Integer searchRoomId,
@@ -48,13 +48,13 @@ public class RoomController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public List<RoomSummaryDTO> getAll() {
         return roomservice.getAllSummaries();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO getById(@PathVariable Integer id) {
         return roomservice.getDetail(id);
     }
@@ -92,7 +92,7 @@ public class RoomController {
     }
 
     @GetMapping("/available")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public List<RoomSummaryDTO> available() {
         return roomservice.availableRoomsSummary();
     }

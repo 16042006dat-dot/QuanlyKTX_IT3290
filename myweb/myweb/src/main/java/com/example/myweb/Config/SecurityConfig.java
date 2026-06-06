@@ -3,6 +3,7 @@ package com.example.myweb.Config;
 import com.example.myweb.Security.JwtFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -15,6 +16,7 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
@@ -30,23 +32,22 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // ✅ Đã sửa: dùng requestMatchers với String pattern (phải có dấu /)
-                .requestMatchers("/OPTIONS", "/**").permitAll()
-                
                 // Cho phép login, signup và các trang tĩnh
                 .requestMatchers("/auth/login", "/auth/signup").permitAll()
-                .requestMatchers("/login.html", "/index.html", "/signup.html", "/").permitAll()
-                .requestMatchers("/js/**", "/css/**", "/img/**", "/admin_pages/**", "/favicon.ico").permitAll()
-                
-                // Phân quyền API - đã sửa "/**" để match tất cả các method
+                .requestMatchers("/", "/login.html", "/index.html", "/signup.html").permitAll()
+                .requestMatchers("/js/**", "/css/**", "/img/**", "/favicon.ico").permitAll()
+                .requestMatchers("/admin_pages/**", "/student_pages/**", "/staff_pages/**").permitAll()
+
+                // Phân quyền API theo vai trò
                 .requestMatchers("/students/**").hasAnyRole("ADMIN", "USER")
-                .requestMatchers("/rooms/**").hasAnyRole("ADMIN", "USER")
-                .requestMatchers("/hop-dong/**").hasAnyRole("ADMIN", "USER")
-                .requestMatchers("/hoa-don/**").hasAnyRole("ADMIN", "USER")
-                .requestMatchers("/phieu-thu/**").hasAnyRole("ADMIN", "USER")
-                .requestMatchers("/nhan-vien/**").hasAnyRole("ADMIN", "USER")
-                .requestMatchers("/toa-nha/**").hasAnyRole("ADMIN", "USER")
-                .requestMatchers("/phu-huynh/**").hasAnyRole("ADMIN", "USER")
+                .requestMatchers("/rooms/**").hasAnyRole("ADMIN", "QUANLY")
+                .requestMatchers("/toa-nha/**").hasAnyRole("ADMIN", "QUANLY")
+                .requestMatchers("/hop-dong/**").hasAnyRole("ADMIN", "QUANLY")
+                .requestMatchers("/hoa-don/**").hasAnyRole("ADMIN", "THUNGAN")
+                .requestMatchers("/phieu-thu/**").hasAnyRole("ADMIN", "THUNGAN", "USER")
+                .requestMatchers("/nhan-vien/**").hasAnyRole("ADMIN", "QUANLY")
+                .requestMatchers("/phu-huynh/**").hasRole("ADMIN")
+                .requestMatchers("/phan-hoi/**").hasAnyRole("ADMIN", "USER", "BAOVE", "VESINH", "BAODUONG")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

@@ -19,7 +19,7 @@ public class ToaNhaController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public Page<ToaNhaSummaryDTO> search(
             @RequestParam(required = false) Integer buildingId,
             @RequestParam(required = false) String searchBuildingName,
@@ -42,7 +42,7 @@ public class ToaNhaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public Page<ToaNhaSummaryDTO> getAll(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
@@ -59,7 +59,7 @@ public class ToaNhaController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public ToaNhaDetailDTO getById(@PathVariable Integer id) {
         return toaNhaService.getDetail(id);
     }

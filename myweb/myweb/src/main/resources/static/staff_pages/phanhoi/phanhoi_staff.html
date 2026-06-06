@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Phản hồi phụ trách</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <style>
+        .ph-wrap { max-width: 1100px; margin: 0 auto; }
+        .ph-head {
+            display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+            background: #fff; padding: 16px 20px; border-radius: 14px; margin-bottom: 18px;
+        }
+        .ph-head .badge-cat { font-size: 14px; }
+        .ph-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; }
+        .ph-table th, .ph-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #eef2f6; font-size: 14px; vertical-align: top; }
+        .ph-table th { background: #2E5C8A; color: #fff; font-weight: 600; }
+        .ph-table tr:hover td { background: #f6f9fc; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-cat { background: #e1f0fa; color: #2980b9; }
+        .ph-content { max-width: 420px; white-space: pre-wrap; line-height: 1.5; }
+        .ph-status-select { padding: 6px 10px; border: 1px solid #d7dee8; border-radius: 8px; font-size: 13px; }
+        .ph-empty { text-align: center; color: #95a5a6; padding: 40px; }
+        .ph-time { color: #95a5a6; font-size: 12px; white-space: nowrap; }
+    </style>
+</head>
+<body>
+    <template id="phanhoi-staff-template">
+        <div class="ph-wrap">
+            <div class="ph-head">
+                <strong style="font-size:18px; color:#34495e;">📢 Phản hồi cần xử lý</strong>
+                <span style="flex:1"></span>
+                <span>Loại phụ trách:</span>
+                <span class="badge badge-cat" id="myCategory">—</span>
+            </div>
+
+            <table class="ph-table">
+                <thead>
+                    <tr>
+                        <th>Sinh viên</th>
+                        <th>Nội dung</th>
+                        <th>Thời gian</th>
+                        <th>Trạng thái (duyệt)</th>
+                    </tr>
+                </thead>
+                <tbody id="phanhoiTableBody"></tbody>
+            </table>
+        </div>
+    </template>
+    <script type="module" src="../../js/staff_pages/phanhoi_staff.js"></script>
+</body>
+</html>
