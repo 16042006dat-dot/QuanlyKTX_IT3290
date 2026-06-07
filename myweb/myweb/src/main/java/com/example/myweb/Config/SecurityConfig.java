@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .requestMatchers("/phieu-thu/**").hasAnyRole("ADMIN", "THUNGAN", "USER")
                 .requestMatchers("/nhan-vien/**").hasAnyRole("ADMIN", "QUANLY")
                 .requestMatchers("/phu-huynh/**").hasRole("ADMIN")
-                .requestMatchers("/phan-hoi/**").hasAnyRole("ADMIN", "USER", "BAOVE", "VESINH", "BAODUONG")
+                .requestMatchers("/phan-hoi/**").hasAnyRole("ADMIN", "USER", "BAOVE", "VESINH", "BAODUONG", "QUANLY")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

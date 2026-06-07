@@ -94,7 +94,7 @@ public class HoaDonService {
 
     public HoaDonDetailDTO getDetail(Integer id) {
         HoaDon hoaDon = hoaDonRepository.findById(id)
-                .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy hóa đơn"));
 
         if (!isFullViewer()) {
             String currentUser = getCurrentUsername();
@@ -119,7 +119,7 @@ public class HoaDonService {
 
     public HoaDon getHoaDonEntityById(Integer id) {
         return hoaDonRepository.findById(id)
-                .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy hóa đơn"));
     }
 
     @Transactional
@@ -157,12 +157,12 @@ public class HoaDonService {
 
     @Transactional
     public HoaDonDetailDTO update(Integer id, HoaDonCreateDTO updateDTO) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền cập nhật hóa đơn");
+        if (!isFullViewer()) {
+            throw new AppException("Bạn không có quyền cập nhật hóa đơn");
         }
 
         HoaDon hoaDon = hoaDonRepository.findById(id)
-                .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy hóa đơn"));
 
         if ("PAID".equals(hoaDon.getStatus())) {
             throw new AppException("Hóa đơn đã được thanh toán, không thể sửa!");
@@ -201,12 +201,12 @@ public class HoaDonService {
 
     @Transactional
     public void delete(Integer id) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền xóa hóa đơn");
+        if (!isFullViewer()) {
+            throw new AppException("Bạn không có quyền xóa hóa đơn");
         }
 
         HoaDon hoaDon = hoaDonRepository.findById(id)
-                .orElseThrow(() -> new AppException("HOA_DON_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy hóa đơn"));
 
         phieuThuRepository.deleteAll(hoaDon.getReceipts());
         hoaDonRepository.delete(hoaDon);

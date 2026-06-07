@@ -15,6 +15,7 @@ import java.time.LocalDate;
 public class HopDong {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "contract_id")
     private Integer contractId;
 

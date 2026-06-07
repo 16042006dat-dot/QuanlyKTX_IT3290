@@ -100,7 +100,7 @@ public class StudentService {
         }
 
         Student student = studentRepository.findById(studentId)
-            .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+            .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
 
         if (!isAdmin()) {
             String currentUser = getCurrentUsername();
@@ -127,7 +127,7 @@ public class StudentService {
     @Transactional
     public StudentDetailDTO update(String studentId, StudentUpdateDTO updateDTO) {
         Student student = studentRepository.findById(studentId)
-                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
 
         if (!isAdmin()) {
             String currentUsername = getCurrentUsername();
@@ -168,7 +168,7 @@ public class StudentService {
     @Transactional
     public void delete(String studentId) {
         Student student = studentRepository.findById(studentId)
-            .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+            .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
 
         boolean hasActiveContract = student.getContracts().stream()
             .anyMatch(contract -> contract.getStatus() != null &&
@@ -202,7 +202,7 @@ public class StudentService {
     @Transactional
     public StudentDetailDTO create(StudentCreateDTO createDTO) {
         if (studentRepository.existsById(createDTO.getStudentId())) {
-            throw new AppException("STUDENT_ID_EXISTS");
+            throw new AppException("Mã sinh viên này đã được sử dụng");
         }
 
         if (accountRepository.existsById(createDTO.getStudentId())) {
@@ -273,12 +273,12 @@ public class StudentService {
 
     public Student getStudentByUsername(String username) {
         return studentRepository.findByAccount_Username(username)
-                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
     }
 
     public Student getStudentEntityById(String studentId) {
         return studentRepository.findById(studentId)
-                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
     }
 
     @Transactional

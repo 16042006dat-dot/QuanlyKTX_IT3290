@@ -7,8 +7,7 @@ import java.time.LocalDate;
 @Data
 public class HopDongCreateDTO {
 
-    @NotNull(message = "Mã hợp đồng không được để trống")
-    private Integer contractId;
+    private Integer contractId; // Tự động tăng, không cần nhập
 
     @NotNull(message = "Ngày bắt đầu không được để trống")
     private LocalDate startDate;

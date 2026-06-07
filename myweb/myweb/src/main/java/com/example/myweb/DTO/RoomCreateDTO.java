@@ -6,8 +6,7 @@ import lombok.Data;
 @Data
 public class RoomCreateDTO {
 
-    @NotNull(message = "Mã phòng không được để trống")
-    private Integer roomId;
+    private Integer roomId; // Tự động tăng, không cần nhập
 
     @NotBlank(message = "Tên phòng không được để trống")
     private String roomName;

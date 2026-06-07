@@ -114,7 +114,7 @@ public class PhieuThuService {
 
     public PhieuThuDetailDTO getDetail(Integer id) {
         PhieuThu phieuThu = phieuThuRepository.findById(id)
-                .orElseThrow(() -> new AppException("PHIEU_THU_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy phiếu thu"));
 
         if (!isFullViewer()) {
             String currentUser = getCurrentUsername();
@@ -137,13 +137,13 @@ public class PhieuThuService {
     @Transactional
     public PhieuThuDetailDTO pay(Integer id) {
         PhieuThu phieuThu = phieuThuRepository.findById(id)
-                .orElseThrow(() -> new AppException("PHIEU_THU_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy phiếu thu"));
 
         String currentUser = getCurrentUsername();
         boolean isOwner = phieuThu.getStudent().getAccount() != null &&
                           phieuThu.getStudent().getAccount().getUsername().equals(currentUser);
 
-        if (!isAdmin() && !isOwner) {
+        if (!isFullViewer() && !isOwner) {
             throw new AppException("Bạn không có quyền thanh toán phiếu thu này");
         }
 
@@ -170,8 +170,8 @@ public class PhieuThuService {
 
     @Transactional
     public PhieuThuDetailDTO create(PhieuThuCreateDTO createDTO) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền tạo phiếu thu");
+        if (!isFullViewer()) {
+            throw new AppException("Bạn không có quyền tạo phiếu thu");
         }
 
         Student student = studentService.getStudentEntityById(createDTO.getStudentId());
@@ -187,12 +187,12 @@ public class PhieuThuService {
 
     @Transactional
     public void delete(Integer id) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền xóa phiếu thu");
+        if (!isFullViewer()) {
+            throw new AppException("Bạn không có quyền xóa phiếu thu");
         }
 
         PhieuThu phieuThu = phieuThuRepository.findById(id)
-                .orElseThrow(() -> new AppException("PHIEU_THU_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy phiếu thu"));
 
         phieuThuRepository.delete(phieuThu);
     }

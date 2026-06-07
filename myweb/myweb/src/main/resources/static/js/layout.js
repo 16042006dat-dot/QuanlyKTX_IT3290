@@ -32,7 +32,8 @@ const buildMenu = (role) => {
             return home
                 + navItem("/admin_pages/room/room.html", "🚪", "Phòng của tòa")
                 + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
-                + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên của tôi");
+                + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên của tôi")
+                + navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi khác");
 
         case "THUNGAN":
             return home

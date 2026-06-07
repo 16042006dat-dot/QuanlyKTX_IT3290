@@ -99,7 +99,7 @@ function openAddPanel() {
     currentHopDong = null;
     document.getElementById("panelTitle").innerText = "➕ Thêm hợp đồng mới";
     document.getElementById("hopdongForm").reset();
-    document.getElementById("contractId").disabled = false;
+    document.getElementById("contractIdGroup").style.display = "none"; // ID tự động tăng
     document.getElementById("deposit").readOnly = true;
     document.getElementById("hopdongPanel").style.display = "block";
     loadSelectOptions();
@@ -114,6 +114,7 @@ function openEditPanel(hopdong) {
     if (!isUserAdmin) { showError("Bạn không có quyền sửa hợp đồng"); return; }
     currentHopDong = hopdong;
     document.getElementById("panelTitle").innerText = `✏️ Sửa hợp đồng #${hopdong.contractId}`;
+    document.getElementById("contractIdGroup").style.display = "block";
     document.getElementById("contractId").value = hopdong.contractId;
     document.getElementById("contractId").disabled = true;
     document.getElementById("startDate").value = hopdong.startDate;
@@ -228,7 +229,6 @@ async function saveHopDong(e) {
     e.preventDefault();
 
     const formData = {
-        contractId: Number(document.getElementById("contractId").value),
         startDate: document.getElementById("startDate").value,
         endDate: document.getElementById("endDate").value,
         deposit: Number(document.getElementById("deposit").value),
@@ -237,7 +237,7 @@ async function saveHopDong(e) {
         roomId: Number(document.getElementById("selectRoom").value)
     };
 
-    if (!formData.contractId || !formData.studentId || !formData.roomId) {
+    if (!formData.studentId || !formData.roomId || !formData.startDate || !formData.endDate) {
         showError("Vui lòng điền đầy đủ thông tin");
         return;
     }

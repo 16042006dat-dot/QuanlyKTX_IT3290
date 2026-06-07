@@ -17,6 +17,7 @@ public interface RoomMapper {
     @Mapping(target = "students", source = "students")
     RoomDetailDTO toDetailDTO(Room room);
 
+    @Mapping(target = "roomId", ignore = true)
     @Mapping(target = "students", ignore = true)
     @Mapping(target = "contracts", ignore = true)
     @Mapping(target = "building", ignore = true)

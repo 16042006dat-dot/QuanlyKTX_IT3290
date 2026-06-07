@@ -124,9 +124,6 @@ public class RoomService {
 
     @Transactional
     public RoomDetailDTO create(RoomCreateDTO createDTO) {
-        if (repo.existsById(createDTO.getRoomId())) {
-            throw new AppException("ROOM_EXISTS");
-        }
         Room room = roomMapper.toEntity(createDTO);
         Room saved = repo.save(room);
         return roomMapper.toDetailDTO(saved);
@@ -159,13 +156,13 @@ public class RoomService {
     public RoomDetailDTO addStudent(Integer roomId, String studentId) {
         Room r = getRoomEntityById(roomId);
         Student s = studentRepo.findById(studentId)
-                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
 
         if (s.getRoom() != null) {
-            throw new AppException("STUDENT_HAS_ROOM");
+            throw new AppException("Sinh viên này đã có phòng ở");
         }
         if (r.getStudents().size() >= r.getCapacity()) {
-            throw new AppException("ROOM_FULL");
+            throw new AppException("Phòng đã đủ số lượng người");
         }
 
         s.setRoom(r);
@@ -177,7 +174,7 @@ public class RoomService {
     @Transactional
     public RoomDetailDTO removeStudent(Integer roomId, String studentId) {
         Student s = studentRepo.findById(studentId)
-                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
         s.setRoom(null);
         studentRepo.save(s);
         Room r = getRoomEntityById(roomId);
@@ -192,7 +189,7 @@ public class RoomService {
 
     public Room getRoomEntityById(Integer id) {
         return repo.findById(id)
-                .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy phòng"));
     }
 
     public List<RoomSummaryDTO> getRoomsWithoutBuilding() {

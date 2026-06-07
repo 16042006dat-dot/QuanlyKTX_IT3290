@@ -83,7 +83,7 @@ public class NhanVienService {
         }
 
         NhanVien nv = nhanVienRepository.findById(staffId)
-                .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
 
         String role = positionToRole(nv.getPosition());
         if (role == null) {
@@ -142,13 +142,13 @@ public class NhanVienService {
 
     public NhanVienDetailDTO getDetail(Integer id) {
         NhanVien nv = nhanVienRepository.findById(id)
-                .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
         return nhanVienMapper.toDetailDTO(nv);
     }
 
     public NhanVien getNhanVienEntityById(Integer id) {
         return nhanVienRepository.findById(id)
-                .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
     }
 
     @Transactional
@@ -157,7 +157,7 @@ public class NhanVienService {
 
         if (createDTO.getSupervisorId() != null) {
             NhanVien supervisor = nhanVienRepository.findById(createDTO.getSupervisorId())
-                    .orElseThrow(() -> new AppException("SUPERVISOR_NOT_FOUND"));
+                    .orElseThrow(() -> new AppException("Không tìm thấy nhân viên cấp trên"));
             nv.setSupervisor(supervisor);
         }
 
@@ -185,7 +185,7 @@ public class NhanVienService {
         }
 
         NhanVien nv = nhanVienRepository.findById(id)
-                .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
 
         if (updateDTO.getFullName() != null) nv.setFullName(updateDTO.getFullName());
         if (updateDTO.getPosition() != null) nv.setPosition(updateDTO.getPosition());
@@ -193,7 +193,7 @@ public class NhanVienService {
 
         if (updateDTO.getSupervisorId() != null) {
             NhanVien supervisor = nhanVienRepository.findById(updateDTO.getSupervisorId())
-                    .orElseThrow(() -> new AppException("SUPERVISOR_NOT_FOUND"));
+                    .orElseThrow(() -> new AppException("Không tìm thấy nhân viên cấp trên"));
             nv.setSupervisor(supervisor);
         } else {
             nv.setSupervisor(null);
@@ -210,7 +210,7 @@ public class NhanVienService {
         }
 
         NhanVien nv = nhanVienRepository.findById(id)
-                .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
 
         for (NhanVien sub : nv.getSubordinates()) {
             sub.setSupervisor(null);
@@ -234,9 +234,9 @@ public class NhanVienService {
             }
         }
         NhanVien manager = nhanVienRepository.findById(managerId)
-                .orElseThrow(() -> new AppException("MANAGER_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy quản lý"));
         NhanVien subordinate = nhanVienRepository.findById(subordinateId)
-                .orElseThrow(() -> new AppException("SUBORDINATE_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên cấp dưới"));
 
         if (subordinate.getSupervisor() != null) {
             throw new AppException("Nhân viên này đã có cấp trên");
@@ -258,9 +258,9 @@ public class NhanVienService {
             }
         }
         NhanVien manager = nhanVienRepository.findById(managerId)
-                .orElseThrow(() -> new AppException("MANAGER_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy quản lý"));
         NhanVien subordinate = nhanVienRepository.findById(subordinateId)
-                .orElseThrow(() -> new AppException("SUBORDINATE_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên cấp dưới"));
 
         if (subordinate.getSupervisor() == null || !subordinate.getSupervisor().getStaffId().equals(managerId)) {
             throw new AppException("Nhân viên này không phải cấp dưới của bạn");
@@ -275,7 +275,7 @@ public class NhanVienService {
     @Transactional
     public NhanVienDetailDTO addBuilding(Integer staffId, Integer buildingId) {
         NhanVien nv = nhanVienRepository.findById(staffId)
-                .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
         ToaNha building = toaNhaService.getToaNhaEntityById(buildingId);
 
         if (building.getManager() != null) {
@@ -292,7 +292,7 @@ public class NhanVienService {
     @Transactional
     public NhanVienDetailDTO removeBuilding(Integer staffId, Integer buildingId) {
         NhanVien nv = nhanVienRepository.findById(staffId)
-                .orElseThrow(() -> new AppException("NHAN_VIEN_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
         ToaNha building = toaNhaService.getToaNhaEntityById(buildingId);
 
         if (building.getManager() == null || !building.getManager().getStaffId().equals(staffId)) {

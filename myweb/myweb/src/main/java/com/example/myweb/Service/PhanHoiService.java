@@ -50,6 +50,7 @@ public class PhanHoiService {
             case "BAOVE":    return "An ninh";
             case "VESINH":   return "Vệ sinh";
             case "BAODUONG": return "CSVC";
+            case "QUANLY":   return "Khác";
             default:          return null;
         }
     }

@@ -20,6 +20,7 @@ public interface HopDongMapper {
     @Mapping(target = "room", source = "room")
     HopDongDetailDTO toDetailDTO(HopDong hopDong);
 
+    @Mapping(target = "contractId", ignore = true)
     @Mapping(target = "student", ignore = true)
     @Mapping(target = "room", ignore = true)
     HopDong toEntity(HopDongCreateDTO dto);

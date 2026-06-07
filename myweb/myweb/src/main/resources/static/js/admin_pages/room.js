@@ -101,9 +101,10 @@ function clearFilter() {
 function openAddPanel() {
     if (!isUserAdmin) { showError("Bạn không có quyền thêm phòng"); return; }
     closeMemberPanel();
+    currentRoom = null;
     document.getElementById("roomPanelTitle").innerText = "➕ Thêm phòng mới";
     document.getElementById("roomForm").reset();
-    document.getElementById("roomId").disabled = false;
+    document.getElementById("roomIdGroup").style.display = "none"; // ID tự động tăng
     document.getElementById("roomPanel").style.display = "block";
     document.getElementById("roomPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -113,6 +114,7 @@ function openEditPanel(room) {
     currentRoom = room;
     closeMemberPanel();
     document.getElementById("roomPanelTitle").innerText = "✏️ Sửa phòng #" + room.roomId;
+    document.getElementById("roomIdGroup").style.display = "block";
     document.getElementById("roomId").value = room.roomId;
     document.getElementById("roomId").disabled = true;
     document.getElementById("roomName").value = room.roomName || "";
@@ -140,14 +142,13 @@ async function saveRoom(e) {
     e.preventDefault();
 
     const roomData = {
-        roomId: Number(document.getElementById("roomId").value),
         roomName: document.getElementById("roomName").value,
         capacity: Number(document.getElementById("capacity").value),
         price: Number(document.getElementById("price").value),
         status: document.getElementById("status").value
     };
 
-    if (!roomData.roomId || !roomData.roomName) {
+    if (!roomData.roomName || !roomData.capacity || !roomData.price) {
         showError("Vui lòng điền đầy đủ thông tin bắt buộc");
         return;
     }

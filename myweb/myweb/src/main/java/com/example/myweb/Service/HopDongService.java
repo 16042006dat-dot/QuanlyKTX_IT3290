@@ -131,26 +131,22 @@ public class HopDongService {
 
     public HopDongDetailDTO getDetail(Integer id) {
         HopDong hd = repo.findById(id)
-                .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
         return mapper.toDetailDTO(hd);
     }
 
     @Transactional
     public HopDongDetailDTO create(HopDongCreateDTO createDTO) {
-        if (repo.existsById(createDTO.getContractId())) {
-            throw new AppException("HOPDONG_EXISTS");
-        }
-
         Student student = studentRepo.findById(createDTO.getStudentId())
-                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
         Room room = roomRepo.findById(createDTO.getRoomId())
-                .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy phòng"));
 
         if (student.getRoom() != null) {
-            throw new AppException("USER_HAS_ROOM");
+            throw new AppException("Sinh viên này đã có phòng ở");
         }
         if (room.getStudents().size() >= room.getCapacity()) {
-            throw new AppException("ROOM_FULL");
+            throw new AppException("Phòng đã đủ số lượng người");
         }
 
         student.setRoom(room);
@@ -166,12 +162,12 @@ public class HopDongService {
     @Transactional
     public HopDongDetailDTO update(Integer id, HopDongCreateDTO updateDTO) {
         HopDong old = repo.findById(id)
-                .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
 
         Student newStudent = studentRepo.findById(updateDTO.getStudentId())
-                .orElseThrow(() -> new AppException("STUDENT_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
         Room newRoom = roomRepo.findById(updateDTO.getRoomId())
-                .orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy phòng"));
 
         Student oldStudent = old.getStudent();
         Room oldRoom = old.getRoom();
@@ -200,7 +196,7 @@ public class HopDongService {
     @Transactional
     public void delete(Integer id) {
         HopDong hd = repo.findById(id)
-                .orElseThrow(() -> new AppException("HOPDONG_NOT_FOUND"));
+                .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
         Student s = hd.getStudent();
         if (s != null) {
             s.setRoom(null);
