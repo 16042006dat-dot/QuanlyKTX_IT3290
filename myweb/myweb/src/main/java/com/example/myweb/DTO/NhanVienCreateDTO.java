@@ -18,4 +18,8 @@ public class NhanVienCreateDTO {
     private List<Integer> buildingIds;
 
     private List<String> phoneNumbers;
+
+    // Tùy chọn: tạo tài khoản đăng nhập ngay khi thêm nhân viên
+    private String username;
+    private String password;
 }

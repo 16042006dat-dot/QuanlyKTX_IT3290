@@ -169,6 +169,12 @@ public class NhanVienService {
             }
         }
 
+        // Tự tạo tài khoản ngay nếu username + password được cung cấp
+        if (createDTO.getUsername() != null && !createDTO.getUsername().isBlank()
+                && createDTO.getPassword() != null && !createDTO.getPassword().isBlank()) {
+            createAccount(saved.getStaffId(), createDTO.getUsername(), createDTO.getPassword());
+        }
+
         return nhanVienMapper.toDetailDTO(saved);
     }
 

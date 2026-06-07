@@ -214,6 +214,9 @@ function openAddPanel() {
     currentNhanVien = null;
     document.getElementById("panelTitle").innerText = "➕ Thêm nhân viên mới";
     document.getElementById("nhanvienForm").reset();
+    // Hiện ô tạo tài khoản khi thêm mới
+    const accSection = document.getElementById("accountSection");
+    if (accSection) accSection.style.display = "block";
     document.getElementById("nhanvienPanel").style.display = "block";
     loadSupervisorOptions();
     document.getElementById("nhanvienPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -227,6 +230,9 @@ function openEditPanel(nv) {
     document.getElementById("fullName").value = nv.fullName || "";
     document.getElementById("position").value = nv.position || "";
     document.getElementById("phoneNumbers").value = (nv.phoneNumbers || []).join(", ");
+    // Ẩn ô tạo tài khoản khi sửa (đã có tài khoản riêng trong chi tiết)
+    const accSection = document.getElementById("accountSection");
+    if (accSection) accSection.style.display = "none";
     document.getElementById("nhanvienPanel").style.display = "block";
     loadSupervisorOptions(nv.supervisor?.staffId, nv.staffId);
     document.getElementById("nhanvienPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -243,6 +249,14 @@ async function saveNhanVien(e) {
         phoneNumbers: document.getElementById("phoneNumbers").value.split(",").map(s => s.trim()).filter(s => s)
     };
 
+    // Khi thêm mới: gắn thêm username + password nếu có điền
+    if (!currentNhanVien) {
+        const username = document.getElementById("newUsername")?.value?.trim();
+        const password = document.getElementById("newPassword")?.value;
+        if (username) formData.username = username;
+        if (password) formData.password = password;
+    }
+
     if (!formData.fullName || !formData.position) {
         showError("Vui lòng điền đầy đủ thông tin bắt buộc");
         return;
@@ -255,7 +269,8 @@ async function saveNhanVien(e) {
             showSuccess("Cập nhật nhân viên thành công!");
         } else {
             await api.post("/nhan-vien", formData);
-            showSuccess("Thêm nhân viên thành công!");
+            const hasAccount = formData.username && formData.password;
+            showSuccess("Thêm nhân viên thành công!" + (hasAccount ? " Tài khoản đã được tạo." : ""));
         }
         closeAllPanels();
         await loadData();
