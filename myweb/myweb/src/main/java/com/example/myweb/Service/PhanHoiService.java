@@ -7,6 +7,7 @@ import com.example.myweb.Entity.Student;
 import com.example.myweb.Exception.AppException;
 import com.example.myweb.Repository.PhanHoiRepository;
 import com.example.myweb.Repository.StudentRepository;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -20,10 +21,14 @@ public class PhanHoiService {
 
     private final PhanHoiRepository phanHoiRepository;
     private final StudentRepository studentRepository;
+    private final NhanVienService nhanVienService;
 
-    public PhanHoiService(PhanHoiRepository phanHoiRepository, StudentRepository studentRepository) {
+    public PhanHoiService(PhanHoiRepository phanHoiRepository,
+                          StudentRepository studentRepository,
+                          @Lazy NhanVienService nhanVienService) {
         this.phanHoiRepository = phanHoiRepository;
         this.studentRepository = studentRepository;
+        this.nhanVienService = nhanVienService;
     }
 
     private boolean isAdmin() {
@@ -117,8 +122,8 @@ public class PhanHoiService {
     }
 
     // Phản hồi mà người dùng hiện tại được phụ trách:
-    // - Admin: tất cả
-    // - Bảo vệ/Vệ sinh/Bảo dưỡng: chỉ loại của mình
+    // - Admin: tất cả, không lọc tòa
+    // - Nhân viên (BAOVE/VESINH/BAODUONG/QUANLY): chỉ loại của mình + lọc theo tòa nhà
     public List<PhanHoiDTO> getAssigned() {
         if (isAdmin()) {
             return phanHoiRepository.findAllByOrderByCreatedAtDesc()
@@ -128,6 +133,16 @@ public class PhanHoiService {
         if (category == null) {
             throw new AppException("Bạn không có quyền xem phản hồi");
         }
+
+        // Lọc theo tòa nhà nếu xác định được
+        List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
+        if (!buildingIds.isEmpty()) {
+            return phanHoiRepository
+                    .findByCategoryAndStudent_Room_Building_BuildingIdInOrderByCreatedAtDesc(category, buildingIds)
+                    .stream().map(this::toDTO).collect(Collectors.toList());
+        }
+
+        // Fallback: không xác định được tòa → trả toàn bộ loại đó
         return phanHoiRepository.findByCategoryOrderByCreatedAtDesc(category)
                 .stream().map(this::toDTO).collect(Collectors.toList());
     }

@@ -18,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,19 +34,28 @@ public class HoaDonService {
     private final StudentService studentService;
     private final HoaDonMapper hoaDonMapper;
     private final PhieuThuMapper phieuThuMapper;
+    private final NhanVienService nhanVienService;
 
     public HoaDonService(HoaDonRepository hoaDonRepository,
                          PhieuThuRepository phieuThuRepository,
                          RoomService roomService,
                          StudentService studentService,
                          HoaDonMapper hoaDonMapper,
-                         PhieuThuMapper phieuThuMapper) {
+                         PhieuThuMapper phieuThuMapper,
+                         @Lazy NhanVienService nhanVienService) {
         this.hoaDonRepository = hoaDonRepository;
         this.phieuThuRepository = phieuThuRepository;
         this.roomService = roomService;
         this.studentService = studentService;
         this.hoaDonMapper = hoaDonMapper;
         this.phieuThuMapper = phieuThuMapper;
+        this.nhanVienService = nhanVienService;
+    }
+
+    private boolean isThuNgan() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_THUNGAN"));
     }
 
     private boolean isAdmin() {
@@ -85,6 +95,17 @@ public class HoaDonService {
 
     public Page<HoaDonSummaryDTO> searchAndFilter(HoaDonFilterDTO filterDTO) {
         Specification<HoaDon> spec = HoaDonSpecification.filter(filterDTO);
+
+        // THUNGAN: chỉ thấy hóa đơn của tòa nhà mình phụ trách
+        if (isThuNgan()) {
+            List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
+            if (!buildingIds.isEmpty()) {
+                Specification<HoaDon> buildingSpec = (root, query, cb) ->
+                        root.get("room").get("building").get("buildingId").in(buildingIds);
+                spec = spec.and(buildingSpec);
+            }
+        }
+
         String sortBy = mapSortField(filterDTO.getSortBy());
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);

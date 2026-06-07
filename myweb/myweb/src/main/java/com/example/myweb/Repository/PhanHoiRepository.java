@@ -12,4 +12,8 @@ public interface PhanHoiRepository extends JpaRepository<PhanHoi, Integer> {
     List<PhanHoi> findAllByOrderByCreatedAtDesc();
 
     List<PhanHoi> findByCategoryOrderByCreatedAtDesc(String category);
+
+    // Lọc theo category VÀ tòa nhà (qua student → room → building)
+    List<PhanHoi> findByCategoryAndStudent_Room_Building_BuildingIdInOrderByCreatedAtDesc(
+            String category, List<Integer> buildingIds);
 }

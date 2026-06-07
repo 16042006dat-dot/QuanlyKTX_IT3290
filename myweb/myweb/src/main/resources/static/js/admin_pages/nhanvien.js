@@ -380,6 +380,19 @@ async function viewDetail(id) {
         if (btnAddSubordinate) btnAddSubordinate.onclick = addSubordinate;
         if (btnAddBuilding) btnAddBuilding.onclick = addBuilding;
 
+        // Gắn tòa nhà trực thuộc
+        await loadAssignedBuildingOptions();
+        const assignedLabel = document.getElementById("assignedBuildingLabel");
+        if (assignedLabel) {
+            assignedLabel.textContent = nv.assignedBuildingName
+                ? `${nv.assignedBuildingName} (ID: ${nv.assignedBuildingId})`
+                : "Chưa gắn tòa";
+        }
+        const btnSet = document.getElementById("btnSetBuilding");
+        const btnRemove = document.getElementById("btnRemoveBuilding");
+        if (btnSet) btnSet.onclick = setAssignedBuilding;
+        if (btnRemove) btnRemove.onclick = removeAssignedBuilding;
+
         const btnCreateAccount = document.getElementById("btnCreateAccount");
         if (btnCreateAccount) btnCreateAccount.onclick = createAccount;
 
@@ -477,6 +490,54 @@ async function removeBuilding(buildingId) {
         await api.delete(`/nhan-vien/${currentNhanVien.staffId}/remove-building/${buildingId}`);
         showSuccess("Đã gỡ tòa nhà!");
         await viewDetail(currentNhanVien.staffId);
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+async function loadAssignedBuildingOptions() {
+    try {
+        const response = await api.getWithParams("/toa-nha/search", { page: 0, size: 100 });
+        const buildings = response.content || [];
+        const select = document.getElementById("selectAssignedBuilding");
+        if (select) {
+            select.innerHTML = '<option value="">-- Chọn tòa nhà --</option>' +
+                buildings.map(tn => `<option value="${tn.buildingId}">${escapeHtml(tn.buildingName)} (ID: ${tn.buildingId})</option>`).join('');
+        }
+    } catch (err) {
+        console.error("Lỗi load tòa nhà:", err);
+    }
+}
+
+async function setAssignedBuilding() {
+    const select = document.getElementById("selectAssignedBuilding");
+    const buildingId = select.value;
+    if (!buildingId) { showError("Vui lòng chọn tòa nhà"); return; }
+    try {
+        showLoading();
+        const nv = await api.put(`/nhan-vien/${currentNhanVien.staffId}/set-building/${buildingId}`);
+        const label = document.getElementById("assignedBuildingLabel");
+        if (label) label.textContent = nv.assignedBuildingName
+            ? `${nv.assignedBuildingName} (ID: ${nv.assignedBuildingId})`
+            : "Chưa gắn tòa";
+        showSuccess("Đã gắn tòa nhà trực thuộc!");
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+async function removeAssignedBuilding() {
+    if (!confirm("Bỏ gắn tòa nhà trực thuộc cho nhân viên này?")) return;
+    try {
+        showLoading();
+        await api.delete(`/nhan-vien/${currentNhanVien.staffId}/set-building`);
+        const label = document.getElementById("assignedBuildingLabel");
+        if (label) label.textContent = "Chưa gắn tòa";
+        showSuccess("Đã bỏ gắn tòa nhà!");
     } catch (err) {
         showError("Lỗi: " + err.message);
     } finally {

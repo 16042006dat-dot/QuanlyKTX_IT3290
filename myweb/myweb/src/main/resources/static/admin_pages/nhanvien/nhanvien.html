@@ -156,6 +156,15 @@
                     </select>
                     <button id="btnAddBuilding" class="btn-add">Thêm</button>
                 </div>
+                <h4 style="margin-top:15px">📍 Tòa nhà trực thuộc (Bảo vệ / Vệ sinh / Bảo dưỡng / Thu ngân)</h4>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <span id="assignedBuildingLabel" style="flex:1; padding:6px; background:#f8f9fa; border-radius:4px; color:#555;">Chưa gắn tòa</span>
+                    <select id="selectAssignedBuilding" style="flex:1; padding: 6px;">
+                        <option value="">-- Chọn tòa nhà --</option>
+                    </select>
+                    <button id="btnSetBuilding" class="btn-add">Gắn</button>
+                    <button id="btnRemoveBuilding" class="btn-remove" style="padding:6px 10px;">Bỏ gắn</button>
+                </div>
                 <h4 style="margin-top:15px">🔑 Tạo tài khoản đăng nhập</h4>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                     <input id="accUsername" placeholder="Tên đăng nhập" style="flex:1; padding: 6px;">

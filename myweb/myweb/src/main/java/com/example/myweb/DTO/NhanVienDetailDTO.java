@@ -12,4 +12,6 @@ public class NhanVienDetailDTO {
     private List<NhanVienSummaryDTO> subordinates;
     private List<ToaNhaSummaryDTO> buildings;
     private List<String> phoneNumbers;
+    private Integer assignedBuildingId;   // Tòa nhà trực thuộc (BAOVE/VESINH/BAODUONG/THUNGAN)
+    private String assignedBuildingName;
 }

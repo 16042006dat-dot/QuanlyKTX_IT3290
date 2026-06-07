@@ -19,6 +19,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.context.annotation.Lazy;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class NhanVienService {
@@ -54,6 +57,62 @@ public class NhanVienService {
         return accountRepository.findById(getCurrentUsername())
                 .map(Account::getStaff)
                 .orElse(null);
+    }
+
+    /**
+     * Trả về danh sách building ID mà nhân viên hiện tại được phép thấy dữ liệu.
+     * - BAOVE/VESINH/BAODUONG/THUNGAN: ưu tiên assignedBuilding, leo lên supervisor nếu null.
+     * - QUANLY: dùng danh sách buildings (many-to-many) đã quản lý.
+     * - Trả về Collections.emptyList() nếu không xác định được.
+     */
+    public List<Integer> getStaffBuildingIds() {
+        NhanVien staff = getCurrentStaff();
+        if (staff == null) return Collections.emptyList();
+
+        // Ưu tiên assigned building trực tiếp
+        if (staff.getAssignedBuilding() != null) {
+            return Collections.singletonList(staff.getAssignedBuilding().getBuildingId());
+        }
+
+        // QUANLY: lấy từ danh sách buildings (manager)
+        if (!staff.getBuildings().isEmpty()) {
+            return staff.getBuildings().stream()
+                    .map(ToaNha::getBuildingId)
+                    .collect(Collectors.toList());
+        }
+
+        // Fallback: leo lên supervisor để lấy assigned building hoặc buildings của họ
+        NhanVien supervisor = staff.getSupervisor();
+        if (supervisor != null) {
+            if (supervisor.getAssignedBuilding() != null) {
+                return Collections.singletonList(supervisor.getAssignedBuilding().getBuildingId());
+            }
+            if (!supervisor.getBuildings().isEmpty()) {
+                return supervisor.getBuildings().stream()
+                        .map(ToaNha::getBuildingId)
+                        .collect(Collectors.toList());
+            }
+        }
+
+        return Collections.emptyList();
+    }
+
+    // Admin/Quanly gắn tòa nhà trực thuộc cho nhân viên (BAOVE/VESINH/BAODUONG/THUNGAN)
+    @Transactional
+    public NhanVienDetailDTO setAssignedBuilding(Integer staffId, Integer buildingId) {
+        if (!isAdmin()) {
+            throw new AppException("Chỉ admin mới có quyền gắn tòa nhà cho nhân viên");
+        }
+        NhanVien nv = nhanVienRepository.findById(staffId)
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
+        if (buildingId == null) {
+            nv.setAssignedBuilding(null);
+        } else {
+            ToaNha building = toaNhaService.getToaNhaEntityById(buildingId);
+            nv.setAssignedBuilding(building);
+        }
+        NhanVien saved = nhanVienRepository.save(nv);
+        return nhanVienMapper.toDetailDTO(saved);
     }
 
     // Map chức vụ -> role đăng nhập

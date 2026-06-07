@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Data
 @NoArgsConstructor
@@ -37,6 +38,12 @@ public class NhanVien {
     @OneToMany(mappedBy = "manager")
     @JsonIgnore
     private List<ToaNha> buildings = new ArrayList<>();
+
+    // Tòa nhà trực thuộc (dành cho BAOVE/VESINH/BAODUONG/THUNGAN — chỉ thuộc 1 tòa)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_building_id")
+    @JsonIgnoreProperties({"manager", "rooms", "rooms"})
+    private ToaNha assignedBuilding;
 
     @OneToOne(mappedBy = "staff", cascade = CascadeType.ALL)
     @JsonIgnore

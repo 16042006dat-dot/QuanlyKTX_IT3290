@@ -19,17 +19,21 @@ public interface NhanVienMapper {
     @Mapping(target = "supervisor", source = "supervisor")
     @Mapping(target = "subordinates", source = "subordinates")
     @Mapping(target = "buildings", source = "buildings")
+    @Mapping(target = "assignedBuildingId", expression = "java(nv.getAssignedBuilding() != null ? nv.getAssignedBuilding().getBuildingId() : null)")
+    @Mapping(target = "assignedBuildingName", expression = "java(nv.getAssignedBuilding() != null ? nv.getAssignedBuilding().getBuildingName() : null)")
     NhanVienDetailDTO toDetailDTO(NhanVien nv);
 
     @Mapping(target = "staffId", ignore = true)
     @Mapping(target = "supervisor", ignore = true)
     @Mapping(target = "subordinates", ignore = true)
     @Mapping(target = "buildings", ignore = true)
+    @Mapping(target = "assignedBuilding", ignore = true)
     NhanVien toEntity(NhanVienCreateDTO dto);
 
     @Mapping(target = "staffId", ignore = true)
     @Mapping(target = "supervisor", ignore = true)
     @Mapping(target = "subordinates", ignore = true)
     @Mapping(target = "buildings", ignore = true)
+    @Mapping(target = "assignedBuilding", ignore = true)
     void updateEntity(NhanVienUpdateDTO dto, @MappingTarget NhanVien nv);
 }

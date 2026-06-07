@@ -97,4 +97,17 @@ public class NhanVienController {
     public NhanVienDetailDTO removeBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
         return nhanVienService.removeBuilding(id, buildingId);
     }
+
+    // Gắn tòa nhà trực thuộc cho nhân viên (BAOVE/VESINH/BAODUONG/THUNGAN)
+    @PutMapping("/{id}/set-building/{buildingId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public NhanVienDetailDTO setAssignedBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
+        return nhanVienService.setAssignedBuilding(id, buildingId);
+    }
+
+    @DeleteMapping("/{id}/set-building")
+    @PreAuthorize("hasRole('ADMIN')")
+    public NhanVienDetailDTO removeAssignedBuilding(@PathVariable Integer id) {
+        return nhanVienService.setAssignedBuilding(id, null);
+    }
 }

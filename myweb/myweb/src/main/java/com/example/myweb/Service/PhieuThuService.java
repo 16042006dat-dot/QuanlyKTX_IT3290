@@ -6,6 +6,8 @@ import com.example.myweb.Entity.HoaDon;
 import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
 import com.example.myweb.Mapper.PhieuThuMapper;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.data.jpa.domain.Specification;
 import com.example.myweb.Mapper.HoaDonMapper;
 import com.example.myweb.Repository.PhieuThuRepository;
 import com.example.myweb.Repository.PhieuThuSpecification;
@@ -29,17 +31,26 @@ public class PhieuThuService {
     private final HoaDonService hoaDonService;
     private final PhieuThuMapper phieuThuMapper;
     private final HoaDonMapper hoaDonMapper;
+    private final NhanVienService nhanVienService;
 
     public PhieuThuService(PhieuThuRepository phieuThuRepository,
                            StudentService studentService,
                            HoaDonService hoaDonService,
                            PhieuThuMapper phieuThuMapper,
-                           HoaDonMapper hoaDonMapper) {
+                           HoaDonMapper hoaDonMapper,
+                           @Lazy NhanVienService nhanVienService) {
         this.phieuThuRepository = phieuThuRepository;
         this.studentService = studentService;
         this.hoaDonService = hoaDonService;
         this.phieuThuMapper = phieuThuMapper;
         this.hoaDonMapper = hoaDonMapper;
+        this.nhanVienService = nhanVienService;
+    }
+
+    private boolean isThuNgan() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_THUNGAN"));
     }
 
     private String mapSortField(String sortBy) {
@@ -89,7 +100,6 @@ public class PhieuThuService {
         Specification<PhieuThu> spec = PhieuThuSpecification.filter(filterDTO);
 
         String sortBy = mapSortField(filterDTO.getSortBy());
-
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
                             sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
@@ -97,6 +107,7 @@ public class PhieuThuService {
         Page<PhieuThu> page;
 
         if (!isFullViewer()) {
+            // Sinh viên: chỉ thấy phiếu thu của chính mình
             String currentUser = getCurrentUsername();
             Student student = studentService.getStudentByUsername(currentUser);
             if (student == null) {
@@ -104,6 +115,15 @@ public class PhieuThuService {
             }
             filterDTO.setStudentId(student.getStudentId());
             spec = PhieuThuSpecification.filter(filterDTO);
+            page = phieuThuRepository.findAll(spec, pageable);
+        } else if (isThuNgan()) {
+            // Thu ngân: chỉ thấy phiếu thu thuộc tòa nhà mình
+            java.util.List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
+            if (!buildingIds.isEmpty()) {
+                Specification<PhieuThu> buildingSpec = (root, query, cb) ->
+                        root.get("invoice").get("room").get("building").get("buildingId").in(buildingIds);
+                spec = spec.and(buildingSpec);
+            }
             page = phieuThuRepository.findAll(spec, pageable);
         } else {
             page = phieuThuRepository.findAll(spec, pageable);
