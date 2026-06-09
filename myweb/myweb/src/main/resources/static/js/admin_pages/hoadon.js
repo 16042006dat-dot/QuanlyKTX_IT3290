@@ -1,8 +1,11 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
-import { checkAuth, renderLayout, isAdmin } from "../layout.js";
+import { checkAuth, renderLayout, isAdmin, isThuNgan } from "../layout.js";
 
 const isUserAdmin = isAdmin();
+const isUserThuNgan = isThuNgan();
+// THUNGAN có cùng quyền thêm/sửa/xóa như admin
+const canWrite = isUserAdmin || isUserThuNgan;
 let currentPage = 0;
 let pageSize = 10;
 let totalPages = 0;
@@ -38,7 +41,7 @@ async function init() {
 }
 
 function initEvents() {
-    if (isUserAdmin) {
+    if (canWrite) {
         const btnAdd = document.getElementById("btnOpenAdd");
         if (btnAdd) {
             btnAdd.style.display = "block";
@@ -87,7 +90,7 @@ function closeAllPanels() {
 }
 
 function openAddPanel() {
-    if (!isUserAdmin) { showError("Bạn không có quyền thêm hóa đơn"); return; }
+    if (!canWrite) { showError("Bạn không có quyền thêm hóa đơn"); return; }
     closeAllPanels();
     currentHoaDon = null;
     document.getElementById("panelTitle").innerText = "➕ Thêm hóa đơn mới";
@@ -98,7 +101,7 @@ function openAddPanel() {
 }
 
 async function openEditPanel(hoadon) {
-    if (!isUserAdmin) { showError("Bạn không có quyền sửa hóa đơn"); return; }
+    if (!canWrite) { showError("Bạn không có quyền sửa hóa đơn"); return; }
 
     if (hoadon.status === 'PAID') {
         showError("Hóa đơn đã được thanh toán, không thể sửa!");
@@ -206,7 +209,7 @@ async function viewDetail(id) {
 }
 
 async function loadRoomOptions(selectedRoomId = null) {
-    if (!isUserAdmin) return;
+    if (!canWrite) return;
     try {
         const roomsResponse = await api.getWithParams("/rooms/search", { page: 0, size: 100 });
         const rooms = roomsResponse.content || [];
@@ -228,7 +231,7 @@ async function loadRoomOptions(selectedRoomId = null) {
 
 async function saveHoaDon(e) {
     e.preventDefault();
-    if (!isUserAdmin) return;
+    if (!canWrite) return;
 
     const formData = {
         roomId: Number(document.getElementById("selectRoom").value),
@@ -321,7 +324,7 @@ async function loadData() {
             const btnDelete = row.querySelector(".btn-delete-hd");
 
             btnView.onclick = () => viewDetail(hd.invoiceId);
-            if (isUserAdmin) {
+            if (canWrite) {
                 btnEdit.style.display = "inline-block";
                 btnDelete.style.display = "inline-block";
                 btnEdit.onclick = () => openEditPanel(hd);
