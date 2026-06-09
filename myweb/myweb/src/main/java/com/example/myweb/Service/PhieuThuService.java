@@ -53,6 +53,12 @@ public class PhieuThuService {
         return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_THUNGAN"));
     }
 
+    private boolean isQuanLy() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
+    }
+
     private String mapSortField(String sortBy) {
         if (sortBy == null) return "receiptId";
 
@@ -106,7 +112,7 @@ public class PhieuThuService {
 
         Page<PhieuThu> page;
 
-        if (!isFullViewer()) {
+        if (!isFullViewer() && !isQuanLy()) {
             // Sinh viên: chỉ thấy phiếu thu của chính mình
             String currentUser = getCurrentUsername();
             Student student = studentService.getStudentByUsername(currentUser);
@@ -116,8 +122,8 @@ public class PhieuThuService {
             filterDTO.setStudentId(student.getStudentId());
             spec = PhieuThuSpecification.filter(filterDTO);
             page = phieuThuRepository.findAll(spec, pageable);
-        } else if (isThuNgan()) {
-            // Thu ngân: chỉ thấy phiếu thu thuộc tòa nhà mình
+        } else if (isThuNgan() || isQuanLy()) {
+            // Thu ngân + Quản lý: chỉ thấy phiếu thu thuộc tòa nhà mình
             java.util.List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
             if (!buildingIds.isEmpty()) {
                 Specification<PhieuThu> buildingSpec = (root, query, cb) ->
@@ -136,7 +142,7 @@ public class PhieuThuService {
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy phiếu thu"));
 
-        if (!isFullViewer()) {
+        if (!isFullViewer() && !isQuanLy()) {
             String currentUser = getCurrentUsername();
             if (phieuThu.getStudent().getAccount() == null ||
                 !phieuThu.getStudent().getAccount().getUsername().equals(currentUser)) {
