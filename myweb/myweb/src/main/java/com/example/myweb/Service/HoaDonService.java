@@ -64,12 +64,23 @@ public class HoaDonService {
         return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
-    // Thu ngân được xem toàn bộ hóa đơn (chỉ đọc)
+    private boolean isQuanLy() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
+    }
+
+    // Admin + Thu ngân: tạo/sửa/xóa hóa đơn
     private boolean isFullViewer() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return false;
         return auth.getAuthorities().stream().anyMatch(a ->
                 a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_THUNGAN"));
+    }
+
+    // Mọi staff có quyền xem (Admin, Thu ngân, Quản lý)
+    private boolean isStaffViewer() {
+        return isFullViewer() || isQuanLy();
     }
 
     private String getCurrentUsername() {
@@ -96,8 +107,8 @@ public class HoaDonService {
     public Page<HoaDonSummaryDTO> searchAndFilter(HoaDonFilterDTO filterDTO) {
         Specification<HoaDon> spec = HoaDonSpecification.filter(filterDTO);
 
-        // THUNGAN: chỉ thấy hóa đơn của tòa nhà mình phụ trách
-        if (isThuNgan()) {
+        // THUNGAN + QUANLY: chỉ thấy hóa đơn của tòa nhà mình phụ trách
+        if (isThuNgan() || isQuanLy()) {
             List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
             if (!buildingIds.isEmpty()) {
                 Specification<HoaDon> buildingSpec = (root, query, cb) ->
@@ -117,7 +128,7 @@ public class HoaDonService {
         HoaDon hoaDon = hoaDonRepository.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy hóa đơn"));
 
-        if (!isFullViewer()) {
+        if (!isStaffViewer()) {
             String currentUser = getCurrentUsername();
             boolean isInRoom = hoaDon.getRoom().getStudents().stream()
                     .anyMatch(s -> s.getAccount() != null && s.getAccount().getUsername().equals(currentUser));
