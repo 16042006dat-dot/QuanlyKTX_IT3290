@@ -14,6 +14,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -32,17 +33,20 @@ public class RoomService {
     private final HopDongRepository hopRepo;
     private final RoomMapper roomMapper;
     private final AccountRepository accountRepo;
+    private final NhanVienService nhanVienService;
 
     public RoomService(RoomRepository repo,
                        StudentRepository studentRepo,
                        HopDongRepository hopRepo,
                        RoomMapper roomMapper,
-                       AccountRepository accountRepo) {
+                       AccountRepository accountRepo,
+                       @Lazy NhanVienService nhanVienService) {
         this.repo = repo;
         this.studentRepo = studentRepo;
         this.hopRepo = hopRepo;
         this.roomMapper = roomMapper;
         this.accountRepo = accountRepo;
+        this.nhanVienService = nhanVienService;
     }
 
     // Nếu người dùng là QUANLY: trả về danh sách buildingId họ quản lý (có thể rỗng).
@@ -58,6 +62,17 @@ public class RoomService {
         if (staff == null || staff.getBuildings() == null) return Collections.emptyList();
         return staff.getBuildings().stream()
                 .map(ToaNha::getBuildingId).collect(Collectors.toList());
+    }
+
+    // Nếu người dùng là THUNGAN: trả về danh sách buildingId tòa phụ trách (có thể rỗng).
+    // Nếu không phải THUNGAN: trả về null = không giới hạn.
+    private List<Integer> thuNganBuildingIds() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return null;
+        boolean isThuNgan = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_THUNGAN"));
+        if (!isThuNgan) return null;
+        return nhanVienService.getStaffBuildingIds();
     }
 
     private String mapSortField(String sortBy) {
@@ -101,6 +116,17 @@ public class RoomService {
             }
             Specification<Room> buildingSpec = (root, query, cb) ->
                     root.get("building").get("buildingId").in(buildingIds);
+            spec = spec == null ? buildingSpec : spec.and(buildingSpec);
+        }
+
+        // Thu ngân chỉ thấy phòng thuộc tòa mình phụ trách (dùng khi tạo hóa đơn)
+        List<Integer> thuNganIds = thuNganBuildingIds();
+        if (thuNganIds != null) {
+            if (thuNganIds.isEmpty()) {
+                return Page.empty(PageRequest.of(filterDTO.getPage(), filterDTO.getSize()));
+            }
+            Specification<Room> buildingSpec = (root, query, cb) ->
+                    root.get("building").get("buildingId").in(thuNganIds);
             spec = spec == null ? buildingSpec : spec.and(buildingSpec);
         }
 
