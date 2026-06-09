@@ -1,8 +1,10 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
-import { checkAuth, renderLayout, isAdmin, getUsername } from "../layout.js";
+import { checkAuth, renderLayout, isAdmin, isThuNgan, getUsername } from "../layout.js";
 
 const isUserAdmin = isAdmin();
+const isUserThuNgan = isThuNgan();
+const canWrite = isUserAdmin || isUserThuNgan;
 const currentUsername = getUsername();
 
 let currentPage = 0;
@@ -35,7 +37,7 @@ async function init() {
 function initEvents() {
     const roleBadge = document.getElementById("userRoleBadge");
     if (roleBadge) {
-        roleBadge.innerText = isUserAdmin ? "👑 ADMIN" : "👤 USER";
+        roleBadge.innerText = isUserAdmin ? "👑 ADMIN" : isUserThuNgan ? "💰 THU NGÂN" : "👤 USER";
     }
 
     const btnPrevPage = document.getElementById("btnPrevPage");
@@ -153,7 +155,7 @@ async function loadData() {
                 btnPay.style.display = "inline-block";
                 btnPay.onclick = () => payPhieuThu(pt.receiptId);
             }
-            if (isUserAdmin) {
+            if (canWrite) {
                 btnDelete.style.display = "inline-block";
                 btnDelete.onclick = () => deletePhieuThu(pt.receiptId);
             }
@@ -239,7 +241,7 @@ window.payPhieuThu = async (id) => {
 };
 
 window.deletePhieuThu = async (id) => {
-    if (!isUserAdmin) return;
+    if (!canWrite) return;
     if (!confirm("Xóa phiếu thu này?")) return;
     try {
         showLoading();
