@@ -32,6 +32,8 @@ const buildMenu = (role) => {
             return home
                 + navItem("/admin_pages/room/room.html", "🚪", "Phòng của tòa")
                 + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
+                + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
+                + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu")
                 + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên của tôi")
                 + navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi khác");
 
@@ -243,7 +245,7 @@ export const renderLayout = (title) => {
     }
 };
 
-export { checkAuth, logout, isAdmin, getRole, getUsername };
+export { checkAuth, logout, isAdmin, isThuNgan, isQuanLy, getRole, getUsername };
 
 window.handleLogout = logout;
 window.checkAuth = checkAuth;
