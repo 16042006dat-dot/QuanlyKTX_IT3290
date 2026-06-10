@@ -35,6 +35,12 @@ public class PhanHoi {
     @Column(name = "status")
     private String status;
 
+    // CSKH giao cho nhân viên xử lý
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_staff_id")
+    @JsonIgnoreProperties({"subordinates", "supervisor", "buildings", "phoneNumbers", "account"})
+    private NhanVien assignedStaff;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 

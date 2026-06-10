@@ -1,5 +1,6 @@
 package com.example.myweb.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,6 +16,7 @@ import java.util.List;
 public class PhuHuynh {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "parent_id")
     private Integer parentId;
 
@@ -34,6 +36,10 @@ public class PhuHuynh {
     @CollectionTable(name = "parent_phone", joinColumns = @JoinColumn(name = "parent_id"))
     @Column(name = "phone")
     private List<String> phoneNumbers = new ArrayList<>();
+
+    @OneToOne(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnoreProperties("parent")
+    private Account account;
 
     public void addStudent(Student student) {
         students.add(student);
