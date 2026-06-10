@@ -1,10 +1,12 @@
 package com.example.myweb.Service;
 
+import com.example.myweb.Entity.Account;
 import com.example.myweb.Entity.PhuHuynh;
 import com.example.myweb.Entity.Student;
 import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
 import com.example.myweb.Mapper.PhuHuynhMapper;
+import com.example.myweb.Repository.AccountRepository;
 import com.example.myweb.Repository.PhuHuynhRepository;
 import com.example.myweb.Repository.PhuHuynhSpecification;
 import org.springframework.data.domain.Page;
@@ -14,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,13 +26,19 @@ public class PhuHuynhService {
     private final PhuHuynhRepository phuHuynhRepository;
     private final StudentService studentService;
     private final PhuHuynhMapper phuHuynhMapper;
+    private final AccountRepository accountRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public PhuHuynhService(PhuHuynhRepository phuHuynhRepository,
                            StudentService studentService,
-                           PhuHuynhMapper phuHuynhMapper) {
+                           PhuHuynhMapper phuHuynhMapper,
+                           AccountRepository accountRepository,
+                           PasswordEncoder passwordEncoder) {
         this.phuHuynhRepository = phuHuynhRepository;
         this.studentService = studentService;
         this.phuHuynhMapper = phuHuynhMapper;
+        this.accountRepository = accountRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     private boolean isAdmin() {
@@ -141,6 +150,39 @@ public class PhuHuynhService {
         ph.removeStudent(student);
         studentService.saveStudent(student);
 
+        return phuHuynhMapper.toDetailDTO(ph);
+    }
+
+    // Admin tạo tài khoản PHUHUYNH cho phụ huynh
+    @Transactional
+    public void createAccount(Integer parentId, String username, String password) {
+        if (!isAdmin()) {
+            throw new AppException("Chỉ admin mới có quyền tạo tài khoản");
+        }
+        PhuHuynh ph = phuHuynhRepository.findById(parentId)
+                .orElseThrow(() -> new AppException("PHU_HUYNH_NOT_FOUND"));
+        if (accountRepository.existsById(username)) {
+            throw new AppException("Tên đăng nhập đã được sử dụng");
+        }
+        if (ph.getAccount() != null) {
+            throw new AppException("Phụ huynh này đã có tài khoản");
+        }
+        Account account = new Account();
+        account.setUsername(username);
+        account.setPassword(passwordEncoder.encode(password));
+        account.setRole("PHUHUYNH");
+        account.setParent(ph);
+        accountRepository.save(account);
+    }
+
+    // PHUHUYNH xem thông tin của mình (danh sách con, phòng con đang ở)
+    public PhuHuynhDetailDTO getMyInfo() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) throw new AppException("Không xác định được người dùng");
+        Account account = accountRepository.findById(auth.getName())
+                .orElseThrow(() -> new AppException("Không tìm thấy tài khoản"));
+        PhuHuynh ph = account.getParent();
+        if (ph == null) throw new AppException("Tài khoản không gắn với phụ huynh nào");
         return phuHuynhMapper.toDetailDTO(ph);
     }
 }

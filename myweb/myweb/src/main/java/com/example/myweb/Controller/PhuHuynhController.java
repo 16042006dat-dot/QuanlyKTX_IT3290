@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/phu-huynh")
@@ -92,5 +93,21 @@ public class PhuHuynhController {
     @PreAuthorize("hasRole('ADMIN')")
     public PhuHuynhDetailDTO removeStudent(@PathVariable Integer id, @PathVariable String studentId) {
         return phuHuynhService.removeStudent(id, studentId);
+    }
+
+    // Admin tạo tài khoản đăng nhập cho phụ huynh
+    @PostMapping("/{id}/account")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Map<String, String> createAccount(@PathVariable Integer id,
+                                              @RequestBody Map<String, String> request) {
+        phuHuynhService.createAccount(id, request.get("username"), request.get("password"));
+        return Map.of("message", "Đã tạo tài khoản đăng nhập cho phụ huynh");
+    }
+
+    // Phụ huynh xem thông tin của mình
+    @GetMapping("/me")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PHUHUYNH')")
+    public PhuHuynhDetailDTO getMyInfo() {
+        return phuHuynhService.getMyInfo();
     }
 }
