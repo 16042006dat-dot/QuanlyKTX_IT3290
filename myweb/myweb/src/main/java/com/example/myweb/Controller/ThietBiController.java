@@ -28,7 +28,7 @@ public class ThietBiController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @PreAuthorize("hasAnyRole('ADMIN','USER','BAODUONG')")
     public Page<ThietBiDTO> list(@RequestParam(defaultValue = "0") Integer page,
                                  @RequestParam(defaultValue = "10") Integer size,
                                  @RequestParam(defaultValue = "equipmentId") String sortBy,
@@ -40,7 +40,7 @@ public class ThietBiController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @PreAuthorize("hasAnyRole('ADMIN','USER','BAODUONG')")
     public ThietBiDTO get(@PathVariable Integer id) {
         ThietBi tb = thietBiRepository.findById(id).orElseThrow(() -> new AppException("THIETBI_NOT_FOUND"));
         return toDTO(tb);
@@ -81,10 +81,20 @@ public class ThietBiController {
     }
 
     @GetMapping("/room/{roomId}")
-    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @PreAuthorize("hasAnyRole('ADMIN','USER','BAODUONG')")
     public java.util.List<ThietBiDTO> getByRoom(@PathVariable Integer roomId) {
         java.util.List<ThietBi> list = thietBiRepository.findByRoom_RoomId(roomId);
         return list.stream().map(this::toDTO).toList();
+    }
+
+    // BAODUONG cập nhật trạng thái thiết bị
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN','BAODUONG')")
+    public ThietBiDTO updateStatus(@PathVariable Integer id,
+                                   @RequestBody java.util.Map<String, String> request) {
+        ThietBi tb = thietBiRepository.findById(id).orElseThrow(() -> new AppException("THIETBI_NOT_FOUND"));
+        tb.setStatus(request.get("status"));
+        return toDTO(thietBiRepository.save(tb));
     }
 
     private ThietBiDTO toDTO(ThietBi tb) {
