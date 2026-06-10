@@ -23,6 +23,10 @@ export const isAdmin = () => getRole() === "ADMIN";
 export const isUser = () => getRole() === "USER";
 export const isQuanLy = () => getRole() === "QUANLY";
 export const isThuNgan = () => getRole() === "THUNGAN";
+export const isBaove = () => getRole() === "BAOVE";
+export const isBaoDuong = () => getRole() === "BAODUONG";
+export const isCskh = () => getRole() === "CSKH";
+export const isPhuHuynh = () => getRole() === "PHUHUYNH";
 
 // 3 vai trò nhân viên xử lý phản hồi
 const FEEDBACK_ROLES = ["BAOVE", "VESINH", "BAODUONG"];
@@ -36,7 +40,9 @@ const ROLE_LABELS = {
     THUNGAN: "Thu ngân",
     BAOVE: "Bảo vệ",
     VESINH: "Vệ sinh",
-    BAODUONG: "Bảo dưỡng"
+    BAODUONG: "Bảo dưỡng",
+    CSKH: "CSKH",
+    PHUHUYNH: "Phụ huynh"
 };
 export const getRoleLabel = () => ROLE_LABELS[getRole()] || getRole() || "Người dùng";
 

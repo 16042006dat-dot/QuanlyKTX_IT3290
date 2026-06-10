@@ -1,4 +1,4 @@
-import { checkAuth, logout, getRole, getRoleLabel, isAdmin, isQuanLy, isThuNgan, isFeedbackStaff, getUsername } from "./common/auth.js";
+import { checkAuth, logout, getRole, getRoleLabel, isAdmin, isQuanLy, isThuNgan, isFeedbackStaff, isCskh, isPhuHuynh, getUsername } from "./common/auth.js";
 
 // Tạo 1 mục menu (chỉ hiện icon, tooltip khi hover)
 const navItem = (href, icon, label) => `
@@ -43,15 +43,31 @@ const buildMenu = (role) => {
                 + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu");
 
         case "BAOVE":
+            return home
+                + navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi")
+                + navItem("/staff_pages/ravao/ravao.html", "🚧", "Ra vào tòa");
+
         case "VESINH":
-        case "BAODUONG":
-            // 3 vai trò xử lý phản hồi: chỉ có trang phản hồi (không vào dashboard)
             return navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi");
+
+        case "BAODUONG":
+            return home
+                + navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi")
+                + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị");
+
+        case "CSKH":
+            return home
+                + navItem("/staff_pages/cskh/cskh.html", "🎧", "Phản hồi CSKH");
+
+        case "PHUHUYNH":
+            return home
+                + navItem("/phuhuynh_pages/portal.html", "👪", "Thông tin con");
 
         case "USER":
         default:
             return home
                 + navItem("/student_pages/student/student_user.html", "👤", "Thông tin của tôi")
+                + navItem("/student_pages/hopdong/hopdong_user.html", "📄", "Hợp đồng của tôi")
                 + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu của tôi")
                 + navItem("/student_pages/phanhoi/phanhoi_user.html", "📢", "Phản hồi");
     }
@@ -245,7 +261,7 @@ export const renderLayout = (title) => {
     }
 };
 
-export { checkAuth, logout, isAdmin, isThuNgan, isQuanLy, getRole, getUsername };
+export { checkAuth, logout, isAdmin, isThuNgan, isQuanLy, isCskh, isPhuHuynh, getRole, getUsername };
 
 window.handleLogout = logout;
 window.checkAuth = checkAuth;
