@@ -1,11 +1,12 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
-import { checkAuth, renderLayout, isAdmin } from "../layout.js";
+import { checkAuth, renderLayout, isAdmin, isBaoDuong } from "../layout.js";
 
 let currentPage = 0, pageSize = 10, totalPages = 0;
 let currentEditId = null;
 let currentThietBi = null;
 const admin = isAdmin();
+const canUpdateStatus = admin || isBaoDuong();
 
 async function init() {
     const tpl = document.getElementById('tb-template');
@@ -80,6 +81,9 @@ async function load() {
                 <td style="padding:12px; text-align:center">
                     ${admin ? `<button onclick="window.editTb(${item.equipmentId})" class="btn-edit">✏️</button>
                     <button onclick="window.deleteTb(${item.equipmentId})" class="btn-delete">🗑️</button>` : ''}
+                    ${canUpdateStatus && !admin ? `<select onchange="window.updateTbStatus(${item.equipmentId}, this.value)" style="padding:4px 8px;border:1px solid #ddd;border-radius:6px;font-size:13px">
+                        ${["Hoạt động","Hỏng","Đang sửa"].map(s => `<option value="${s}" ${s===item.status?"selected":""}>${s}</option>`).join("")}
+                    </select>` : ''}
                 </td>
             `;
             tbody.appendChild(tr);
@@ -162,6 +166,19 @@ async function saveThietBi(e) {
         hideLoading();
     }
 }
+
+window.updateTbStatus = async function(id, status) {
+    try {
+        showLoading();
+        await api.patch(`/thiet-bi/${id}/status`, { status });
+        showSuccess("Đã cập nhật trạng thái");
+        await load();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
+};
 
 window.deleteTb = async function(id) {
     if (!confirm('Xóa thiết bị này?')) return;

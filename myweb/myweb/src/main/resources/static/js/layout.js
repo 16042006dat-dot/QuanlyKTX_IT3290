@@ -1,4 +1,4 @@
-import { checkAuth, logout, getRole, getRoleLabel, isAdmin, isQuanLy, isThuNgan, isFeedbackStaff, isCskh, isPhuHuynh, getUsername } from "./common/auth.js";
+import { checkAuth, logout, getRole, getRoleLabel, isAdmin, isQuanLy, isThuNgan, isFeedbackStaff, isCskh, isPhuHuynh, isBaove, isBaoDuong, getUsername } from "./common/auth.js";
 
 // Tạo 1 mục menu (chỉ hiện icon, tooltip khi hover)
 const navItem = (href, icon, label) => `
@@ -261,7 +261,7 @@ export const renderLayout = (title) => {
     }
 };
 
-export { checkAuth, logout, isAdmin, isThuNgan, isQuanLy, isCskh, isPhuHuynh, getRole, getUsername };
+export { checkAuth, logout, isAdmin, isThuNgan, isQuanLy, isCskh, isPhuHuynh, isBaove, isBaoDuong, getRole, getUsername };
 
 window.handleLogout = logout;
 window.checkAuth = checkAuth;
