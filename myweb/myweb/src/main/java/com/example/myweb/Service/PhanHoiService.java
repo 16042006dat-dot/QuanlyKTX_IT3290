@@ -2,9 +2,11 @@ package com.example.myweb.Service;
 
 import com.example.myweb.DTO.PhanHoiCreateDTO;
 import com.example.myweb.DTO.PhanHoiDTO;
+import com.example.myweb.Entity.NhanVien;
 import com.example.myweb.Entity.PhanHoi;
 import com.example.myweb.Entity.Student;
 import com.example.myweb.Exception.AppException;
+import com.example.myweb.Repository.NhanVienRepository;
 import com.example.myweb.Repository.PhanHoiRepository;
 import com.example.myweb.Repository.StudentRepository;
 import org.springframework.context.annotation.Lazy;
@@ -22,13 +24,16 @@ public class PhanHoiService {
     private final PhanHoiRepository phanHoiRepository;
     private final StudentRepository studentRepository;
     private final NhanVienService nhanVienService;
+    private final NhanVienRepository nhanVienRepository;
 
     public PhanHoiService(PhanHoiRepository phanHoiRepository,
                           StudentRepository studentRepository,
-                          @Lazy NhanVienService nhanVienService) {
+                          @Lazy NhanVienService nhanVienService,
+                          NhanVienRepository nhanVienRepository) {
         this.phanHoiRepository = phanHoiRepository;
         this.studentRepository = studentRepository;
         this.nhanVienService = nhanVienService;
+        this.nhanVienRepository = nhanVienRepository;
     }
 
     private boolean isAdmin() {
@@ -46,6 +51,10 @@ public class PhanHoiService {
                 .filter(a -> a.startsWith("ROLE_"))
                 .map(a -> a.substring(5))
                 .findFirst().orElse(null);
+    }
+
+    private boolean isCskh() {
+        return "CSKH".equals(getCurrentRole());
     }
 
     // Bản đồ vai trò nhân viên -> loại phản hồi họ phụ trách
@@ -77,6 +86,11 @@ public class PhanHoiService {
         if (student != null) {
             dto.setStudentId(student.getStudentId());
             dto.setStudentName(student.getFullName());
+        }
+        NhanVien assigned = phanHoi.getAssignedStaff();
+        if (assigned != null) {
+            dto.setAssignedStaffId(assigned.getStaffId());
+            dto.setAssignedStaffName(assigned.getFullName());
         }
         return dto;
     }
@@ -122,10 +136,10 @@ public class PhanHoiService {
     }
 
     // Phản hồi mà người dùng hiện tại được phụ trách:
-    // - Admin: tất cả, không lọc tòa
+    // - Admin / CSKH: tất cả, không lọc tòa
     // - Nhân viên (BAOVE/VESINH/BAODUONG/QUANLY): chỉ loại của mình + lọc theo tòa nhà
     public List<PhanHoiDTO> getAssigned() {
-        if (isAdmin()) {
+        if (isAdmin() || isCskh()) {
             return phanHoiRepository.findAllByOrderByCreatedAtDesc()
                     .stream().map(this::toDTO).collect(Collectors.toList());
         }
@@ -145,6 +159,21 @@ public class PhanHoiService {
         // Fallback: không xác định được tòa → trả toàn bộ loại đó
         return phanHoiRepository.findByCategoryOrderByCreatedAtDesc(category)
                 .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    // CSKH giao phản hồi cho nhân viên cụ thể
+    @Transactional
+    public PhanHoiDTO assignStaff(Integer feedbackId, Integer staffId) {
+        if (!isAdmin() && !isCskh()) {
+            throw new AppException("Chỉ CSKH hoặc Admin mới có quyền phân công");
+        }
+        PhanHoi phanHoi = phanHoiRepository.findById(feedbackId)
+                .orElseThrow(() -> new AppException("Không tìm thấy phản hồi"));
+        NhanVien staff = nhanVienRepository.findById(staffId)
+                .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
+        phanHoi.setAssignedStaff(staff);
+        phanHoi.setStatus("Đang xử lý");
+        return toDTO(phanHoiRepository.save(phanHoi));
     }
 
     // Cập nhật trạng thái xử lý (duyệt):

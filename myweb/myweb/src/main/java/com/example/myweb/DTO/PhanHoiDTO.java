@@ -13,4 +13,6 @@ public class PhanHoiDTO {
     private String content;
     private String status;
     private LocalDateTime createdAt;
+    private Integer assignedStaffId;
+    private String assignedStaffName;
 }
