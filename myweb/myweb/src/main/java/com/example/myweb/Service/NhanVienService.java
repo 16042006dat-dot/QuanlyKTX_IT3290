@@ -16,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.context.annotation.Lazy;
@@ -30,15 +31,18 @@ public class NhanVienService {
     private final ToaNhaService toaNhaService;
     private final NhanVienMapper nhanVienMapper;
     private final AccountRepository accountRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public NhanVienService(NhanVienRepository nhanVienRepository,
                            @Lazy ToaNhaService toaNhaService,
                            NhanVienMapper nhanVienMapper,
-                           AccountRepository accountRepository) {
+                           AccountRepository accountRepository,
+                           PasswordEncoder passwordEncoder) {
         this.nhanVienRepository = nhanVienRepository;
         this.toaNhaService = toaNhaService;
         this.nhanVienMapper = nhanVienMapper;
         this.accountRepository = accountRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     private boolean isAdmin() {
@@ -159,7 +163,7 @@ public class NhanVienService {
 
         Account account = new Account();
         account.setUsername(username);
-        account.setPassword(password);
+        account.setPassword(passwordEncoder.encode(password));
         account.setRole(role);
         account.setStaff(nv);
         accountRepository.save(account);

@@ -16,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,15 +30,18 @@ public class StudentService {
     private final AccountRepository accountRepository;
     private final RoomService roomService;
     private final StudentMapper studentMapper;
+    private final PasswordEncoder passwordEncoder;
 
     public StudentService(StudentRepository studentRepository,
                           AccountRepository accountRepository,
                           RoomService roomService,
-                          StudentMapper studentMapper) {
+                          StudentMapper studentMapper,
+                          PasswordEncoder passwordEncoder) {
         this.studentRepository = studentRepository;
         this.accountRepository = accountRepository;
         this.roomService = roomService;
         this.studentMapper = studentMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     private String mapSortField(String sortBy) {
@@ -226,10 +230,10 @@ public class StudentService {
 
         Account account = new Account();
         account.setUsername(createDTO.getStudentId());
-        String defaultPassword = createDTO.getPassword() != null && !createDTO.getPassword().isEmpty()
+        String rawPassword = createDTO.getPassword() != null && !createDTO.getPassword().isEmpty()
                                  ? createDTO.getPassword()
                                  : "123456";
-        account.setPassword(defaultPassword);
+        account.setPassword(passwordEncoder.encode(rawPassword));
         account.setRole("USER");
         account.setStudent(student);
 
@@ -249,7 +253,7 @@ public class StudentService {
 
         Account account = accountRepository.findById(studentId)
                 .orElseThrow(() -> new AppException("Không tìm thấy tài khoản của sinh viên này"));
-        account.setPassword(newPassword);
+        account.setPassword(passwordEncoder.encode(newPassword));
         accountRepository.save(account);
     }
 
@@ -263,11 +267,11 @@ public class StudentService {
         Account account = accountRepository.findById(username)
                 .orElseThrow(() -> new AppException("Không tìm thấy tài khoản"));
 
-        if (!account.getPassword().equals(oldPassword)) {
+        if (!passwordEncoder.matches(oldPassword, account.getPassword())) {
             throw new AppException("Mật khẩu cũ không đúng");
         }
 
-        account.setPassword(newPassword);
+        account.setPassword(passwordEncoder.encode(newPassword));
         accountRepository.save(account);
     }
 

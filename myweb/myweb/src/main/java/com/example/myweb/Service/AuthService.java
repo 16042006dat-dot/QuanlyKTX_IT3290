@@ -7,6 +7,7 @@ import com.example.myweb.Repository.AccountRepository;
 import com.example.myweb.Repository.StudentRepository;
 import com.example.myweb.Security.JwtUtil;
 import com.example.myweb.Exception.AppException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,11 +23,14 @@ public class AuthService {
     private final AccountRepository accountRepository;
     private final StudentRepository studentRepository;
     private final JwtUtil jwt;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService(AccountRepository accountRepository, StudentRepository studentRepository, JwtUtil jwt) {
+    public AuthService(AccountRepository accountRepository, StudentRepository studentRepository,
+                       JwtUtil jwt, PasswordEncoder passwordEncoder) {
         this.accountRepository = accountRepository;
         this.studentRepository = studentRepository;
         this.jwt = jwt;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public Map<String, String> login(String username, String password) {
@@ -34,7 +38,7 @@ public class AuthService {
         Account acc = accountRepository.findByUsername(username)
                 .orElseThrow(() -> new AppException("Sai tên đăng nhập hoặc mật khẩu"));
 
-        if (!acc.getPassword().equals(password)) {
+        if (!passwordEncoder.matches(password, acc.getPassword())) {
             throw new AppException("Sai tên đăng nhập hoặc mật khẩu");
         }
 
@@ -89,7 +93,7 @@ public class AuthService {
 
         Account account = new Account();
         account.setUsername(req.getStudentId());
-        account.setPassword(req.getPassword());
+        account.setPassword(passwordEncoder.encode(req.getPassword()));
         account.setRole(req.getRole() != null ? req.getRole() : "USER");
         account.setStudent(student);
 
