@@ -2,6 +2,7 @@ package com.example.myweb.Controller;
 
 import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
+import com.example.myweb.Service.NhanVienService;
 import com.example.myweb.Service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -17,9 +18,11 @@ import java.util.List;
 public class StudentController {
 
     private final StudentService studentService;
+    private final NhanVienService nhanVienService;
 
-    public StudentController(StudentService studentService) {
+    public StudentController(StudentService studentService, NhanVienService nhanVienService) {
         this.studentService = studentService;
+        this.nhanVienService = nhanVienService;
     }
 
     @GetMapping
@@ -106,5 +109,20 @@ public class StudentController {
 
         studentService.changePassword(oldPassword, newPassword);
         return Map.of("message", "Đổi mật khẩu thành công");
+    }
+
+    // USER xem thông tin phòng của mình
+    @GetMapping("/my-room")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public StudentDetailDTO getMyRoom() {
+        return studentService.getMyInfo();
+    }
+
+    // BAOVE xem sinh viên đang ở trong tòa của mình
+    @GetMapping("/in-building")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BAOVE')")
+    public List<StudentSummaryDTO> getStudentsInBuilding() {
+        List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
+        return studentService.getStudentsInBuilding(buildingIds);
     }
 }

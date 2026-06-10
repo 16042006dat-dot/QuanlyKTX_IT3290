@@ -64,21 +64,40 @@ public class HopDongController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public HopDongDetailDTO create(@Valid @RequestBody HopDongCreateDTO createDTO) {
         return service.create(createDTO);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public HopDongDetailDTO update(@PathVariable Integer id,
                                    @Valid @RequestBody HopDongCreateDTO updateDTO) {
         return service.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public void delete(@PathVariable Integer id) {
         service.delete(id);
+    }
+
+    @PutMapping("/{id}/approve")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
+    public HopDongDetailDTO approve(@PathVariable Integer id) {
+        return service.approveContract(id);
+    }
+
+    @PutMapping("/{id}/cancel")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
+    public HopDongDetailDTO cancel(@PathVariable Integer id) {
+        return service.cancelContract(id);
+    }
+
+    // USER xem hợp đồng của mình
+    @GetMapping("/my")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER', 'PHUHUYNH')")
+    public List<HopDongSummaryDTO> getMy() {
+        return service.getMyContracts();
     }
 }

@@ -289,4 +289,22 @@ public class StudentService {
     public Student saveStudent(Student student) {
         return studentRepository.save(student);
     }
+
+    // USER xem thông tin phòng của mình
+    public StudentDetailDTO getMyInfo() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) throw new AppException("Không xác định được người dùng");
+        Student student = studentRepository.findByAccount_Username(auth.getName())
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
+        return studentMapper.toDetailDTO(student);
+    }
+
+    // BAOVE xem danh sách sinh viên đang ở trong tòa của mình
+    public List<StudentSummaryDTO> getStudentsInBuilding(List<Integer> buildingIds) {
+        return studentRepository.findAll().stream()
+                .filter(s -> s.getRoom() != null && s.getRoom().getBuilding() != null
+                        && buildingIds.contains(s.getRoom().getBuilding().getBuildingId()))
+                .map(studentMapper::toSummaryDTO)
+                .collect(Collectors.toList());
+    }
 }

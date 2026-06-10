@@ -59,6 +59,23 @@ public class HopDongService {
                 .map(ToaNha::getBuildingId).collect(Collectors.toList());
     }
 
+    private boolean isAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    private boolean isQuanLy() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
+    }
+
+    private String getCurrentUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null ? auth.getName() : null;
+    }
+
     private String mapSortField(String sortBy) {
         if (sortBy == null) return "contractId";
 
@@ -203,5 +220,49 @@ public class HopDongService {
             studentRepo.save(s);
         }
         repo.delete(hd);
+    }
+
+    // USER xem hợp đồng của chính mình
+    public List<HopDongSummaryDTO> getMyContracts() {
+        String username = getCurrentUsername();
+        if (username == null) throw new AppException("Không xác định được người dùng");
+        List<HopDong> list = repo.findByStudent_StudentId(username);
+        return list.stream().map(mapper::toSummaryDTO).collect(Collectors.toList());
+    }
+
+    // QUANLY duyệt hợp đồng (chuyển status -> "Đã duyệt")
+    @Transactional
+    public HopDongDetailDTO approveContract(Integer id) {
+        if (!isAdmin() && !isQuanLy()) throw new AppException("Không có quyền duyệt hợp đồng");
+        HopDong hd = repo.findById(id)
+                .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
+        if (isQuanLy()) {
+            List<Integer> buildingIds = quanLyBuildingIds();
+            if (buildingIds != null && (hd.getRoom() == null
+                    || !buildingIds.contains(hd.getRoom().getBuilding().getBuildingId()))) {
+                throw new AppException("Hợp đồng không thuộc tòa bạn quản lý");
+            }
+        }
+        hd.setStatus("Đã duyệt");
+        return mapper.toDetailDTO(repo.save(hd));
+    }
+
+    // QUANLY hủy hợp đồng (chuyển status -> "Đã hủy")
+    @Transactional
+    public HopDongDetailDTO cancelContract(Integer id) {
+        if (!isAdmin() && !isQuanLy()) throw new AppException("Không có quyền hủy hợp đồng");
+        HopDong hd = repo.findById(id)
+                .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
+        if (isQuanLy()) {
+            List<Integer> buildingIds = quanLyBuildingIds();
+            if (buildingIds != null && (hd.getRoom() == null
+                    || !buildingIds.contains(hd.getRoom().getBuilding().getBuildingId()))) {
+                throw new AppException("Hợp đồng không thuộc tòa bạn quản lý");
+            }
+        }
+        hd.setStatus("Đã hủy");
+        Student s = hd.getStudent();
+        if (s != null) { s.setRoom(null); studentRepo.save(s); }
+        return mapper.toDetailDTO(repo.save(hd));
     }
 }
