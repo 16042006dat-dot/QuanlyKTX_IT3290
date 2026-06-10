@@ -15,7 +15,13 @@ public class Account {
     private String password;
 
     @Column(name = "role")
-    private String role; // ADMIN / USER
+    private String role;
+
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion = 0;
+
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
 
     @OneToOne
     @JoinColumn(name = "student_id", referencedColumnName = "student_id", unique = true)
@@ -50,4 +56,10 @@ public class Account {
 
     public PhuHuynh getParent() { return parent; }
     public void setParent(PhuHuynh parent) { this.parent = parent; }
+
+    public int getTokenVersion() { return tokenVersion; }
+    public void setTokenVersion(int tokenVersion) { this.tokenVersion = tokenVersion; }
+
+    public boolean isDeleted() { return deleted; }
+    public void setDeleted(boolean deleted) { this.deleted = deleted; }
 }

@@ -32,17 +32,20 @@ public class NhanVienService {
     private final NhanVienMapper nhanVienMapper;
     private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditLogService auditLogService;
 
     public NhanVienService(NhanVienRepository nhanVienRepository,
                            @Lazy ToaNhaService toaNhaService,
                            NhanVienMapper nhanVienMapper,
                            AccountRepository accountRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder,
+                           AuditLogService auditLogService) {
         this.nhanVienRepository = nhanVienRepository;
         this.toaNhaService = toaNhaService;
         this.nhanVienMapper = nhanVienMapper;
         this.accountRepository = accountRepository;
         this.passwordEncoder = passwordEncoder;
+        this.auditLogService = auditLogService;
     }
 
     private boolean isAdmin() {
@@ -334,6 +337,25 @@ public class NhanVienService {
         nhanVienRepository.save(subordinate);
 
         return nhanVienMapper.toDetailDTO(manager);
+    }
+
+    @Transactional
+    public void disableAccount(Integer staffId) {
+        Account acc = accountRepository.findByStaff_StaffId(staffId)
+                .orElseThrow(() -> new AppException("Nhân viên này chưa có tài khoản"));
+        acc.setDeleted(true);
+        acc.setTokenVersion(acc.getTokenVersion() + 1);
+        accountRepository.save(acc);
+        auditLogService.log("account", acc.getUsername(), "UPDATE", "active", "disabled");
+    }
+
+    @Transactional
+    public void enableAccount(Integer staffId) {
+        Account acc = accountRepository.findByStaff_StaffId(staffId)
+                .orElseThrow(() -> new AppException("Nhân viên này chưa có tài khoản"));
+        acc.setDeleted(false);
+        accountRepository.save(acc);
+        auditLogService.log("account", acc.getUsername(), "UPDATE", "disabled", "active");
     }
 
     @Transactional

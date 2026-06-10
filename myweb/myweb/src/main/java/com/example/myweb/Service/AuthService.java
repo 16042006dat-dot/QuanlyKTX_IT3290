@@ -42,8 +42,12 @@ public class AuthService {
             throw new AppException("Sai tên đăng nhập hoặc mật khẩu");
         }
 
+        if (acc.isDeleted()) {
+            throw new AppException("Tài khoản đã bị vô hiệu hóa");
+        }
+
         String roleWithPrefix = "ROLE_" + acc.getRole().toUpperCase();
-        String token = jwt.generateToken(acc.getUsername(), roleWithPrefix);
+        String token = jwt.generateToken(acc.getUsername(), roleWithPrefix, acc.getTokenVersion());
         return Map.of(
                 "token", token,
                 "role", roleWithPrefix,
@@ -103,7 +107,7 @@ public class AuthService {
         accountRepository.save(account);
 
         String roleWithPrefix = "ROLE_" + account.getRole().toUpperCase();
-        String token = jwt.generateToken(account.getUsername(), roleWithPrefix);
+        String token = jwt.generateToken(account.getUsername(), roleWithPrefix, account.getTokenVersion());
         return Map.of(
                 "token", token,
                 "role", roleWithPrefix,

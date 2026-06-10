@@ -110,4 +110,18 @@ public class NhanVienController {
     public NhanVienDetailDTO removeAssignedBuilding(@PathVariable Integer id) {
         return nhanVienService.setAssignedBuilding(id, null);
     }
+
+    @PatchMapping("/{id}/disable-account")
+    @PreAuthorize("hasRole('ADMIN')")
+    public java.util.Map<String, String> disableAccount(@PathVariable Integer id) {
+        nhanVienService.disableAccount(id);
+        return java.util.Map.of("message", "Đã vô hiệu hóa tài khoản");
+    }
+
+    @PatchMapping("/{id}/enable-account")
+    @PreAuthorize("hasRole('ADMIN')")
+    public java.util.Map<String, String> enableAccount(@PathVariable Integer id) {
+        nhanVienService.enableAccount(id);
+        return java.util.Map.of("message", "Đã kích hoạt tài khoản");
+    }
 }

@@ -86,13 +86,13 @@ public class PhieuThuController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'THUNGAN')")
     public PhieuThuDetailDTO create(@Valid @RequestBody PhieuThuCreateDTO createDTO) {
         return phieuThuService.create(createDTO);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'THUNGAN')")
     public void delete(@PathVariable Integer id) {
         phieuThuService.delete(id);
     }

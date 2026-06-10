@@ -60,35 +60,43 @@ public class RoomController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO create(@Valid @RequestBody RoomCreateDTO createDTO) {
         return roomservice.create(createDTO);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO update(@PathVariable Integer id, @Valid @RequestBody RoomCreateDTO updateDTO) {
         return roomservice.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public void delete(@PathVariable Integer id) {
         roomservice.delete(id);
     }
 
     @PostMapping("/{roomId}/add-student/{studentId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO addStudent(@PathVariable Integer roomId,
                                     @PathVariable String studentId) {
         return roomservice.addStudent(roomId, studentId);
     }
 
     @DeleteMapping("/{roomId}/remove-student/{studentId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO removeStudent(@PathVariable Integer roomId,
                                        @PathVariable String studentId) {
         return roomservice.removeStudent(roomId, studentId);
+    }
+
+    @PutMapping("/{roomId}/transfer-student/{studentId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
+    public RoomDetailDTO transferStudent(@PathVariable Integer roomId,
+                                         @PathVariable String studentId,
+                                         @RequestParam Integer newRoomId) {
+        return roomservice.transferStudent(roomId, studentId, newRoomId);
     }
 
     @GetMapping("/available")

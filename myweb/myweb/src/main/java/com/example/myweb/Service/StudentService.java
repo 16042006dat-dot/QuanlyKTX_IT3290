@@ -31,17 +31,20 @@ public class StudentService {
     private final RoomService roomService;
     private final StudentMapper studentMapper;
     private final PasswordEncoder passwordEncoder;
+    private final AuditLogService auditLogService;
 
     public StudentService(StudentRepository studentRepository,
                           AccountRepository accountRepository,
                           RoomService roomService,
                           StudentMapper studentMapper,
-                          PasswordEncoder passwordEncoder) {
+                          PasswordEncoder passwordEncoder,
+                          AuditLogService auditLogService) {
         this.studentRepository = studentRepository;
         this.accountRepository = accountRepository;
         this.roomService = roomService;
         this.studentMapper = studentMapper;
         this.passwordEncoder = passwordEncoder;
+        this.auditLogService = auditLogService;
     }
 
     private String mapSortField(String sortBy) {
@@ -254,7 +257,9 @@ public class StudentService {
         Account account = accountRepository.findById(studentId)
                 .orElseThrow(() -> new AppException("Không tìm thấy tài khoản của sinh viên này"));
         account.setPassword(passwordEncoder.encode(newPassword));
+        account.setTokenVersion(account.getTokenVersion() + 1);
         accountRepository.save(account);
+        auditLogService.log("account", studentId, "UPDATE", "password reset by admin", null);
     }
 
     @Transactional
@@ -272,7 +277,9 @@ public class StudentService {
         }
 
         account.setPassword(passwordEncoder.encode(newPassword));
+        account.setTokenVersion(account.getTokenVersion() + 1);
         accountRepository.save(account);
+        auditLogService.log("account", username, "UPDATE", "password changed", null);
     }
 
     public Student getStudentByUsername(String username) {

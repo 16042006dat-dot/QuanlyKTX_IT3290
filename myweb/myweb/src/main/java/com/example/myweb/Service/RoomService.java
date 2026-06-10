@@ -34,19 +34,38 @@ public class RoomService {
     private final RoomMapper roomMapper;
     private final AccountRepository accountRepo;
     private final NhanVienService nhanVienService;
+    private final ToaNhaRepository toaNhaRepo;
 
     public RoomService(RoomRepository repo,
                        StudentRepository studentRepo,
                        HopDongRepository hopRepo,
                        RoomMapper roomMapper,
                        AccountRepository accountRepo,
-                       @Lazy NhanVienService nhanVienService) {
+                       @Lazy NhanVienService nhanVienService,
+                       ToaNhaRepository toaNhaRepo) {
         this.repo = repo;
         this.studentRepo = studentRepo;
         this.hopRepo = hopRepo;
         this.roomMapper = roomMapper;
         this.accountRepo = accountRepo;
         this.nhanVienService = nhanVienService;
+        this.toaNhaRepo = toaNhaRepo;
+    }
+
+    private boolean isQuanLy() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
+    }
+
+    private void checkBuildingScopeForWrite(Room room) {
+        if (!isQuanLy()) return;
+        List<Integer> ids = quanLyBuildingIds();
+        if (ids == null) return;
+        Integer buildingId = (room.getBuilding() != null) ? room.getBuilding().getBuildingId() : null;
+        if (buildingId == null || !ids.contains(buildingId)) {
+            throw new AppException("Bạn chỉ được phép thao tác phòng thuộc tòa nhà mình quản lý");
+        }
     }
 
     // Nếu người dùng là QUANLY: trả về danh sách buildingId họ quản lý (có thể rỗng).
@@ -151,6 +170,21 @@ public class RoomService {
     @Transactional
     public RoomDetailDTO create(RoomCreateDTO createDTO) {
         Room room = roomMapper.toEntity(createDTO);
+
+        if (createDTO.getBuildingId() != null) {
+            ToaNha building = toaNhaRepo.findById(createDTO.getBuildingId())
+                    .orElseThrow(() -> new AppException("Không tìm thấy tòa nhà"));
+            room.setBuilding(building);
+        }
+
+        if (isQuanLy()) {
+            List<Integer> ids = quanLyBuildingIds();
+            Integer bid = (room.getBuilding() != null) ? room.getBuilding().getBuildingId() : null;
+            if (bid == null || ids == null || !ids.contains(bid)) {
+                throw new AppException("Quản lý chỉ được tạo phòng thuộc tòa nhà mình quản lý. Vui lòng chỉ định buildingId hợp lệ.");
+            }
+        }
+
         Room saved = repo.save(room);
         return roomMapper.toDetailDTO(saved);
     }
@@ -158,10 +192,19 @@ public class RoomService {
     @Transactional
     public RoomDetailDTO update(Integer id, RoomCreateDTO updateDTO) {
         Room room = getRoomEntityById(id);
+        checkBuildingScopeForWrite(room);
+
         room.setRoomName(updateDTO.getRoomName());
         room.setCapacity(updateDTO.getCapacity());
         room.setPrice(updateDTO.getPrice());
         room.setStatus(updateDTO.getStatus());
+
+        if (updateDTO.getBuildingId() != null && !isQuanLy()) {
+            ToaNha building = toaNhaRepo.findById(updateDTO.getBuildingId())
+                    .orElseThrow(() -> new AppException("Không tìm thấy tòa nhà"));
+            room.setBuilding(building);
+        }
+
         Room updated = repo.save(room);
         return roomMapper.toDetailDTO(updated);
     }
@@ -169,6 +212,8 @@ public class RoomService {
     @Transactional
     public void delete(Integer id) {
         Room r = getRoomEntityById(id);
+        checkBuildingScopeForWrite(r);
+
         List<Student> students = List.copyOf(r.getStudents());
         for (Student s : students) {
             s.setRoom(null);
@@ -181,6 +226,8 @@ public class RoomService {
     @Transactional
     public RoomDetailDTO addStudent(Integer roomId, String studentId) {
         Room r = getRoomEntityById(roomId);
+        checkBuildingScopeForWrite(r);
+
         Student s = studentRepo.findById(studentId)
                 .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
 
@@ -199,12 +246,38 @@ public class RoomService {
 
     @Transactional
     public RoomDetailDTO removeStudent(Integer roomId, String studentId) {
+        Room r = getRoomEntityById(roomId);
+        checkBuildingScopeForWrite(r);
+
         Student s = studentRepo.findById(studentId)
                 .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
         s.setRoom(null);
         studentRepo.save(s);
-        Room r = getRoomEntityById(roomId);
+        r = getRoomEntityById(roomId);
         return roomMapper.toDetailDTO(r);
+    }
+
+    @Transactional
+    public RoomDetailDTO transferStudent(Integer fromRoomId, String studentId, Integer toRoomId) {
+        Room fromRoom = getRoomEntityById(fromRoomId);
+        Room toRoom = getRoomEntityById(toRoomId);
+
+        checkBuildingScopeForWrite(fromRoom);
+        checkBuildingScopeForWrite(toRoom);
+
+        Student s = studentRepo.findById(studentId)
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
+
+        if (s.getRoom() == null || !s.getRoom().getRoomId().equals(fromRoomId)) {
+            throw new AppException("Sinh viên không ở phòng nguồn");
+        }
+        if (toRoom.getStudents().size() >= toRoom.getCapacity()) {
+            throw new AppException("Phòng đích đã đủ số lượng người");
+        }
+
+        s.setRoom(toRoom);
+        studentRepo.save(s);
+        return roomMapper.toDetailDTO(getRoomEntityById(toRoomId));
     }
 
     public List<RoomSummaryDTO> availableRoomsSummary() {

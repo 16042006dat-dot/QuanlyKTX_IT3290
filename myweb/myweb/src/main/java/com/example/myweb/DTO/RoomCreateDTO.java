@@ -21,4 +21,6 @@ public class RoomCreateDTO {
 
     @NotBlank(message = "Tình trạng không được để trống")
     private String status;
+
+    private Integer buildingId;
 }
