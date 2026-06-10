@@ -41,15 +41,17 @@ public class SecurityConfig {
                 .requestMatchers("/admin_pages/**", "/student_pages/**", "/staff_pages/**").permitAll()
 
                 // Phân quyền API theo vai trò
-                .requestMatchers("/students/**").hasAnyRole("ADMIN", "USER")
+                .requestMatchers("/students/**").hasAnyRole("ADMIN", "USER", "BAOVE", "PHUHUYNH")
                 .requestMatchers("/rooms/**").hasAnyRole("ADMIN", "QUANLY")
                 .requestMatchers("/toa-nha/**").hasAnyRole("ADMIN", "QUANLY")
-                .requestMatchers("/hop-dong/**").hasAnyRole("ADMIN", "QUANLY")
-                .requestMatchers("/hoa-don/**").hasAnyRole("ADMIN", "THUNGAN", "QUANLY")
-                .requestMatchers("/phieu-thu/**").hasAnyRole("ADMIN", "THUNGAN", "USER", "QUANLY")
+                .requestMatchers("/hop-dong/**").hasAnyRole("ADMIN", "QUANLY", "USER", "PHUHUYNH")
+                .requestMatchers("/hoa-don/**").hasAnyRole("ADMIN", "THUNGAN", "QUANLY", "PHUHUYNH")
+                .requestMatchers("/phieu-thu/**").hasAnyRole("ADMIN", "THUNGAN", "USER", "QUANLY", "PHUHUYNH")
                 .requestMatchers("/nhan-vien/**").hasAnyRole("ADMIN", "QUANLY")
-                .requestMatchers("/phu-huynh/**").hasRole("ADMIN")
-                .requestMatchers("/phan-hoi/**").hasAnyRole("ADMIN", "USER", "BAOVE", "VESINH", "BAODUONG", "QUANLY")
+                .requestMatchers("/phu-huynh/**").hasAnyRole("ADMIN", "PHUHUYNH")
+                .requestMatchers("/thiet-bi/**").hasAnyRole("ADMIN", "USER", "BAODUONG")
+                .requestMatchers("/ra-vao/**").hasAnyRole("ADMIN", "BAOVE")
+                .requestMatchers("/phan-hoi/**").hasAnyRole("ADMIN", "USER", "BAOVE", "VESINH", "BAODUONG", "QUANLY", "CSKH")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
