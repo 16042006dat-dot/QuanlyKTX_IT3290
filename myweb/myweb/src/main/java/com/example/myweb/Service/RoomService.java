@@ -73,16 +73,8 @@ public class RoomService {
     // Nếu người dùng là QUANLY: trả về danh sách buildingId họ quản lý (có thể rỗng).
     // Nếu không phải QUANLY (vd admin): trả về null = không giới hạn theo tòa.
     private List<Integer> quanLyBuildingIds() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return null;
-        boolean isQuanLy = auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
-        if (!isQuanLy) return null;
-        NhanVien staff = accountRepo.findById(auth.getName())
-                .map(Account::getStaff).orElse(null);
-        if (staff == null || staff.getBuildings() == null) return Collections.emptyList();
-        return staff.getBuildings().stream()
-                .map(ToaNha::getBuildingId).collect(Collectors.toList());
+        if (!isQuanLy()) return null;
+        return nhanVienService.getStaffBuildingIds();
     }
 
     // Nếu người dùng là THUNGAN: trả về danh sách buildingId tòa phụ trách (có thể rỗng).

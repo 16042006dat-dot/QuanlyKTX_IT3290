@@ -131,6 +131,7 @@ public class NhanVienService {
             case "Vệ sinh":    return "VESINH";
             case "Bảo dưỡng":  return "BAODUONG";
             case "Thu ngân":   return "THUNGAN";
+            case "Chăm sóc KH": return "CSKH";
             case "CSKH":       return "CSKH";
             default:            return null;
         }

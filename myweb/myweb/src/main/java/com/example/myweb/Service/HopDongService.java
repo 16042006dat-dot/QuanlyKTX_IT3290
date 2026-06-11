@@ -11,6 +11,7 @@ import com.example.myweb.Exception.AppException;
 import com.example.myweb.Mapper.HopDongMapper;
 import com.example.myweb.Repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -34,6 +35,7 @@ public class HopDongService {
     private final HopDongMapper mapper;
     private final AccountRepository accountRepo;
     @Autowired private PermissionService perm;
+    @Autowired @Lazy private NhanVienService nhanVienService;
 
     public HopDongService(HopDongRepository repo,
                           StudentRepository studentRepo,
@@ -49,16 +51,8 @@ public class HopDongService {
 
     // QUANLY: danh sách buildingId quản lý (có thể rỗng); không phải QUANLY -> null (không giới hạn)
     private List<Integer> quanLyBuildingIds() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return null;
-        boolean isQuanLy = auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
-        if (!isQuanLy) return null;
-        NhanVien staff = accountRepo.findById(auth.getName())
-                .map(Account::getStaff).orElse(null);
-        if (staff == null || staff.getBuildings() == null) return Collections.emptyList();
-        return staff.getBuildings().stream()
-                .map(ToaNha::getBuildingId).collect(Collectors.toList());
+        if (!isQuanLy()) return null;
+        return nhanVienService.getStaffBuildingIds();
     }
 
     private boolean isAdmin() {
