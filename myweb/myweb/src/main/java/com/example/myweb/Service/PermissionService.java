@@ -21,31 +21,36 @@ public class PermissionService {
         return auth != null ? auth.getName() : null;
     }
 
-    /** Ném AppException nếu user hiện tại không có quyền @permName */
+    /** Ném AppException nếu user hiện tại không có quyền permName */
     public void require(String permName) {
         String userId = currentUserId();
         if (userId == null) throw new AppException("Chưa xác thực");
         try {
-            Integer ok = jdbc.queryForObject(
-                    "SELECT dbo.fn_HasPermission(?, ?)", Integer.class, userId, permName);
-            if (ok == null || ok == 0)
+            Integer count = jdbc.queryForObject(
+                "SELECT COUNT(1) FROM dbo.role_permission rp " +
+                "JOIN dbo.account a ON a.role = rp.role_code " +
+                "WHERE a.username = ? AND rp.perm_code = ? AND a.deleted = 0",
+                Integer.class, userId, permName);
+            if (count == null || count == 0)
                 throw new AppException("Bạn không có quyền thực hiện thao tác này");
         } catch (AppException e) {
             throw e;
         } catch (DataAccessException e) {
-            // fn_HasPermission chưa có hoặc lỗi DB → từ chối để an toàn
-            throw new AppException("Không thể kiểm tra quyền. Vui lòng liên hệ quản trị.");
+            throw new AppException("Lỗi kiểm tra quyền: " + e.getMostSpecificCause().getMessage());
         }
     }
 
-    /** Trả về true nếu có quyền, false nếu không (không ném exception — dùng cho kiểm tra đọc) */
+    /** Trả về true nếu có quyền, false nếu không */
     public boolean has(String permName) {
         String userId = currentUserId();
         if (userId == null) return false;
         try {
-            Integer ok = jdbc.queryForObject(
-                    "SELECT dbo.fn_HasPermission(?, ?)", Integer.class, userId, permName);
-            return ok != null && ok == 1;
+            Integer count = jdbc.queryForObject(
+                "SELECT COUNT(1) FROM dbo.role_permission rp " +
+                "JOIN dbo.account a ON a.role = rp.role_code " +
+                "WHERE a.username = ? AND rp.perm_code = ? AND a.deleted = 0",
+                Integer.class, userId, permName);
+            return count != null && count > 0;
         } catch (DataAccessException e) {
             return false;
         }
