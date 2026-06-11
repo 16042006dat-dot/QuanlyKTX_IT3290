@@ -204,7 +204,14 @@ public class NhanVienService {
         Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         Page<NhanVien> page = nhanVienRepository.findAll(spec, pageable);
-        return page.map(nhanVienMapper::toSummaryDTO);
+        return page.map(nv -> {
+            NhanVienSummaryDTO dto = nhanVienMapper.toSummaryDTO(nv);
+            accountRepository.findByStaff_StaffId(nv.getStaffId()).ifPresent(acc -> {
+                dto.setAccountUsername(acc.getUsername());
+                dto.setAccountActive(!acc.isDeleted());
+            });
+            return dto;
+        });
     }
 
     public NhanVienDetailDTO getDetail(Integer id) {

@@ -230,7 +230,31 @@ public class HopDongService {
         return list.stream().map(mapper::toSummaryDTO).collect(Collectors.toList());
     }
 
-    // QUANLY duyệt hợp đồng (chuyển status -> "Đã duyệt")
+    // Sinh viên yêu cầu hợp đồng - tạo với status "Chờ duyệt", chưa gán phòng
+    @Transactional
+    public HopDongDetailDTO requestContract(HopDongRequestDTO dto) {
+        String username = getCurrentUsername();
+        if (username == null) throw new AppException("Không xác định được người dùng");
+        Student student = studentRepo.findById(username)
+                .orElseThrow(() -> new AppException("Không tìm thấy thông tin sinh viên"));
+        Room room = roomRepo.findById(dto.getRoomId())
+                .orElseThrow(() -> new AppException("Không tìm thấy phòng"));
+
+        if (room.getStudents().size() >= room.getCapacity()) {
+            throw new AppException("Phòng đã đủ người");
+        }
+
+        HopDong hopDong = new HopDong();
+        hopDong.setStudent(student);
+        hopDong.setRoom(room);
+        hopDong.setStartDate(dto.getStartDate());
+        hopDong.setEndDate(dto.getEndDate());
+        hopDong.setDeposit(dto.getDeposit() != null ? dto.getDeposit() : 0.0);
+        hopDong.setStatus("Chờ duyệt");
+        return mapper.toDetailDTO(repo.save(hopDong));
+    }
+
+    // QUANLY duyệt hợp đồng (chuyển status -> "Đã duyệt") và gán phòng cho sinh viên
     @Transactional
     public HopDongDetailDTO approveContract(Integer id) {
         if (!isAdmin() && !isQuanLy()) throw new AppException("Không có quyền duyệt hợp đồng");
@@ -244,6 +268,13 @@ public class HopDongService {
             }
         }
         hd.setStatus("Đã duyệt");
+        // Gán sinh viên vào phòng khi duyệt
+        Student s = hd.getStudent();
+        Room room = hd.getRoom();
+        if (s != null && room != null && s.getRoom() == null) {
+            s.setRoom(room);
+            studentRepo.save(s);
+        }
         return mapper.toDetailDTO(repo.save(hd));
     }
 

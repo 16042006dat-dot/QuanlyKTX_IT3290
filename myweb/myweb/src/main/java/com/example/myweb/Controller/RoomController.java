@@ -21,7 +21,7 @@ public class RoomController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY', 'THUNGAN', 'USER')")
     public Page<RoomSummaryDTO> search(
             @RequestParam(required = false) String searchRoomName,
             @RequestParam(required = false) Integer searchRoomId,

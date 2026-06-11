@@ -134,11 +134,13 @@ async function loadData() {
             const getStatusClass = (status) => {
                 if (status === 'PAID') return 'status-paid';
                 if (status === 'OVERDUE') return 'status-overdue';
+                if (status === 'PENDING_CONFIRM') return 'status-confirming';
                 return 'status-pending';
             };
             const getStatusText = (status) => {
                 if (status === 'PAID') return 'Đã thanh toán';
                 if (status === 'OVERDUE') return 'Quá hạn';
+                if (status === 'PENDING_CONFIRM') return 'Chờ xác nhận';
                 return 'Chờ thanh toán';
             };
             row.querySelector(".pt-status").innerHTML = `<span class="${getStatusClass(pt.status)}">${getStatusText(pt.status)}</span>`;
@@ -146,14 +148,20 @@ async function loadData() {
 
             const btnView = row.querySelector(".btn-view-pt");
             const btnPay = row.querySelector(".btn-pay-pt");
+            const btnConfirm = row.querySelector(".btn-confirm-pt");
             const btnDelete = row.querySelector(".btn-delete-pt");
 
             btnView.onclick = () => viewDetail(pt.receiptId);
 
-            const canPay = !isUserAdmin && pt.status === 'PENDING' && pt.studentId === currentUsername;
+            const canPay = !isUserAdmin && !isUserThuNgan && pt.status === 'PENDING' && pt.studentId === currentUsername;
             if (canPay) {
                 btnPay.style.display = "inline-block";
                 btnPay.onclick = () => payPhieuThu(pt.receiptId);
+            }
+            const canConfirm = canWrite && pt.status === 'PENDING_CONFIRM';
+            if (canConfirm && btnConfirm) {
+                btnConfirm.style.display = "inline-block";
+                btnConfirm.onclick = () => confirmPhieuThu(pt.receiptId);
             }
             if (canWrite) {
                 btnDelete.style.display = "inline-block";
@@ -191,11 +199,13 @@ window.viewDetail = async (id) => {
         const getStatusClass = (status) => {
             if (status === 'PAID') return 'status-paid';
             if (status === 'OVERDUE') return 'status-overdue';
+            if (status === 'PENDING_CONFIRM') return 'status-confirming';
             return 'status-pending';
         };
         const getStatusText = (status) => {
             if (status === 'PAID') return 'Đã thanh toán';
             if (status === 'OVERDUE') return 'Quá hạn';
+            if (status === 'PENDING_CONFIRM') return 'Chờ xác nhận';
             return 'Chờ thanh toán';
         };
         clone.querySelector('.detail-status').innerHTML = `<span class="${getStatusClass(pt.status)}">${getStatusText(pt.status)}</span>`;
@@ -205,13 +215,23 @@ window.viewDetail = async (id) => {
         detailContent.innerHTML = '';
         detailContent.appendChild(clone);
 
-        const canPay = !isUserAdmin && pt.status === 'PENDING';
+        const canPay = !isUserAdmin && !isUserThuNgan && pt.status === 'PENDING';
+        const canConfirm = canWrite && pt.status === 'PENDING_CONFIRM';
         const detailActions = document.getElementById("detailActions");
         const btnPayInDetail = document.getElementById("btnPayInDetail");
+        const btnConfirmInDetail = document.getElementById("btnConfirmInDetail");
 
         if (canPay) {
             detailActions.style.display = "block";
-            btnPayInDetail.onclick = () => payPhieuThu(pt.receiptId);
+            if (btnPayInDetail) btnPayInDetail.style.display = "inline-block";
+            if (btnPayInDetail) btnPayInDetail.onclick = () => payPhieuThu(pt.receiptId);
+        } else if (canConfirm) {
+            detailActions.style.display = "block";
+            if (btnPayInDetail) btnPayInDetail.style.display = "none";
+            if (btnConfirmInDetail) {
+                btnConfirmInDetail.style.display = "inline-block";
+                btnConfirmInDetail.onclick = () => confirmPhieuThu(pt.receiptId);
+            }
         } else {
             detailActions.style.display = "none";
         }
@@ -226,15 +246,30 @@ window.viewDetail = async (id) => {
 };
 
 window.payPhieuThu = async (id) => {
-    if (!confirm("Xác nhận thanh toán phiếu thu này?")) return;
+    if (!confirm("Xác nhận gửi thanh toán? Thu ngân sẽ xác nhận lại.")) return;
     try {
         showLoading();
         await api.post(`/phieu-thu/${id}/pay`, {});
-        showSuccess("Thanh toán thành công!");
+        showSuccess("Đã gửi thanh toán! Đang chờ thu ngân xác nhận.");
         closeDetailPanel();
         await loadData();
     } catch (err) {
-        showError("Lỗi thanh toán: " + err.message);
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
+};
+
+window.confirmPhieuThu = async (id) => {
+    if (!confirm("Xác nhận đã nhận thanh toán phiếu thu này?")) return;
+    try {
+        showLoading();
+        await api.post(`/phieu-thu/${id}/confirm`, {});
+        showSuccess("Đã xác nhận thanh toán!");
+        closeDetailPanel();
+        await loadData();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
     } finally {
         hideLoading();
     }

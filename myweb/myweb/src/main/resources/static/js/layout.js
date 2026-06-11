@@ -26,7 +26,8 @@ const buildMenu = (role) => {
                 + navItem("/admin_pages/toanha/toanha.html", "🏢", "Tòa nhà")
                 + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị")
                 + navItem("/admin_pages/phuhuynh/phuhuynh.html", "👪", "Phụ huynh")
-                + navItem("/admin_pages/phanhoi/phanhoi.html", "📢", "Phản hồi");
+                + navItem("/admin_pages/phanhoi/phanhoi.html", "📢", "Phản hồi")
+                + navItem("/admin_pages/taikhoan/taikhoan.html", "🔑", "Tài khoản");
 
         case "QUANLY":
             return home

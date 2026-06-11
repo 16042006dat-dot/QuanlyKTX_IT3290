@@ -1,8 +1,10 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
-import { checkAuth, renderLayout, isAdmin } from "../layout.js";
+import { checkAuth, renderLayout, isAdmin, isQuanLy } from "../layout.js";
 
 const isUserAdmin = isAdmin();
+const isUserQuanLy = isQuanLy();
+const canWrite = isUserAdmin || isUserQuanLy;
 let currentPage = 0;
 let pageSize = 10;
 let totalPages = 0;
@@ -55,7 +57,7 @@ async function updateDepositByRoom() {
 window.updateDepositByRoom = updateDepositByRoom;
 
 function initEvents() {
-    if (isUserAdmin) {
+    if (canWrite) {
         const btnAdd = document.getElementById("btnOpenAdd");
         if (btnAdd) {
             btnAdd.style.display = "block";
@@ -95,7 +97,7 @@ function initEvents() {
 }
 
 function openAddPanel() {
-    if (!isUserAdmin) { showError("Bạn không có quyền thêm hợp đồng"); return; }
+    if (!canWrite) { showError("Bạn không có quyền thêm hợp đồng"); return; }
     currentHopDong = null;
     document.getElementById("panelTitle").innerText = "➕ Thêm hợp đồng mới";
     document.getElementById("hopdongForm").reset();
@@ -111,7 +113,7 @@ function openAddPanel() {
 }
 
 function openEditPanel(hopdong) {
-    if (!isUserAdmin) { showError("Bạn không có quyền sửa hợp đồng"); return; }
+    if (!canWrite) { showError("Bạn không có quyền sửa hợp đồng"); return; }
     currentHopDong = hopdong;
     document.getElementById("panelTitle").innerText = `✏️ Sửa hợp đồng #${hopdong.contractId}`;
     document.getElementById("contractIdGroup").style.display = "block";
@@ -163,7 +165,7 @@ function closePanel() {
 }
 
 async function loadSelectOptions(selectedUserId = null, selectedRoomId = null, currentUser = null, currentRoom = null) {
-    if (!isUserAdmin) return;
+    if (!canWrite) return;
     try {
         let availableStudents = await api.get("/students/availableRooms/list");
 
@@ -312,7 +314,7 @@ async function loadData() {
             const btnEdit = row.querySelector(".btn-edit-hd");
             const btnDelete = row.querySelector(".btn-delete-hd");
             btnEdit.onclick = () => openEditPanel(hd);
-            if (isUserAdmin) {
+            if (canWrite) {
                 btnDelete.style.display = "inline-block";
                 btnDelete.onclick = () => deleteHopDong(hd.contractId);
             }

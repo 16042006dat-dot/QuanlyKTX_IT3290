@@ -1,5 +1,5 @@
 import { api } from "../common/api.js";
-import { showLoading, hideLoading, showError } from "../common/ui.js";
+import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
 import { checkAuth, renderLayout } from "../layout.js";
 
 async function init() {
@@ -10,7 +10,70 @@ async function init() {
     const container = document.getElementById("app-content");
     if (container) {
         container.innerHTML = template.innerHTML;
+        initEvents();
         await loadData();
+        await loadRoomOptions();
+    }
+}
+
+function initEvents() {
+    const btnOpenRequest = document.getElementById("btnOpenRequest");
+    if (btnOpenRequest) btnOpenRequest.onclick = openRequestPanel;
+
+    const btnClosePanel = document.getElementById("btnCloseRequestPanel");
+    if (btnClosePanel) btnClosePanel.onclick = closeRequestPanel;
+
+    const form = document.getElementById("requestForm");
+    if (form) form.onsubmit = submitRequest;
+}
+
+function openRequestPanel() {
+    const panel = document.getElementById("requestPanel");
+    if (panel) {
+        panel.style.display = "block";
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function closeRequestPanel() {
+    const panel = document.getElementById("requestPanel");
+    if (panel) panel.style.display = "none";
+}
+
+async function loadRoomOptions() {
+    try {
+        const resp = await api.getWithParams("/rooms/search", { page: 0, size: 200 });
+        const rooms = (resp.content || []).filter(r => r.status !== 'FULL');
+        const sel = document.getElementById("requestRoomId");
+        if (!sel) return;
+        sel.innerHTML = '<option value="">-- Chọn phòng --</option>' +
+            rooms.map(r => `<option value="${r.roomId}">${e(r.roomName)} (ID: ${r.roomId}) - ${r.currentStudentCount || 0}/${r.capacity || 0} người</option>`).join('');
+    } catch (err) {
+        console.error("Lỗi load phòng:", err);
+    }
+}
+
+async function submitRequest(ev) {
+    ev.preventDefault();
+    const roomId = Number(document.getElementById("requestRoomId").value);
+    const startDate = document.getElementById("requestStartDate").value;
+    const endDate = document.getElementById("requestEndDate").value;
+    const deposit = Number(document.getElementById("requestDeposit").value) || 0;
+
+    if (!roomId) { showError("Vui lòng chọn phòng"); return; }
+    if (!startDate || !endDate) { showError("Vui lòng nhập ngày"); return; }
+
+    try {
+        showLoading();
+        await api.post("/hop-dong/request", { roomId, startDate, endDate, deposit });
+        showSuccess("Đã gửi yêu cầu hợp đồng! Quản lý tòa sẽ xem xét và phê duyệt.");
+        closeRequestPanel();
+        document.getElementById("requestForm").reset();
+        await loadData();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
     }
 }
 

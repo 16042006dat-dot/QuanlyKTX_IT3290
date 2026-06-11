@@ -176,13 +176,36 @@ public class PhieuThuService {
         if ("PAID".equals(phieuThu.getStatus())) {
             throw new AppException("Phiếu thu đã được thanh toán");
         }
+        if ("PENDING_CONFIRM".equals(phieuThu.getStatus())) {
+            throw new AppException("Phiếu thu đang chờ thu ngân xác nhận");
+        }
+
+        phieuThu.setStatus("PENDING_CONFIRM");
+        phieuThu.setPaymentDate(LocalDate.now());
+
+        PhieuThu saved = phieuThuRepository.save(phieuThu);
+        return getDetail(saved.getReceiptId());
+    }
+
+    @Transactional
+    public PhieuThuDetailDTO confirmPayment(Integer id) {
+        if (!isFullViewer()) {
+            throw new AppException("Bạn không có quyền xác nhận thanh toán");
+        }
+
+        PhieuThu phieuThu = phieuThuRepository.findById(id)
+                .orElseThrow(() -> new AppException("Không tìm thấy phiếu thu"));
+
+        if (!"PENDING_CONFIRM".equals(phieuThu.getStatus())) {
+            throw new AppException("Phiếu thu chưa được sinh viên thanh toán");
+        }
 
         phieuThu.setStatus("PAID");
-        phieuThu.setPaymentDate(LocalDate.now());
 
         HoaDon invoice = phieuThu.getInvoice();
         if (invoice != null) {
             boolean allPaid = invoice.getReceipts().stream()
+                    .filter(p -> !p.getReceiptId().equals(id))
                     .allMatch(p -> "PAID".equals(p.getStatus()));
 
             if (allPaid) {

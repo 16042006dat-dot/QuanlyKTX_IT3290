@@ -10,4 +10,6 @@ public class NhanVienSummaryDTO {
     private String supervisorName;
     private Integer subordinateCount;
     private Integer managedBuildingCount;
+    private String accountUsername;
+    private Boolean accountActive;
 }

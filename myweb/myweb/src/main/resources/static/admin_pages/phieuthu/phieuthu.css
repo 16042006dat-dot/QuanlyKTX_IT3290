@@ -109,6 +109,15 @@
     display: inline-block;
 }
 
+.status-confirming {
+    background: #fd7e14;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    display: inline-block;
+}
+
 /* Filter Bar */
 .filter-bar {
     display: flex;

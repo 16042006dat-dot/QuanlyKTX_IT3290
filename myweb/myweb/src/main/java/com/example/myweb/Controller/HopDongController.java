@@ -100,4 +100,11 @@ public class HopDongController {
     public List<HopDongSummaryDTO> getMy() {
         return service.getMyContracts();
     }
+
+    // Sinh viên yêu cầu hợp đồng mới
+    @PostMapping("/request")
+    @PreAuthorize("hasRole('USER')")
+    public HopDongDetailDTO requestContract(@Valid @RequestBody HopDongRequestDTO dto) {
+        return service.requestContract(dto);
+    }
 }
