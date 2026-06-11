@@ -41,7 +41,7 @@ const ROLE_LABELS = {
     BAOVE: "Bảo vệ",
     VESINH: "Vệ sinh",
     BAODUONG: "Bảo dưỡng",
-    CSKH: "CSKH",
+    CSKH: "Chăm sóc KH",
     PHUHUYNH: "Phụ huynh"
 };
 export const getRoleLabel = () => ROLE_LABELS[getRole()] || getRole() || "Người dùng";
