@@ -33,9 +33,8 @@ public class AdminInitializer implements CommandLineRunner {
             admin.setRole("ADMIN");
             admin.setStudent(null);
             admin.setStaff(null);
-            //admin.setParent(null);
-            //admin.setDeleted(false);      // Nếu có cột deleted
-            //admin.setTokenVersion(0);     // Nếu có cột token_version
+            admin.setDeleted(false);
+            admin.setTokenVersion(0);
             
             accountRepository.save(admin);
             logger.info("✅ Đã tạo tài khoản admin: admin/admin123 (đã mã hóa BCrypt)");
