@@ -1,10 +1,13 @@
 package com.example.myweb.Service;
 
+import com.example.myweb.DTO.NhanVienSummaryDTO;
 import com.example.myweb.DTO.PhanHoiCreateDTO;
 import com.example.myweb.DTO.PhanHoiDTO;
 import com.example.myweb.Entity.NhanVien;
 import com.example.myweb.Entity.PhanHoi;
+import com.example.myweb.Entity.Room;
 import com.example.myweb.Entity.Student;
+import com.example.myweb.Entity.ToaNha;
 import com.example.myweb.Exception.AppException;
 import com.example.myweb.Repository.NhanVienRepository;
 import com.example.myweb.Repository.PhanHoiRepository;
@@ -16,7 +19,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -161,6 +166,62 @@ public class PhanHoiService {
         // Fallback: không xác định được tòa → trả toàn bộ loại đó
         return phanHoiRepository.findByCategoryOrderByCreatedAtDesc(category)
                 .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    /**
+     * Trả về danh sách nhân viên phù hợp để CSKH giao việc.
+     * Lọc theo tòa nhà sinh viên đang ở:
+     * - Có tòa → lấy nhân viên thuộc tòa đó (assignedBuilding hoặc buildings quản lý)
+     * - Không có tòa → cskhHandles=true, danh sách rỗng
+     */
+    public Map<String, Object> getEligibleStaff(Integer feedbackId) {
+        perm.require("FEEDBACK_ASSIGN");
+        PhanHoi phanHoi = phanHoiRepository.findById(feedbackId)
+                .orElseThrow(() -> new AppException("Không tìm thấy phản hồi"));
+
+        Student student = phanHoi.getStudent();
+        Room room = (student != null) ? student.getRoom() : null;
+        ToaNha building = (room != null) ? room.getBuilding() : null;
+
+        Map<String, Object> result = new HashMap<>();
+
+        if (building == null) {
+            result.put("cskhHandles", true);
+            result.put("buildingName", null);
+            result.put("eligibleStaff", List.of());
+            return result;
+        }
+
+        Integer buildingId = building.getBuildingId();
+        result.put("cskhHandles", false);
+        result.put("buildingName", building.getBuildingName());
+
+        List<NhanVienSummaryDTO> eligible = nhanVienRepository.findAll().stream()
+                .filter(nv -> {
+                    if (nv.getAssignedBuilding() != null
+                            && buildingId.equals(nv.getAssignedBuilding().getBuildingId())) {
+                        return true;
+                    }
+                    return nv.getBuildings().stream()
+                            .anyMatch(b -> buildingId.equals(b.getBuildingId()));
+                })
+                .map(this::toStaffSummaryDTO)
+                .collect(Collectors.toList());
+
+        result.put("eligibleStaff", eligible);
+        return result;
+    }
+
+    private NhanVienSummaryDTO toStaffSummaryDTO(NhanVien nv) {
+        NhanVienSummaryDTO dto = new NhanVienSummaryDTO();
+        dto.setStaffId(nv.getStaffId());
+        dto.setFullName(nv.getFullName());
+        dto.setPosition(nv.getPosition());
+        if (nv.getAccount() != null) {
+            dto.setAccountUsername(nv.getAccount().getUsername());
+            dto.setAccountActive(!nv.getAccount().isDeleted());
+        }
+        return dto;
     }
 
     // CSKH giao phản hồi cho nhân viên cụ thể

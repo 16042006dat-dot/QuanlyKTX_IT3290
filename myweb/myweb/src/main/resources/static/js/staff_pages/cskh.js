@@ -3,7 +3,6 @@ import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.j
 import { checkAuth, renderLayout } from "../layout.js";
 
 let feedbacks = [];
-let staffList = [];
 
 async function init() {
     const template = document.getElementById("cskh-template");
@@ -13,7 +12,7 @@ async function init() {
     const container = document.getElementById("app-content");
     if (container) {
         container.innerHTML = template.innerHTML;
-        await Promise.all([loadFeedbacks(), loadStaff()]);
+        await loadFeedbacks();
         document.getElementById("filterCategory").onchange = render;
         document.getElementById("filterStatus").onchange = render;
     }
@@ -29,13 +28,6 @@ async function loadFeedbacks() {
     } finally {
         hideLoading();
     }
-}
-
-async function loadStaff() {
-    try {
-        const data = await api.get("/nhan-vien?size=200");
-        staffList = data?.content || [];
-    } catch (_) {}
 }
 
 function render() {
@@ -58,10 +50,6 @@ function render() {
         return `<span class="badge ${map[cat] || "badge-other"}">${escapeHtml(cat)}</span>`;
     };
 
-    const staffOptions = staffList.map(s =>
-        `<option value="${s.staffId}">${escapeHtml(s.fullName)}</option>`
-    ).join("");
-
     tbody.innerHTML = list.map(it => `
         <tr>
             <td>${escapeHtml(it.studentName || "")}<br><small style="color:#95a5a6">${escapeHtml(it.studentId || "")}</small></td>
@@ -76,23 +64,81 @@ function render() {
                 </select>
             </td>
             <td>
-                <select class="cskh-staff-select" data-id="${it.feedbackId}">
-                    <option value="">-- Chọn NV --</option>
-                    ${staffOptions}
-                </select>
-                <button class="btn-assign" data-id="${it.feedbackId}">Giao</button>
+                <div class="assign-wrap" data-id="${it.feedbackId}">
+                    <select class="cskh-staff-select" data-id="${it.feedbackId}" data-loaded="false">
+                        <option value="">-- Chọn nhân viên --</option>
+                    </select>
+                    <span class="cskh-hint"></span>
+                    <button class="btn-assign" data-id="${it.feedbackId}">Giao</button>
+                </div>
             </td>
         </tr>
     `).join("");
 
+    // Cập nhật trạng thái
     tbody.querySelectorAll(".cskh-status-select").forEach(sel =>
         sel.onchange = () => updateStatus(sel.dataset.id, sel.value));
+
+    // Lazy-load nhân viên đủ điều kiện khi CSKH mở dropdown
+    tbody.querySelectorAll(".cskh-staff-select").forEach(sel => {
+        sel.addEventListener("focus", () => loadEligibleStaff(sel));
+        sel.addEventListener("mousedown", () => loadEligibleStaff(sel));
+    });
+
+    // Giao việc
     tbody.querySelectorAll(".btn-assign").forEach(btn =>
         btn.onclick = () => {
-            const staffSel = tbody.querySelector(`.cskh-staff-select[data-id="${btn.dataset.id}"]`);
-            if (staffSel?.value) assignStaff(btn.dataset.id, staffSel.value);
-            else showError("Vui lòng chọn nhân viên");
+            const wrap = tbody.querySelector(`.assign-wrap[data-id="${btn.dataset.id}"]`);
+            const sel = wrap?.querySelector(".cskh-staff-select");
+            if (sel?.value) {
+                assignStaff(btn.dataset.id, sel.value);
+            } else {
+                const hint = wrap?.querySelector(".cskh-hint");
+                if (hint?.dataset.cskhHandles === "true") {
+                    // Sinh viên không ở tòa → CSKH tự đảm nhận (không cần giao)
+                    showError("Sinh viên chưa ở tòa nào. CSKH đảm nhận trực tiếp.");
+                } else {
+                    showError("Vui lòng chọn nhân viên");
+                }
+            }
         });
+}
+
+async function loadEligibleStaff(sel) {
+    if (sel.dataset.loaded === "true") return;
+    sel.dataset.loaded = "true";
+
+    const feedbackId = sel.dataset.id;
+    const wrap = sel.closest(".assign-wrap");
+    const hint = wrap?.querySelector(".cskh-hint");
+
+    try {
+        const result = await api.get(`/phan-hoi/${feedbackId}/eligible-staff`);
+
+        if (result.cskhHandles) {
+            sel.innerHTML = '<option value="">-- CSKH đảm nhận --</option>';
+            sel.disabled = true;
+            if (hint) {
+                hint.textContent = "SV chưa ở tòa → CSKH đảm nhận";
+                hint.style.color = "#e67e22";
+                hint.dataset.cskhHandles = "true";
+            }
+        } else {
+            const opts = (result.eligibleStaff || []).map(s =>
+                `<option value="${s.staffId}">${escapeHtml(s.fullName)} — ${escapeHtml(s.position)}</option>`
+            ).join("");
+            sel.innerHTML = opts
+                ? `<option value="">-- Chọn NV --</option>${opts}`
+                : `<option value="">Không có nhân viên ở tòa này</option>`;
+            if (hint && result.buildingName) {
+                hint.textContent = `Tòa: ${result.buildingName}`;
+                hint.style.color = "#27ae60";
+            }
+        }
+    } catch (err) {
+        sel.innerHTML = '<option value="">Lỗi tải danh sách</option>';
+        sel.dataset.loaded = "false"; // cho phép thử lại
+    }
 }
 
 async function updateStatus(feedbackId, status) {

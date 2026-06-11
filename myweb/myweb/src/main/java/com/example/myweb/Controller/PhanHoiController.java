@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 
 @RestController
 @RequestMapping("/phan-hoi")
@@ -48,6 +49,12 @@ public class PhanHoiController {
     @PutMapping("/{feedbackId}/status")
     public PhanHoiDTO updateStatus(@PathVariable Integer feedbackId, @RequestBody Map<String, String> request) {
         return phanHoiService.updateStatus(feedbackId, request.get("status"));
+    }
+
+    // CSKH lấy danh sách nhân viên phù hợp để giao việc (lọc theo tòa của sinh viên)
+    @GetMapping("/{feedbackId}/eligible-staff")
+    public Map<String, Object> getEligibleStaff(@PathVariable Integer feedbackId) {
+        return phanHoiService.getEligibleStaff(feedbackId);
     }
 
     // CSKH giao phản hồi cho nhân viên xử lý
