@@ -49,6 +49,7 @@ public class RbacDataInitializer implements CommandLineRunner {
 
         List<Object[]> rows = Arrays.asList(
             // ADMIN: toàn quyền
+            row("ADMIN", "BUILDING_MANAGE"),
             row("ADMIN", "STAFF_MANAGE"),
             row("ADMIN", "STUDENT_CREATE"),
             row("ADMIN", "STUDENT_DELETE"),
@@ -65,11 +66,19 @@ public class RbacDataInitializer implements CommandLineRunner {
             row("ADMIN", "INVOICE_CREATE"),
             row("ADMIN", "INVOICE_UPDATE"),
             row("ADMIN", "INVOICE_DELETE"),
+            row("ADMIN", "RECEIPT_CREATE"),
+            row("ADMIN", "RECEIPT_DELETE"),
+            row("ADMIN", "RECEIPT_PAY"),
             row("ADMIN", "RECEIPT_CONFIRM"),
             row("ADMIN", "PARENT_MANAGE"),
             row("ADMIN", "FEEDBACK_MANAGE"),
+            row("ADMIN", "FEEDBACK_ASSIGN"),
+            row("ADMIN", "FEEDBACK_STATUS_UPDATE"),
+            row("ADMIN", "RAVAO_CREATE"),
+            row("ADMIN", "RAVAO_DELETE"),
 
             // QUANLY: quản lý tòa
+            row("QUANLY", "BUILDING_MANAGE"),
             row("QUANLY", "STAFF_MANAGE"),
             row("QUANLY", "ROOM_CREATE"),
             row("QUANLY", "ROOM_UPDATE"),
@@ -83,20 +92,28 @@ public class RbacDataInitializer implements CommandLineRunner {
             row("QUANLY", "INVOICE_UPDATE"),
             row("QUANLY", "RECEIPT_CONFIRM"),
             row("QUANLY", "FEEDBACK_MANAGE"),
+            row("QUANLY", "FEEDBACK_ASSIGN"),
+            row("QUANLY", "FEEDBACK_STATUS_UPDATE"),
 
             // THUNGAN: thu tiền
             row("THUNGAN", "INVOICE_CREATE"),
             row("THUNGAN", "INVOICE_UPDATE"),
+            row("THUNGAN", "RECEIPT_CREATE"),
             row("THUNGAN", "RECEIPT_CONFIRM"),
 
-            // Nhân viên xử lý phản hồi
-            row("BAOVE",    "FEEDBACK_MANAGE"),
-            row("VESINH",   "FEEDBACK_MANAGE"),
-            row("BAODUONG", "FEEDBACK_MANAGE"),
-            row("CSKH",     "FEEDBACK_MANAGE"),
+            // BAOVE: bảo vệ - ghi nhật ký ra vào + xử lý phản hồi an ninh
+            row("BAOVE", "RAVAO_CREATE"),
+            row("BAOVE", "FEEDBACK_STATUS_UPDATE"),
+
+            // VESINH, BAODUONG, CSKH: xử lý phản hồi theo loại
+            row("VESINH",   "FEEDBACK_STATUS_UPDATE"),
+            row("BAODUONG", "FEEDBACK_STATUS_UPDATE"),
+            row("CSKH",     "FEEDBACK_STATUS_UPDATE"),
+            row("CSKH",     "FEEDBACK_ASSIGN"),
 
             // USER (sinh viên)
-            row("USER", "CONTRACT_REQUEST")
+            row("USER", "CONTRACT_REQUEST"),
+            row("USER", "RECEIPT_PAY")
         );
 
         jdbc.batchUpdate("INSERT INTO dbo.role_permission(role_code, perm_code) VALUES (?,?)", rows);
