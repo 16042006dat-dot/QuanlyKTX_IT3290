@@ -14,6 +14,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -35,6 +36,7 @@ public class RoomService {
     private final AccountRepository accountRepo;
     private final NhanVienService nhanVienService;
     private final ToaNhaRepository toaNhaRepo;
+    @Autowired private PermissionService perm;
 
     public RoomService(RoomRepository repo,
                        StudentRepository studentRepo,
@@ -169,6 +171,7 @@ public class RoomService {
 
     @Transactional
     public RoomDetailDTO create(RoomCreateDTO createDTO) {
+        perm.require("ROOM_CREATE");
         Room room = roomMapper.toEntity(createDTO);
 
         if (createDTO.getBuildingId() != null) {
@@ -191,6 +194,7 @@ public class RoomService {
 
     @Transactional
     public RoomDetailDTO update(Integer id, RoomCreateDTO updateDTO) {
+        perm.require("ROOM_UPDATE");
         Room room = getRoomEntityById(id);
         checkBuildingScopeForWrite(room);
 
@@ -211,6 +215,7 @@ public class RoomService {
 
     @Transactional
     public void delete(Integer id) {
+        perm.require("ROOM_DELETE");
         Room r = getRoomEntityById(id);
         checkBuildingScopeForWrite(r);
 

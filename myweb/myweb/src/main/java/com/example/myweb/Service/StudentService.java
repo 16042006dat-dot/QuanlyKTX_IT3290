@@ -17,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +33,7 @@ public class StudentService {
     private final StudentMapper studentMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
+    @Autowired private PermissionService perm;
 
     public StudentService(StudentRepository studentRepository,
                           AccountRepository accountRepository,
@@ -174,6 +176,7 @@ public class StudentService {
 
     @Transactional
     public void delete(String studentId) {
+        perm.require("STUDENT_DELETE");
         Student student = studentRepository.findById(studentId)
             .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
 
@@ -208,6 +211,7 @@ public class StudentService {
 
     @Transactional
     public StudentDetailDTO create(StudentCreateDTO createDTO) {
+        perm.require("STUDENT_CREATE");
         if (studentRepository.existsById(createDTO.getStudentId())) {
             throw new AppException("Mã sinh viên này đã được sử dụng");
         }
@@ -250,9 +254,7 @@ public class StudentService {
 
     @Transactional
     public void resetPassword(String studentId, String newPassword) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền reset mật khẩu");
-        }
+        perm.require("ACCOUNT_MANAGE");
 
         Account account = accountRepository.findById(studentId)
                 .orElseThrow(() -> new AppException("Không tìm thấy tài khoản của sinh viên này"));

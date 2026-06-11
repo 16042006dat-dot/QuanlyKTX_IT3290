@@ -4,7 +4,6 @@ import com.example.myweb.DTO.*;
 import com.example.myweb.Service.NhanVienService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,7 +18,6 @@ public class NhanVienController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public Page<NhanVienSummaryDTO> search(
             @RequestParam(required = false) Integer searchStaffId,
             @RequestParam(required = false) String searchName,
@@ -42,14 +40,12 @@ public class NhanVienController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public NhanVienDetailDTO getById(@PathVariable Integer id) {
         return nhanVienService.getDetail(id);
     }
 
     // Admin tạo tài khoản đăng nhập cho nhân viên
     @PostMapping("/{id}/account")
-    @PreAuthorize("hasRole('ADMIN')")
     public java.util.Map<String, String> createAccount(@PathVariable Integer id,
                                                         @RequestBody java.util.Map<String, String> request) {
         nhanVienService.createAccount(id, request.get("username"), request.get("password"));
@@ -57,69 +53,58 @@ public class NhanVienController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public NhanVienDetailDTO create(@Valid @RequestBody NhanVienCreateDTO createDTO) {
         return nhanVienService.create(createDTO);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public NhanVienDetailDTO update(@PathVariable Integer id, @Valid @RequestBody NhanVienUpdateDTO updateDTO) {
         return nhanVienService.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable Integer id) {
         nhanVienService.delete(id);
     }
 
     @PostMapping("/{id}/add-subordinate/{subordinateId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public NhanVienDetailDTO addSubordinate(@PathVariable Integer id, @PathVariable Integer subordinateId) {
         return nhanVienService.addSubordinate(id, subordinateId);
     }
 
     @DeleteMapping("/{id}/remove-subordinate/{subordinateId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public NhanVienDetailDTO removeSubordinate(@PathVariable Integer id, @PathVariable Integer subordinateId) {
         return nhanVienService.removeSubordinate(id, subordinateId);
     }
 
     @PostMapping("/{id}/add-building/{buildingId}")
-    @PreAuthorize("hasRole('ADMIN')")
     public NhanVienDetailDTO addBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
         return nhanVienService.addBuilding(id, buildingId);
     }
 
     @DeleteMapping("/{id}/remove-building/{buildingId}")
-    @PreAuthorize("hasRole('ADMIN')")
     public NhanVienDetailDTO removeBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
         return nhanVienService.removeBuilding(id, buildingId);
     }
 
     // Gắn tòa nhà trực thuộc cho nhân viên (BAOVE/VESINH/BAODUONG/THUNGAN)
     @PutMapping("/{id}/set-building/{buildingId}")
-    @PreAuthorize("hasRole('ADMIN')")
     public NhanVienDetailDTO setAssignedBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
         return nhanVienService.setAssignedBuilding(id, buildingId);
     }
 
     @DeleteMapping("/{id}/set-building")
-    @PreAuthorize("hasRole('ADMIN')")
     public NhanVienDetailDTO removeAssignedBuilding(@PathVariable Integer id) {
         return nhanVienService.setAssignedBuilding(id, null);
     }
 
     @PatchMapping("/{id}/disable-account")
-    @PreAuthorize("hasRole('ADMIN')")
     public java.util.Map<String, String> disableAccount(@PathVariable Integer id) {
         nhanVienService.disableAccount(id);
         return java.util.Map.of("message", "Đã vô hiệu hóa tài khoản");
     }
 
     @PatchMapping("/{id}/enable-account")
-    @PreAuthorize("hasRole('ADMIN')")
     public java.util.Map<String, String> enableAccount(@PathVariable Integer id) {
         nhanVienService.enableAccount(id);
         return java.util.Map.of("message", "Đã kích hoạt tài khoản");

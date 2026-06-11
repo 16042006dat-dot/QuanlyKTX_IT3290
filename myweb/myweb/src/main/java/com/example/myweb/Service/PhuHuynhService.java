@@ -17,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,7 @@ public class PhuHuynhService {
     private final PhuHuynhMapper phuHuynhMapper;
     private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
+    @Autowired private PermissionService perm;
 
     public PhuHuynhService(PhuHuynhRepository phuHuynhRepository,
                            StudentService studentService,
@@ -73,9 +75,7 @@ public class PhuHuynhService {
 
     @Transactional
     public PhuHuynhDetailDTO create(PhuHuynhCreateDTO createDTO) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền tạo phụ huynh");
-        }
+        perm.require("PARENT_MANAGE");
 
         if (phuHuynhRepository.existsById(createDTO.getParentId())) {
             throw new AppException("Mã phụ huynh đã tồn tại");
@@ -88,9 +88,7 @@ public class PhuHuynhService {
 
     @Transactional
     public PhuHuynhDetailDTO update(Integer id, PhuHuynhCreateDTO updateDTO) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền cập nhật phụ huynh");
-        }
+        perm.require("PARENT_MANAGE");
 
         PhuHuynh ph = phuHuynhRepository.findById(id)
                 .orElseThrow(() -> new AppException("PHU_HUYNH_NOT_FOUND"));
@@ -106,9 +104,7 @@ public class PhuHuynhService {
 
     @Transactional
     public void delete(Integer id) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền xóa phụ huynh");
-        }
+        perm.require("PARENT_MANAGE");
 
         PhuHuynh ph = phuHuynhRepository.findById(id)
                 .orElseThrow(() -> new AppException("PHU_HUYNH_NOT_FOUND"));
@@ -156,9 +152,7 @@ public class PhuHuynhService {
     // Admin tạo tài khoản PHUHUYNH cho phụ huynh
     @Transactional
     public void createAccount(Integer parentId, String username, String password) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền tạo tài khoản");
-        }
+        perm.require("PARENT_MANAGE");
         PhuHuynh ph = phuHuynhRepository.findById(parentId)
                 .orElseThrow(() -> new AppException("PHU_HUYNH_NOT_FOUND"));
         if (accountRepository.existsById(username)) {

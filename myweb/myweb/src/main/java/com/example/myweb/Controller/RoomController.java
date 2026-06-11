@@ -4,7 +4,6 @@ import com.example.myweb.DTO.*;
 import com.example.myweb.Service.RoomService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,7 +20,6 @@ public class RoomController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY', 'THUNGAN', 'USER')")
     public Page<RoomSummaryDTO> search(
             @RequestParam(required = false) String searchRoomName,
             @RequestParam(required = false) Integer searchRoomId,
@@ -48,51 +46,43 @@ public class RoomController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public List<RoomSummaryDTO> getAll() {
         return roomservice.getAllSummaries();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO getById(@PathVariable Integer id) {
         return roomservice.getDetail(id);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO create(@Valid @RequestBody RoomCreateDTO createDTO) {
         return roomservice.create(createDTO);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO update(@PathVariable Integer id, @Valid @RequestBody RoomCreateDTO updateDTO) {
         return roomservice.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public void delete(@PathVariable Integer id) {
         roomservice.delete(id);
     }
 
     @PostMapping("/{roomId}/add-student/{studentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO addStudent(@PathVariable Integer roomId,
                                     @PathVariable String studentId) {
         return roomservice.addStudent(roomId, studentId);
     }
 
     @DeleteMapping("/{roomId}/remove-student/{studentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO removeStudent(@PathVariable Integer roomId,
                                        @PathVariable String studentId) {
         return roomservice.removeStudent(roomId, studentId);
     }
 
     @PutMapping("/{roomId}/transfer-student/{studentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public RoomDetailDTO transferStudent(@PathVariable Integer roomId,
                                          @PathVariable String studentId,
                                          @RequestParam Integer newRoomId) {
@@ -100,13 +90,11 @@ public class RoomController {
     }
 
     @GetMapping("/available")
-    @PreAuthorize("hasAnyRole('ADMIN', 'QUANLY')")
     public List<RoomSummaryDTO> available() {
         return roomservice.availableRoomsSummary();
     }
 
     @GetMapping("/without-building")
-    @PreAuthorize("hasRole('ADMIN')")
     public List<RoomSummaryDTO> getRoomsWithoutBuilding() {
         return roomservice.getRoomsWithoutBuilding();
     }

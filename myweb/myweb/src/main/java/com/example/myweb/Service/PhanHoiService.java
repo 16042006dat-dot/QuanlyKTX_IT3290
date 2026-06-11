@@ -9,6 +9,7 @@ import com.example.myweb.Exception.AppException;
 import com.example.myweb.Repository.NhanVienRepository;
 import com.example.myweb.Repository.PhanHoiRepository;
 import com.example.myweb.Repository.StudentRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -25,6 +26,7 @@ public class PhanHoiService {
     private final StudentRepository studentRepository;
     private final NhanVienService nhanVienService;
     private final NhanVienRepository nhanVienRepository;
+    @Autowired private PermissionService perm;
 
     public PhanHoiService(PhanHoiRepository phanHoiRepository,
                           StudentRepository studentRepository,
@@ -164,9 +166,7 @@ public class PhanHoiService {
     // CSKH giao phản hồi cho nhân viên cụ thể
     @Transactional
     public PhanHoiDTO assignStaff(Integer feedbackId, Integer staffId) {
-        if (!isAdmin() && !isCskh()) {
-            throw new AppException("Chỉ CSKH hoặc Admin mới có quyền phân công");
-        }
+        perm.require("FEEDBACK_ASSIGN");
         PhanHoi phanHoi = phanHoiRepository.findById(feedbackId)
                 .orElseThrow(() -> new AppException("Không tìm thấy phản hồi"));
         NhanVien staff = nhanVienRepository.findById(staffId)
@@ -188,12 +188,7 @@ public class PhanHoiService {
         PhanHoi phanHoi = phanHoiRepository.findById(feedbackId)
                 .orElseThrow(() -> new AppException("Không tìm thấy phản hồi"));
 
-        if (!isAdmin()) {
-            String category = categoryOfRole(getCurrentRole());
-            if (category == null || !category.equals(phanHoi.getCategory())) {
-                throw new AppException("Bạn không có quyền duyệt phản hồi loại này");
-            }
-        }
+        perm.require("FEEDBACK_STATUS_UPDATE");
 
         phanHoi.setStatus(status);
         phanHoi = phanHoiRepository.save(phanHoi);

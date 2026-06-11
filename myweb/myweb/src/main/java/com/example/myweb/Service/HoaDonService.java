@@ -21,6 +21,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -35,6 +36,7 @@ public class HoaDonService {
     private final HoaDonMapper hoaDonMapper;
     private final PhieuThuMapper phieuThuMapper;
     private final NhanVienService nhanVienService;
+    @Autowired private PermissionService perm;
 
     public HoaDonService(HoaDonRepository hoaDonRepository,
                          PhieuThuRepository phieuThuRepository,
@@ -52,35 +54,13 @@ public class HoaDonService {
         this.nhanVienService = nhanVienService;
     }
 
-    private boolean isThuNgan() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return false;
-        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_THUNGAN"));
-    }
-
-    private boolean isAdmin() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return false;
-        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-    }
-
-    private boolean isQuanLy() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return false;
-        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
-    }
-
-    // Admin + Thu ngân: tạo/sửa/xóa hóa đơn
-    private boolean isFullViewer() {
+    private boolean isStaffViewer() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return false;
         return auth.getAuthorities().stream().anyMatch(a ->
-                a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_THUNGAN"));
-    }
-
-    // Mọi staff có quyền xem (Admin, Thu ngân, Quản lý)
-    private boolean isStaffViewer() {
-        return isFullViewer() || isQuanLy();
+                a.getAuthority().equals("ROLE_ADMIN") ||
+                a.getAuthority().equals("ROLE_THUNGAN") ||
+                a.getAuthority().equals("ROLE_QUANLY"));
     }
 
     private String getCurrentUsername() {
@@ -108,7 +88,10 @@ public class HoaDonService {
         Specification<HoaDon> spec = HoaDonSpecification.filter(filterDTO);
 
         // THUNGAN + QUANLY: chỉ thấy hóa đơn của tòa nhà mình phụ trách
-        if (isThuNgan() || isQuanLy()) {
+        Authentication _auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isScopedStaff = _auth != null && _auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_THUNGAN") || a.getAuthority().equals("ROLE_QUANLY"));
+        if (isScopedStaff) {
             List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
             if (!buildingIds.isEmpty()) {
                 Specification<HoaDon> buildingSpec = (root, query, cb) ->
@@ -156,6 +139,7 @@ public class HoaDonService {
 
     @Transactional
     public HoaDonDetailDTO create(HoaDonCreateDTO createDTO) {
+        perm.require("INVOICE_CREATE");
         Room room = roomService.getRoomEntityById(createDTO.getRoomId());
 
         HoaDon hoaDon = hoaDonMapper.toEntity(createDTO);
@@ -189,10 +173,7 @@ public class HoaDonService {
 
     @Transactional
     public HoaDonDetailDTO update(Integer id, HoaDonCreateDTO updateDTO) {
-        if (!isFullViewer()) {
-            throw new AppException("Bạn không có quyền cập nhật hóa đơn");
-        }
-
+        perm.require("INVOICE_UPDATE");
         HoaDon hoaDon = hoaDonRepository.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy hóa đơn"));
 
@@ -233,10 +214,7 @@ public class HoaDonService {
 
     @Transactional
     public void delete(Integer id) {
-        if (!isFullViewer()) {
-            throw new AppException("Bạn không có quyền xóa hóa đơn");
-        }
-
+        perm.require("INVOICE_DELETE");
         HoaDon hoaDon = hoaDonRepository.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy hóa đơn"));
 

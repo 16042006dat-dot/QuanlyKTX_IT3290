@@ -17,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.context.annotation.Lazy;
@@ -33,6 +34,7 @@ public class NhanVienService {
     private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
+    @Autowired private PermissionService perm;
 
     public NhanVienService(NhanVienRepository nhanVienRepository,
                            @Lazy ToaNhaService toaNhaService,
@@ -107,9 +109,7 @@ public class NhanVienService {
     // Admin/Quanly gắn tòa nhà trực thuộc cho nhân viên (BAOVE/VESINH/BAODUONG/THUNGAN)
     @Transactional
     public NhanVienDetailDTO setAssignedBuilding(Integer staffId, Integer buildingId) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền gắn tòa nhà cho nhân viên");
-        }
+        perm.require("STAFF_MANAGE");
         NhanVien nv = nhanVienRepository.findById(staffId)
                 .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
         if (buildingId == null) {
@@ -139,9 +139,7 @@ public class NhanVienService {
     // Admin tạo tài khoản đăng nhập cho nhân viên
     @Transactional
     public void createAccount(Integer staffId, String username, String password) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền tạo tài khoản");
-        }
+        perm.require("STAFF_MANAGE");
         if (username == null || username.isBlank()) {
             throw new AppException("Tên đăng nhập không được để trống");
         }
@@ -227,6 +225,7 @@ public class NhanVienService {
 
     @Transactional
     public NhanVienDetailDTO create(NhanVienCreateDTO createDTO) {
+        perm.require("STAFF_MANAGE");
         NhanVien nv = nhanVienMapper.toEntity(createDTO);
 
         if (createDTO.getSupervisorId() != null) {
@@ -254,9 +253,7 @@ public class NhanVienService {
 
     @Transactional
     public NhanVienDetailDTO update(Integer id, NhanVienUpdateDTO updateDTO) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền cập nhật");
-        }
+        perm.require("STAFF_MANAGE");
 
         NhanVien nv = nhanVienRepository.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
@@ -279,9 +276,7 @@ public class NhanVienService {
 
     @Transactional
     public void delete(Integer id) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền xóa");
-        }
+        perm.require("STAFF_MANAGE");
 
         NhanVien nv = nhanVienRepository.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy nhân viên"));
@@ -301,6 +296,7 @@ public class NhanVienService {
 
     @Transactional
     public NhanVienDetailDTO addSubordinate(Integer managerId, Integer subordinateId) {
+        perm.require("STAFF_MANAGE");
         if (!isAdmin()) {
             NhanVien me = getCurrentStaff();
             if (me == null || !me.getStaffId().equals(managerId)) {
@@ -325,6 +321,7 @@ public class NhanVienService {
 
     @Transactional
     public NhanVienDetailDTO removeSubordinate(Integer managerId, Integer subordinateId) {
+        perm.require("STAFF_MANAGE");
         if (!isAdmin()) {
             NhanVien me = getCurrentStaff();
             if (me == null || !me.getStaffId().equals(managerId)) {

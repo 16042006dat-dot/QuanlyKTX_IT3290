@@ -14,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.context.annotation.Lazy;
@@ -25,6 +26,7 @@ public class ToaNhaService {
     private final NhanVienService nhanVienService;
     private final ToaNhaMapper toaNhaMapper;
     private final RoomService roomService;
+    @Autowired private PermissionService perm;
 
     public ToaNhaService(ToaNhaRepository toaNhaRepository,
                          @Lazy NhanVienService nhanVienService,
@@ -34,12 +36,6 @@ public class ToaNhaService {
         this.nhanVienService = nhanVienService;
         this.toaNhaMapper = toaNhaMapper;
         this.roomService = roomService;
-    }
-
-    private boolean isAdmin() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return false;
-        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
     private String mapSortField(String sortBy) {
@@ -72,10 +68,7 @@ public class ToaNhaService {
 
     @Transactional
     public ToaNhaDetailDTO create(ToaNhaCreateDTO createDTO) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền tạo tòa nhà");
-        }
-
+        perm.require("BUILDING_MANAGE");
         ToaNha toaNha = toaNhaMapper.toEntity(createDTO);
 
         ToaNha saved = toaNhaRepository.save(toaNha);
@@ -84,10 +77,7 @@ public class ToaNhaService {
 
     @Transactional
     public ToaNhaDetailDTO update(Integer id, ToaNhaCreateDTO updateDTO) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền cập nhật tòa nhà");
-        }
-
+        perm.require("BUILDING_MANAGE");
         ToaNha toaNha = toaNhaRepository.findById(id)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
 
@@ -99,10 +89,7 @@ public class ToaNhaService {
 
     @Transactional
     public void delete(Integer id) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền xóa tòa nhà");
-        }
-
+        perm.require("BUILDING_MANAGE");
         ToaNha toaNha = toaNhaRepository.findById(id)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
 

@@ -11,6 +11,7 @@ import org.springframework.data.jpa.domain.Specification;
 import com.example.myweb.Mapper.HoaDonMapper;
 import com.example.myweb.Repository.PhieuThuRepository;
 import com.example.myweb.Repository.PhieuThuSpecification;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +33,7 @@ public class PhieuThuService {
     private final PhieuThuMapper phieuThuMapper;
     private final HoaDonMapper hoaDonMapper;
     private final NhanVienService nhanVienService;
+    @Autowired private PermissionService perm;
 
     public PhieuThuService(PhieuThuRepository phieuThuRepository,
                            StudentService studentService,
@@ -82,18 +84,13 @@ public class PhieuThuService {
         }
     }
 
-    private boolean isAdmin() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return false;
-        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-    }
-
-    // Thu ngân được xem toàn bộ phiếu thu (chỉ đọc)
-    private boolean isFullViewer() {
+    private boolean isStaffViewer() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return false;
         return auth.getAuthorities().stream().anyMatch(a ->
-                a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_THUNGAN"));
+                a.getAuthority().equals("ROLE_ADMIN") ||
+                a.getAuthority().equals("ROLE_THUNGAN") ||
+                a.getAuthority().equals("ROLE_QUANLY"));
     }
 
     private String getCurrentUsername() {
@@ -112,7 +109,7 @@ public class PhieuThuService {
 
         Page<PhieuThu> page;
 
-        if (!isFullViewer() && !isQuanLy()) {
+        if (!isStaffViewer()) {
             // Sinh viên: chỉ thấy phiếu thu của chính mình
             String currentUser = getCurrentUsername();
             Student student = studentService.getStudentByUsername(currentUser);
@@ -122,7 +119,7 @@ public class PhieuThuService {
             filterDTO.setStudentId(student.getStudentId());
             spec = PhieuThuSpecification.filter(filterDTO);
             page = phieuThuRepository.findAll(spec, pageable);
-        } else if (isThuNgan() || isQuanLy()) {
+        } else if (isStaffViewer()) {
             // Thu ngân + Quản lý: chỉ thấy phiếu thu thuộc tòa nhà mình
             java.util.List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
             if (!buildingIds.isEmpty()) {
@@ -142,7 +139,7 @@ public class PhieuThuService {
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy phiếu thu"));
 
-        if (!isFullViewer() && !isQuanLy()) {
+        if (!isStaffViewer()) {
             String currentUser = getCurrentUsername();
             if (phieuThu.getStudent().getAccount() == null ||
                 !phieuThu.getStudent().getAccount().getUsername().equals(currentUser)) {
@@ -169,9 +166,10 @@ public class PhieuThuService {
         boolean isOwner = phieuThu.getStudent().getAccount() != null &&
                           phieuThu.getStudent().getAccount().getUsername().equals(currentUser);
 
-        if (!isFullViewer() && !isOwner) {
+        if (!isStaffViewer() && !isOwner) {
             throw new AppException("Bạn không có quyền thanh toán phiếu thu này");
         }
+        perm.require("RECEIPT_PAY");
 
         if ("PAID".equals(phieuThu.getStatus())) {
             throw new AppException("Phiếu thu đã được thanh toán");
@@ -189,10 +187,7 @@ public class PhieuThuService {
 
     @Transactional
     public PhieuThuDetailDTO confirmPayment(Integer id) {
-        if (!isFullViewer()) {
-            throw new AppException("Bạn không có quyền xác nhận thanh toán");
-        }
-
+        perm.require("RECEIPT_CONFIRM");
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy phiếu thu"));
 
@@ -219,10 +214,7 @@ public class PhieuThuService {
 
     @Transactional
     public PhieuThuDetailDTO create(PhieuThuCreateDTO createDTO) {
-        if (!isFullViewer()) {
-            throw new AppException("Bạn không có quyền tạo phiếu thu");
-        }
-
+        perm.require("RECEIPT_CREATE");
         Student student = studentService.getStudentEntityById(createDTO.getStudentId());
         HoaDon invoice = hoaDonService.getHoaDonEntityById(createDTO.getInvoiceId());
 
@@ -236,10 +228,7 @@ public class PhieuThuService {
 
     @Transactional
     public void delete(Integer id) {
-        if (!isFullViewer()) {
-            throw new AppException("Bạn không có quyền xóa phiếu thu");
-        }
-
+        perm.require("RECEIPT_DELETE");
         PhieuThu phieuThu = phieuThuRepository.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy phiếu thu"));
 

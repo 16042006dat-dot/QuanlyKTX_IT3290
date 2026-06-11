@@ -38,12 +38,12 @@ public class JwtFilter extends OncePerRequestFilter {
             String token = authHeader.substring(7);
             try {
                 String username = jwtUtil.extractUsername(token);
-                String role = jwtUtil.extractRole(token);
                 int tokenVersion = jwtUtil.extractTokenVersion(token);
 
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     Account account = accountRepo.findById(username).orElse(null);
                     if (account != null && !account.isDeleted() && account.getTokenVersion() == tokenVersion) {
+                        String role = "ROLE_" + account.getRole().toUpperCase();
                         UserDetails userDetails = new User(username, "", Collections.singletonList(new SimpleGrantedAuthority(role)));
                         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                         SecurityContextHolder.getContext().setAuthentication(auth);

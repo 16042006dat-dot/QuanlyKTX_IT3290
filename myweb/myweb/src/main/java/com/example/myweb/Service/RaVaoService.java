@@ -10,6 +10,7 @@ import com.example.myweb.Repository.RaVaoRepository;
 import com.example.myweb.Repository.ToaNhaRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ public class RaVaoService {
     private final RaVaoRepository raVaoRepository;
     private final ToaNhaRepository toaNhaRepository;
     private final NhanVienService nhanVienService;
+    @Autowired private PermissionService perm;
 
     public RaVaoService(RaVaoRepository raVaoRepository,
                         ToaNhaRepository toaNhaRepository,
@@ -72,6 +74,7 @@ public class RaVaoService {
 
     @Transactional
     public RaVaoDTO create(RaVaoCreateDTO createDTO) {
+        perm.require("RAVAO_CREATE");
         RaVao rv = new RaVao();
         rv.setType(createDTO.getType());
         rv.setPersonName(createDTO.getPersonName());
@@ -92,7 +95,7 @@ public class RaVaoService {
 
     @Transactional
     public void delete(Integer id) {
-        if (!isAdmin()) throw new AppException("Chỉ admin mới có quyền xóa bản ghi");
+        perm.require("RAVAO_DELETE");
         raVaoRepository.deleteById(id);
     }
 }

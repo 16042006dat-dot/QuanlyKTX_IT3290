@@ -23,10 +23,9 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateToken(String username, String role, int tokenVersion) {
+    public String generateToken(String username, int tokenVersion) {
         return Jwts.builder()
                 .subject(username)
-                .claim("role", role)
                 .claim("tv", tokenVersion)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
@@ -50,10 +49,6 @@ public class JwtUtil {
 
     public String extractUsername(String token) {
         return extractClaims(token).getSubject();
-    }
-
-    public String extractRole(String token) {
-        return extractClaims(token).get("role", String.class);
     }
 
     public boolean isTokenExpired(String token) {

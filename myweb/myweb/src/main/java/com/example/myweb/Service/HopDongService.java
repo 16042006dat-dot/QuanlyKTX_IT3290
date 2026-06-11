@@ -10,6 +10,7 @@ import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
 import com.example.myweb.Mapper.HopDongMapper;
 import com.example.myweb.Repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +33,7 @@ public class HopDongService {
     private final RoomRepository roomRepo;
     private final HopDongMapper mapper;
     private final AccountRepository accountRepo;
+    @Autowired private PermissionService perm;
 
     public HopDongService(HopDongRepository repo,
                           StudentRepository studentRepo,
@@ -154,6 +156,7 @@ public class HopDongService {
 
     @Transactional
     public HopDongDetailDTO create(HopDongCreateDTO createDTO) {
+        perm.require("CONTRACT_CREATE");
         Student student = studentRepo.findById(createDTO.getStudentId())
                 .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
         Room room = roomRepo.findById(createDTO.getRoomId())
@@ -178,6 +181,7 @@ public class HopDongService {
 
     @Transactional
     public HopDongDetailDTO update(Integer id, HopDongCreateDTO updateDTO) {
+        perm.require("CONTRACT_UPDATE");
         HopDong old = repo.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
 
@@ -212,6 +216,7 @@ public class HopDongService {
 
     @Transactional
     public void delete(Integer id) {
+        perm.require("CONTRACT_DELETE");
         HopDong hd = repo.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
         Student s = hd.getStudent();
@@ -233,6 +238,7 @@ public class HopDongService {
     // Sinh viên yêu cầu hợp đồng - tạo với status "Chờ duyệt", chưa gán phòng
     @Transactional
     public HopDongDetailDTO requestContract(HopDongRequestDTO dto) {
+        perm.require("CONTRACT_REQUEST");
         String username = getCurrentUsername();
         if (username == null) throw new AppException("Không xác định được người dùng");
         Student student = studentRepo.findById(username)
@@ -254,21 +260,13 @@ public class HopDongService {
         return mapper.toDetailDTO(repo.save(hopDong));
     }
 
-    // QUANLY duyệt hợp đồng (chuyển status -> "Đã duyệt") và gán phòng cho sinh viên
+    // QUANLY/ADMIN duyệt hợp đồng
     @Transactional
     public HopDongDetailDTO approveContract(Integer id) {
-        if (!isAdmin() && !isQuanLy()) throw new AppException("Không có quyền duyệt hợp đồng");
+        perm.require("CONTRACT_APPROVE");
         HopDong hd = repo.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
-        if (isQuanLy()) {
-            List<Integer> buildingIds = quanLyBuildingIds();
-            if (buildingIds != null && (hd.getRoom() == null
-                    || !buildingIds.contains(hd.getRoom().getBuilding().getBuildingId()))) {
-                throw new AppException("Hợp đồng không thuộc tòa bạn quản lý");
-            }
-        }
         hd.setStatus("Đã duyệt");
-        // Gán sinh viên vào phòng khi duyệt
         Student s = hd.getStudent();
         Room room = hd.getRoom();
         if (s != null && room != null && s.getRoom() == null) {
@@ -278,19 +276,12 @@ public class HopDongService {
         return mapper.toDetailDTO(repo.save(hd));
     }
 
-    // QUANLY hủy hợp đồng (chuyển status -> "Đã hủy")
+    // QUANLY/ADMIN hủy hợp đồng
     @Transactional
     public HopDongDetailDTO cancelContract(Integer id) {
-        if (!isAdmin() && !isQuanLy()) throw new AppException("Không có quyền hủy hợp đồng");
+        perm.require("CONTRACT_CANCEL");
         HopDong hd = repo.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
-        if (isQuanLy()) {
-            List<Integer> buildingIds = quanLyBuildingIds();
-            if (buildingIds != null && (hd.getRoom() == null
-                    || !buildingIds.contains(hd.getRoom().getBuilding().getBuildingId()))) {
-                throw new AppException("Hợp đồng không thuộc tòa bạn quản lý");
-            }
-        }
         hd.setStatus("Đã hủy");
         Student s = hd.getStudent();
         if (s != null) { s.setRoom(null); studentRepo.save(s); }

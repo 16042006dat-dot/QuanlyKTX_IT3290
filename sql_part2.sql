@@ -71,7 +71,9 @@ INSERT INTO dbo.permission VALUES
   ('RAVAO_VIEW','Xem ra vao'),            ('RAVAO_CREATE','Ghi ra vao'),
   ('RAVAO_DELETE','Xoa ra vao'),
   ('PARENT_VIEW','Xem phu huynh'),        ('PARENT_MANAGE','Quan ly phu huynh'),
-  ('ACCOUNT_DISABLE','Vo hieu tai khoan');
+  ('ACCOUNT_MANAGE','Quan ly tai khoan'), ('ACCOUNT_DISABLE','Vo hieu tai khoan'),
+  ('RECEIPT_CONFIRM','Xac nhan thanh toan'),
+  ('CONTRACT_REQUEST','Yeu cau hop dong');
 
 INSERT INTO dbo.role_permission VALUES
 -- ADMIN
@@ -86,9 +88,10 @@ INSERT INTO dbo.role_permission VALUES
 ('ADMIN','STAFF_VIEW'),('ADMIN','STAFF_MANAGE'),
 ('ADMIN','FEEDBACK_VIEW_ALL'),('ADMIN','FEEDBACK_STATUS_UPDATE'),('ADMIN','FEEDBACK_ASSIGN'),
 ('ADMIN','RAVAO_VIEW'),('ADMIN','RAVAO_CREATE'),('ADMIN','RAVAO_DELETE'),
-('ADMIN','PARENT_VIEW'),('ADMIN','PARENT_MANAGE'),('ADMIN','ACCOUNT_DISABLE'),
+('ADMIN','PARENT_VIEW'),('ADMIN','PARENT_MANAGE'),('ADMIN','ACCOUNT_MANAGE'),('ADMIN','ACCOUNT_DISABLE'),
+('ADMIN','RECEIPT_CONFIRM'),('ADMIN','CONTRACT_REQUEST'),
 -- USER
-('USER','STUDENT_VIEW'),('USER','CONTRACT_VIEW'),
+('USER','STUDENT_VIEW'),('USER','CONTRACT_VIEW'),('USER','CONTRACT_REQUEST'),
 ('USER','RECEIPT_VIEW'),('USER','RECEIPT_PAY'),
 ('USER','EQUIP_VIEW'),
 ('USER','FEEDBACK_VIEW_ASSIGNED'),('USER','FEEDBACK_STATUS_UPDATE'),
@@ -97,12 +100,13 @@ INSERT INTO dbo.role_permission VALUES
 ('QUANLY','ROOM_VIEW'),('QUANLY','ROOM_CREATE'),('QUANLY','ROOM_UPDATE'),('QUANLY','ROOM_DELETE'),('QUANLY','ROOM_TRANSFER'),
 ('QUANLY','BUILDING_VIEW'),
 ('QUANLY','CONTRACT_VIEW'),('QUANLY','CONTRACT_APPROVE'),('QUANLY','CONTRACT_CANCEL'),
-('QUANLY','INVOICE_VIEW'),('QUANLY','RECEIPT_VIEW'),
+('QUANLY','INVOICE_VIEW'),('QUANLY','RECEIPT_VIEW'),('QUANLY','RECEIPT_CONFIRM'),
 ('QUANLY','STAFF_VIEW'),('QUANLY','STAFF_MANAGE'),
 ('QUANLY','FEEDBACK_VIEW_ALL'),('QUANLY','FEEDBACK_STATUS_UPDATE'),
 -- THUNGAN
 ('THUNGAN','INVOICE_VIEW'),('THUNGAN','INVOICE_CREATE'),('THUNGAN','INVOICE_UPDATE'),('THUNGAN','INVOICE_DELETE'),
 ('THUNGAN','RECEIPT_VIEW'),('THUNGAN','RECEIPT_CREATE'),('THUNGAN','RECEIPT_DELETE'),('THUNGAN','RECEIPT_PAY'),
+('THUNGAN','RECEIPT_CONFIRM'),
 -- BAOVE
 ('BAOVE','STUDENT_VIEW'),
 ('BAOVE','RAVAO_VIEW'),('BAOVE','RAVAO_CREATE'),('BAOVE','RAVAO_DELETE'),
@@ -120,7 +124,28 @@ INSERT INTO dbo.role_permission VALUES
 GO
 
 -- ============================================================
--- 2. CHI SO (INDEXES)
+-- 2. HAM KIEM TRA QUYEN (fn_HasPermission)
+-- ============================================================
+
+IF OBJECT_ID('dbo.fn_HasPermission','FN') IS NOT NULL DROP FUNCTION dbo.fn_HasPermission;
+GO
+CREATE FUNCTION dbo.fn_HasPermission(@userId NVARCHAR(50), @permName NVARCHAR(100))
+RETURNS BIT
+AS
+BEGIN
+    DECLARE @role NVARCHAR(50);
+    SELECT @role = role FROM dbo.account WHERE username = @userId AND deleted = 0;
+    IF @role IS NULL RETURN 0;
+    IF EXISTS (
+        SELECT 1 FROM dbo.role_permission
+        WHERE role_code = @role AND perm_code = @permName
+    ) RETURN 1;
+    RETURN 0;
+END;
+GO
+
+-- ============================================================
+-- 3. CHI SO (INDEXES)
 -- ============================================================
 
 -- account

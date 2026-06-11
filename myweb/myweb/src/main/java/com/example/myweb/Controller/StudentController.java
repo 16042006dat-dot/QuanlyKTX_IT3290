@@ -6,7 +6,6 @@ import com.example.myweb.Service.NhanVienService;
 import com.example.myweb.Service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -26,7 +25,6 @@ public class StudentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<StudentSummaryDTO> search(
             @RequestParam(required = false) String searchName,
             @RequestParam(required = false) String searchStudentId,
@@ -51,43 +49,36 @@ public class StudentController {
     }
 
     @GetMapping("/{studentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public StudentDetailDTO getDetail(@PathVariable String studentId) {
         return studentService.getDetail(studentId);
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public StudentDetailDTO create(@Valid @RequestBody StudentCreateDTO createDTO) {
         return studentService.create(createDTO);
     }
 
     @PutMapping("/{studentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public StudentDetailDTO update(@PathVariable String studentId, @Valid @RequestBody StudentUpdateDTO updateDTO) {
         return studentService.update(studentId, updateDTO);
     }
 
     @DeleteMapping("/{studentId}")
-    @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable String studentId) {
         studentService.delete(studentId);
     }
 
     @GetMapping("/availableRooms/list")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public List<StudentSummaryDTO> getAvailableRooms() {
         return studentService.getAvailableRooms();
     }
 
     @GetMapping("/availablePhuHuynh/list")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public List<StudentSummaryDTO> getAvailablePhuHuynh() {
         return studentService.getAvailablePhuHuynh();
     }
 
     @PutMapping("/{studentId}/reset-password")
-    @PreAuthorize("hasRole('ADMIN')")
     public Map<String, String> resetPassword(@PathVariable String studentId, @RequestBody Map<String, String> request) {
         String newPassword = request.get("password");
         if (newPassword == null || newPassword.length() < 6) {
@@ -98,7 +89,6 @@ public class StudentController {
     }
 
     @PutMapping("/change-password")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Map<String, String> changePassword(@RequestBody Map<String, String> request) {
         String oldPassword = request.get("oldPassword");
         String newPassword = request.get("newPassword");
@@ -113,14 +103,12 @@ public class StudentController {
 
     // USER xem thông tin phòng của mình
     @GetMapping("/my-room")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public StudentDetailDTO getMyRoom() {
         return studentService.getMyInfo();
     }
 
     // BAOVE xem sinh viên đang ở trong tòa của mình
     @GetMapping("/in-building")
-    @PreAuthorize("hasAnyRole('ADMIN', 'BAOVE')")
     public List<StudentSummaryDTO> getStudentsInBuilding() {
         List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
         return studentService.getStudentsInBuilding(buildingIds);
