@@ -50,77 +50,67 @@ INSERT INTO dbo.role VALUES
   ('PHUHUYNH', N'Phu huynh');
 
 INSERT INTO dbo.permission VALUES
-  ('STUDENT_VIEW','Xem sinh vien'),       ('STUDENT_CREATE','Tao sinh vien'),
-  ('STUDENT_UPDATE','Sua sinh vien'),     ('STUDENT_DELETE','Xoa sinh vien'),
-  ('ROOM_VIEW','Xem phong'),              ('ROOM_CREATE','Tao phong'),
-  ('ROOM_UPDATE','Sua phong'),            ('ROOM_DELETE','Xoa phong'),
+  ('STUDENT_VIEW','Xem sinh vien'),         ('STUDENT_CREATE','Tao sinh vien'),
+  ('STUDENT_UPDATE','Sua sinh vien'),       ('STUDENT_DELETE','Xoa sinh vien'),
+  ('ROOM_VIEW','Xem phong'),                ('ROOM_CREATE','Tao phong'),
+  ('ROOM_UPDATE','Sua phong'),              ('ROOM_DELETE','Xoa phong'),
   ('ROOM_TRANSFER','Chuyen phong'),
-  ('BUILDING_VIEW','Xem toa nha'),        ('BUILDING_MANAGE','Quan ly toa nha'),
-  ('CONTRACT_VIEW','Xem hop dong'),       ('CONTRACT_CREATE','Tao hop dong'),
-  ('CONTRACT_UPDATE','Sua hop dong'),     ('CONTRACT_DELETE','Xoa hop dong'),
-  ('CONTRACT_APPROVE','Duyet hop dong'),  ('CONTRACT_CANCEL','Huy hop dong'),
-  ('INVOICE_VIEW','Xem hoa don'),         ('INVOICE_CREATE','Tao hoa don'),
-  ('INVOICE_UPDATE','Sua hoa don'),       ('INVOICE_DELETE','Xoa hoa don'),
-  ('RECEIPT_VIEW','Xem phieu thu'),       ('RECEIPT_CREATE','Tao phieu thu'),
-  ('RECEIPT_DELETE','Xoa phieu thu'),     ('RECEIPT_PAY','Thanh toan'),
-  ('EQUIP_VIEW','Xem thiet bi'),          ('EQUIP_MANAGE','Quan ly thiet bi'),
-  ('EQUIP_STATUS_UPDATE','Cap nhat thiet bi'),
-  ('STAFF_VIEW','Xem nhan vien'),         ('STAFF_MANAGE','Quan ly nhan vien'),
-  ('FEEDBACK_VIEW_ALL','Xem tat ca PH'), ('FEEDBACK_VIEW_ASSIGNED','Xem PH duoc giao'),
-  ('FEEDBACK_STATUS_UPDATE','Cap nhat PH'),('FEEDBACK_ASSIGN','Phan cong PH'),
-  ('RAVAO_VIEW','Xem ra vao'),            ('RAVAO_CREATE','Ghi ra vao'),
-  ('RAVAO_DELETE','Xoa ra vao'),
-  ('PARENT_VIEW','Xem phu huynh'),        ('PARENT_MANAGE','Quan ly phu huynh'),
-  ('ACCOUNT_MANAGE','Quan ly tai khoan'), ('ACCOUNT_DISABLE','Vo hieu tai khoan'),
+  ('BUILDING_VIEW','Xem toa nha'),          ('BUILDING_MANAGE','Quan ly toa nha'),
+  ('CONTRACT_VIEW','Xem hop dong'),         ('CONTRACT_CREATE','Tao hop dong'),
+  ('CONTRACT_UPDATE','Sua hop dong'),       ('CONTRACT_DELETE','Xoa hop dong'),
+  ('CONTRACT_APPROVE','Duyet hop dong'),    ('CONTRACT_CANCEL','Huy hop dong'),
+  ('CONTRACT_REQUEST','Yeu cau hop dong'),
+  ('INVOICE_VIEW','Xem hoa don'),           ('INVOICE_CREATE','Tao hoa don'),
+  ('INVOICE_UPDATE','Sua hoa don'),         ('INVOICE_DELETE','Xoa hoa don'),
+  ('RECEIPT_VIEW','Xem phieu thu'),         ('RECEIPT_CREATE','Tao phieu thu'),
+  ('RECEIPT_DELETE','Xoa phieu thu'),       ('RECEIPT_PAY','Thanh toan phieu thu'),
   ('RECEIPT_CONFIRM','Xac nhan thanh toan'),
-  ('CONTRACT_REQUEST','Yeu cau hop dong');
+  ('EQUIP_VIEW','Xem thiet bi'),            ('EQUIP_MANAGE','Quan ly thiet bi'),
+  ('EQUIP_STATUS_UPDATE','Cap nhat thiet bi'),
+  ('STAFF_VIEW','Xem nhan vien'),           ('STAFF_MANAGE','Quan ly nhan vien'),
+  ('FEEDBACK_VIEW_ALL','Xem tat ca PH'),    ('FEEDBACK_VIEW_ASSIGNED','Xem PH duoc giao'),
+  ('FEEDBACK_MANAGE','Quan ly phan hoi'),   ('FEEDBACK_STATUS_UPDATE','Cap nhat trang thai PH'),
+  ('FEEDBACK_ASSIGN','Phan cong PH'),
+  ('RAVAO_VIEW','Xem ra vao'),              ('RAVAO_CREATE','Ghi ra vao'),
+  ('RAVAO_DELETE','Xoa ra vao'),
+  ('PARENT_VIEW','Xem phu huynh'),          ('PARENT_MANAGE','Quan ly phu huynh'),
+  ('ACCOUNT_MANAGE','Quan ly tai khoan'),   ('ACCOUNT_DISABLE','Vo hieu tai khoan');
 
+-- role_permission: dong bo voi RbacDataInitializer.java (nguon chinh khi app chay)
 INSERT INTO dbo.role_permission VALUES
--- ADMIN
-('ADMIN','STUDENT_VIEW'),('ADMIN','STUDENT_CREATE'),('ADMIN','STUDENT_UPDATE'),('ADMIN','STUDENT_DELETE'),
-('ADMIN','ROOM_VIEW'),('ADMIN','ROOM_CREATE'),('ADMIN','ROOM_UPDATE'),('ADMIN','ROOM_DELETE'),('ADMIN','ROOM_TRANSFER'),
-('ADMIN','BUILDING_VIEW'),('ADMIN','BUILDING_MANAGE'),
-('ADMIN','CONTRACT_VIEW'),('ADMIN','CONTRACT_CREATE'),('ADMIN','CONTRACT_UPDATE'),('ADMIN','CONTRACT_DELETE'),
-('ADMIN','CONTRACT_APPROVE'),('ADMIN','CONTRACT_CANCEL'),
-('ADMIN','INVOICE_VIEW'),('ADMIN','INVOICE_CREATE'),('ADMIN','INVOICE_UPDATE'),('ADMIN','INVOICE_DELETE'),
-('ADMIN','RECEIPT_VIEW'),('ADMIN','RECEIPT_CREATE'),('ADMIN','RECEIPT_DELETE'),('ADMIN','RECEIPT_PAY'),
-('ADMIN','EQUIP_VIEW'),('ADMIN','EQUIP_MANAGE'),('ADMIN','EQUIP_STATUS_UPDATE'),
-('ADMIN','STAFF_VIEW'),('ADMIN','STAFF_MANAGE'),
-('ADMIN','FEEDBACK_VIEW_ALL'),('ADMIN','FEEDBACK_STATUS_UPDATE'),('ADMIN','FEEDBACK_ASSIGN'),
-('ADMIN','RAVAO_VIEW'),('ADMIN','RAVAO_CREATE'),('ADMIN','RAVAO_DELETE'),
-('ADMIN','PARENT_VIEW'),('ADMIN','PARENT_MANAGE'),('ADMIN','ACCOUNT_MANAGE'),('ADMIN','ACCOUNT_DISABLE'),
-('ADMIN','RECEIPT_CONFIRM'),('ADMIN','CONTRACT_REQUEST'),
--- USER
-('USER','STUDENT_VIEW'),('USER','CONTRACT_VIEW'),('USER','CONTRACT_REQUEST'),
-('USER','RECEIPT_VIEW'),('USER','RECEIPT_PAY'),
-('USER','EQUIP_VIEW'),
-('USER','FEEDBACK_VIEW_ASSIGNED'),('USER','FEEDBACK_STATUS_UPDATE'),
--- QUANLY
-('QUANLY','STUDENT_VIEW'),
-('QUANLY','ROOM_VIEW'),('QUANLY','ROOM_CREATE'),('QUANLY','ROOM_UPDATE'),('QUANLY','ROOM_DELETE'),('QUANLY','ROOM_TRANSFER'),
-('QUANLY','BUILDING_VIEW'),
-('QUANLY','CONTRACT_VIEW'),('QUANLY','CONTRACT_APPROVE'),('QUANLY','CONTRACT_CANCEL'),
-('QUANLY','INVOICE_VIEW'),('QUANLY','RECEIPT_VIEW'),('QUANLY','RECEIPT_CONFIRM'),
-('QUANLY','STAFF_VIEW'),('QUANLY','STAFF_MANAGE'),
-('QUANLY','FEEDBACK_VIEW_ALL'),('QUANLY','FEEDBACK_STATUS_UPDATE'),
--- THUNGAN
-('THUNGAN','INVOICE_VIEW'),('THUNGAN','INVOICE_CREATE'),('THUNGAN','INVOICE_UPDATE'),('THUNGAN','INVOICE_DELETE'),
-('THUNGAN','RECEIPT_VIEW'),('THUNGAN','RECEIPT_CREATE'),('THUNGAN','RECEIPT_DELETE'),('THUNGAN','RECEIPT_PAY'),
-('THUNGAN','RECEIPT_CONFIRM'),
--- BAOVE
-('BAOVE','STUDENT_VIEW'),
-('BAOVE','RAVAO_VIEW'),('BAOVE','RAVAO_CREATE'),('BAOVE','RAVAO_DELETE'),
-('BAOVE','FEEDBACK_VIEW_ASSIGNED'),('BAOVE','FEEDBACK_STATUS_UPDATE'),
--- VESINH
-('VESINH','FEEDBACK_VIEW_ASSIGNED'),('VESINH','FEEDBACK_STATUS_UPDATE'),
--- BAODUONG
-('BAODUONG','EQUIP_VIEW'),('BAODUONG','EQUIP_STATUS_UPDATE'),
-('BAODUONG','FEEDBACK_VIEW_ASSIGNED'),('BAODUONG','FEEDBACK_STATUS_UPDATE'),
--- CSKH
-('CSKH','FEEDBACK_VIEW_ALL'),('CSKH','FEEDBACK_ASSIGN'),('CSKH','FEEDBACK_STATUS_UPDATE'),
--- PHUHUYNH
-('PHUHUYNH','STUDENT_VIEW'),('PHUHUYNH','CONTRACT_VIEW'),
-('PHUHUYNH','RECEIPT_VIEW'),('PHUHUYNH','PARENT_VIEW');
+-- ADMIN: toan quyen
+('ADMIN','BUILDING_MANAGE'),
+('ADMIN','STAFF_MANAGE'),
+('ADMIN','STUDENT_CREATE'),('ADMIN','STUDENT_DELETE'),('ADMIN','ACCOUNT_MANAGE'),
+('ADMIN','ROOM_CREATE'),('ADMIN','ROOM_UPDATE'),('ADMIN','ROOM_DELETE'),
+('ADMIN','CONTRACT_CREATE'),('ADMIN','CONTRACT_UPDATE'),('ADMIN','CONTRACT_DELETE'),
+('ADMIN','CONTRACT_REQUEST'),('ADMIN','CONTRACT_APPROVE'),('ADMIN','CONTRACT_CANCEL'),
+('ADMIN','INVOICE_CREATE'),('ADMIN','INVOICE_UPDATE'),('ADMIN','INVOICE_DELETE'),
+('ADMIN','RECEIPT_CREATE'),('ADMIN','RECEIPT_DELETE'),('ADMIN','RECEIPT_PAY'),('ADMIN','RECEIPT_CONFIRM'),
+('ADMIN','PARENT_MANAGE'),
+('ADMIN','FEEDBACK_MANAGE'),('ADMIN','FEEDBACK_ASSIGN'),('ADMIN','FEEDBACK_STATUS_UPDATE'),
+('ADMIN','RAVAO_CREATE'),('ADMIN','RAVAO_DELETE'),
+-- QUANLY: quan ly toa
+('QUANLY','BUILDING_MANAGE'),('QUANLY','STAFF_MANAGE'),
+('QUANLY','ROOM_CREATE'),('QUANLY','ROOM_UPDATE'),('QUANLY','ROOM_DELETE'),
+('QUANLY','CONTRACT_CREATE'),('QUANLY','CONTRACT_UPDATE'),('QUANLY','CONTRACT_DELETE'),
+('QUANLY','CONTRACT_APPROVE'),('QUANLY','CONTRACT_CANCEL'),
+('QUANLY','INVOICE_CREATE'),('QUANLY','INVOICE_UPDATE'),
+('QUANLY','RECEIPT_CONFIRM'),
+('QUANLY','FEEDBACK_MANAGE'),('QUANLY','FEEDBACK_ASSIGN'),('QUANLY','FEEDBACK_STATUS_UPDATE'),
+-- THUNGAN: thu tien
+('THUNGAN','INVOICE_CREATE'),('THUNGAN','INVOICE_UPDATE'),
+('THUNGAN','RECEIPT_CREATE'),('THUNGAN','RECEIPT_CONFIRM'),
+-- BAOVE: bao ve - ghi nhat ky ra vao + xu ly phan hoi an ninh
+('BAOVE','RAVAO_CREATE'),
+('BAOVE','FEEDBACK_STATUS_UPDATE'),
+-- VESINH, BAODUONG: xu ly phan hoi theo loai
+('VESINH','FEEDBACK_STATUS_UPDATE'),
+('BAODUONG','FEEDBACK_STATUS_UPDATE'),
+-- CSKH: phan cong va xu ly phan hoi
+('CSKH','FEEDBACK_STATUS_UPDATE'),('CSKH','FEEDBACK_ASSIGN'),
+-- USER (sinh vien)
+('USER','CONTRACT_REQUEST'),('USER','RECEIPT_PAY');
 GO
 
 -- ============================================================
