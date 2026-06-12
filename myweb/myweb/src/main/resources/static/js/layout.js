@@ -152,6 +152,7 @@ export const renderLayout = (title) => {
             .nav-icon {
                 font-size: 1.6rem;
                 line-height: 1;
+                transition: transform 0.3s ease;
             }
             
             /* ===== TOOLTIP HIỆN BÊN DƯỚI ICON ===== */
@@ -195,16 +196,29 @@ export const renderLayout = (title) => {
                 margin-top: 10px;
             }
             
-            /* Hiệu ứng hover cho icon */
-            .nav-link:hover { 
-                transform: translateY(-2px);
+            /* ===== HIỆU ỨNG SPOTLIGHT: hover icon nào nổi lên, các icon khác mờ đi ===== */
+            /* Khi rê chuột vào vùng nav, làm mờ + xám + thu nhỏ các icon KHÔNG được hover */
+            .sidebar nav:hover .nav-link:not(:hover) {
+                opacity: 0.3;
+                transform: scale(0.88);
+                filter: grayscale(70%);
             }
-            
+
+            /* Icon đang được hover: phóng to + nâng lên trên */
+            .nav-link:hover {
+                transform: translateY(-3px) scale(1.05);
+                z-index: 1000;
+            }
+
             .nav-link:hover .nav-icon-wrapper {
-                transform: scale(1.05);
-                box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+                transform: scale(1.28);
                 background: #ffffff;
-                border-color: #ddd;
+                border-color: #3498db;
+                box-shadow: 0 10px 26px rgba(52,152,219,0.4);
+            }
+
+            .nav-link:hover .nav-icon {
+                transform: scale(1.12);
             }
             
             .nav-link.active .nav-icon-wrapper {
@@ -322,30 +336,61 @@ const DARK_MODE_CSS = `
     body.dark-mode .sidebar { background: #232b38 !important; box-shadow: 2px 0 10px rgba(0,0,0,0.4) !important; }
     body.dark-mode .sidebar hr { border-top-color: #3a4556 !important; }
     body.dark-mode header { background: #232b38 !important; border-bottom-color: #3a4556 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important; }
-    body.dark-mode .nav-icon-wrapper { background: #2d3748 !important; border-color: #3a4556 !important; }
-    body.dark-mode .nav-link:hover .nav-icon-wrapper { background: #374357 !important; border-color: #4a5568 !important; }
+    body.dark-mode .nav-icon-wrapper { background: #323e50 !important; border-color: #45526b !important; box-shadow: 0 1px 4px rgba(0,0,0,0.4) !important; }
+    body.dark-mode .nav-link:hover .nav-icon-wrapper {
+        background: #3d4d63 !important;
+        border-color: #5dade2 !important;
+        box-shadow: 0 10px 28px rgba(93,173,226,0.55) !important;
+    }
+    body.dark-mode .nav-link.active .nav-icon-wrapper { background: #2980b9 !important; border-color: #5dade2 !important; }
 
-    /* ----- Card / bề mặt (class dùng chung các trang) ----- */
+    /* =========================================================
+       GENERIC: nhắm theo ELEMENT trong vùng nội dung -> phủ MỌI trang
+       (các trang dùng tên class bảng khác nhau: .ph-table/.hd-table/.nv-table...)
+       ========================================================= */
+
+    /* ----- Card / bề mặt / container (tên class chung các trang) ----- */
     body.dark-mode .stat-card,
     body.dark-mode .table-container,
     body.dark-mode .detail-panel,
-    body.dark-mode .modal-content {
+    body.dark-mode .modal-content,
+    body.dark-mode .modal-box,
+    body.dark-mode .filter-section,
+    body.dark-mode .filter-bar,
+    body.dark-mode .member-list-container {
         background: #2d3748 !important; color: #e2e8f0 !important;
         border-color: #3a4556 !important; box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
     }
 
-    /* Dashboard số liệu */
-    body.dark-mode .stat-number { color: #e2e8f0 !important; }
-    body.dark-mode .stat-label,
-    body.dark-mode .revenue-stat-label { color: #a0aec0 !important; }
+    /* ----- Bảng (generic - mọi <table> bất kể tên class) ----- */
+    /* ĐẢO MÀU so với light mode:
+       - Hàng tiêu đề: nền SÁNG + chữ TỐI
+       - Hàng dữ liệu: nền TỐI + chữ SÁNG */
+    body.dark-mode table { background: transparent !important; }
+    body.dark-mode thead tr,
+    body.dark-mode thead th { background: #eef2f7 !important; color: #1a202c !important; border-color: #cbd5e0 !important; }
+    body.dark-mode tbody tr { background: transparent !important; border-color: #3a4556 !important; }
+    body.dark-mode tbody tr td { color: #e2e8f0 !important; border-color: #3a4556 !important; }
+    body.dark-mode tbody tr:hover { background-color: #323c4d !important; }
+    body.dark-mode .pagination { background: #252d3a !important; border-color: #3a4556 !important; }
+    body.dark-mode .sortable:hover { background-color: #d6dee8 !important; }
 
-    /* ----- Bảng ----- */
-    body.dark-mode .ph-table thead tr,
-    body.dark-mode .pagination,
-    body.dark-mode .filter-bar { background: #252d3a !important; border-color: #3a4556 !important; }
-    body.dark-mode .ph-table tbody tr { border-bottom-color: #3a4556 !important; }
-    body.dark-mode .ph-table tbody tr:hover,
-    body.dark-mode .sortable:hover { background-color: #323c4d !important; }
+    /* ----- Tiêu đề / nhãn / chữ trong nội dung (generic) ----- */
+    body.dark-mode .main-content h1,
+    body.dark-mode .main-content h2,
+    body.dark-mode .main-content h3,
+    body.dark-mode .main-content h4,
+    body.dark-mode .main-content h5,
+    body.dark-mode .main-content label,
+    body.dark-mode .main-content p,
+    body.dark-mode .page-info,
+    body.dark-mode .filter-group label,
+    body.dark-mode .tab-btn { color: #e2e8f0 !important; }
+
+    /* Dashboard số liệu */
+    body.dark-mode .stat-number { color: #ffffff !important; }
+    body.dark-mode .stat-label { color: #f1f5f9 !important; }       /* tiêu đề card -> trắng */
+    body.dark-mode .revenue-stat-label { color: #cbd5e0 !important; } /* nhãn nhỏ -> sáng lên một xíu */
 
     /* ----- Ô nhập liệu ----- */
     body.dark-mode input,
@@ -359,16 +404,29 @@ const DARK_MODE_CSS = `
     body.dark-mode input::placeholder,
     body.dark-mode textarea::placeholder { color: #8a97a8 !important; }
 
-    /* ----- Nút sáng -> tối ----- */
+    /* ----- Nút trung tính sáng -> tối (giữ nguyên nút có màu: xanh/lục/đỏ/cam) ----- */
     body.dark-mode .btn-cancel,
     body.dark-mode .page-btn { background: #374357 !important; color: #e2e8f0 !important; border-color: #4a5568 !important; }
 
-    /* ----- Nhãn / chữ phụ ----- */
-    body.dark-mode .page-info,
-    body.dark-mode .filter-group label,
-    body.dark-mode .tab-btn { color: #cbd5e0 !important; }
+    /* ----- Viền phụ ----- */
     body.dark-mode .tab-bar { border-bottom-color: #3a4556 !important; }
     body.dark-mode .detail-info p { border-bottom-color: #3a4556 !important; }
+
+    /* ----- Trang Tài khoản nhân viên (.tk-*) dùng class riêng ----- */
+    body.dark-mode .tk-card {
+        background: #2d3748 !important; color: #e2e8f0 !important;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
+    }
+    body.dark-mode .tk-table td { color: #e2e8f0 !important; border-bottom-color: #3a4556 !important; }
+    body.dark-mode .tk-table tr:hover td { background: #323c4d !important; }
+    body.dark-mode .filter-bar label,
+    body.dark-mode .tk-card label { color: #e2e8f0 !important; }
+
+    /* Bắt thêm các màu chữ tối inline khác (xanh đậm tiêu đề, v.v.) */
+    body.dark-mode [style*="color:#2E5C8A"],
+    body.dark-mode [style*="color: #2E5C8A"],
+    body.dark-mode [style*="color: #2980b9"],
+    body.dark-mode [style*="color: #2c3e50"] { color: #f1f5f9 !important; }
 `;
 
 // Áp theme: thêm/bỏ class dark-mode trên body, cập nhật nhãn nút
