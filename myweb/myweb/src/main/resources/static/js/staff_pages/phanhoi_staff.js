@@ -32,7 +32,7 @@ async function loadData() {
             if (getRole() === "QUANLY") {
                 catEl.textContent = "Tất cả (tòa quản lý)";
             } else {
-                catEl.textContent = feedbacks.length ? feedbacks[0].category : "Loại của bạn";
+                catEl.textContent = "Được CSKH giao";
             }
         }
         render();

@@ -65,17 +65,6 @@ public class PhanHoiService {
         return "CSKH".equals(getCurrentRole());
     }
 
-    // Bản đồ vai trò nhân viên -> loại phản hồi họ phụ trách
-    private String categoryOfRole(String role) {
-        if (role == null) return null;
-        switch (role) {
-            case "BAOVE":    return "An ninh";
-            case "VESINH":   return "Vệ sinh";
-            case "BAODUONG": return "CSVC";
-            default:          return null;
-        }
-    }
-
     private String getCurrentUsername() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return "anonymous";
@@ -165,23 +154,18 @@ public class PhanHoiService {
                     .stream().map(this::toDTO).collect(Collectors.toList());
         }
 
-        // BAOVE/VESINH/BAODUONG: chỉ loại của mình
-        String category = categoryOfRole(role);
-        if (category == null) {
-            throw new AppException("Bạn không có quyền xem phản hồi");
-        }
-
-        // Lọc theo tòa nhà nếu xác định được
-        List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
-        if (!buildingIds.isEmpty()) {
+        // BAOVE/VESINH/BAODUONG: chỉ thấy phản hồi được CSKH giao đích danh cho mình
+        if ("BAOVE".equals(role) || "VESINH".equals(role) || "BAODUONG".equals(role)) {
+            NhanVien me = nhanVienService.getCurrentStaff();
+            if (me == null) {
+                return Collections.emptyList();
+            }
             return phanHoiRepository
-                    .findByCategoryAndStudent_Room_Building_BuildingIdInOrderByCreatedAtDesc(category, buildingIds)
+                    .findByAssignedStaff_StaffIdOrderByCreatedAtDesc(me.getStaffId())
                     .stream().map(this::toDTO).collect(Collectors.toList());
         }
 
-        // Fallback: không xác định được tòa → trả toàn bộ loại đó
-        return phanHoiRepository.findByCategoryOrderByCreatedAtDesc(category)
-                .stream().map(this::toDTO).collect(Collectors.toList());
+        throw new AppException("Bạn không có quyền xem phản hồi");
     }
 
     /**
