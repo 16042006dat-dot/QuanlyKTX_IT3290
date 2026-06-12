@@ -97,7 +97,10 @@ export const renderLayout = (title) => {
 
             <div class="main-content" style="flex: 1; background: #f4f7fc; display: flex; flex-direction: column;">
                 <header style="padding: 15px 40px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7;">
-                    <h3 style="margin:0; color: #34495e;">${title}</h3>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <h3 style="margin:0; color: #34495e;">${title}</h3>
+                        <button onclick="window.toggleDarkMode()" id="theme-toggle-btn" class="theme-toggle-btn" type="button">☀️ Light Mode</button>
+                    </div>
                     <div class="user-info" style="display: flex; align-items: center; gap: 15px;">
                         <span style="color: #7f8c8d;">Xin chào,</span>
                         <b style="color: #2980b9; background: #e1f0fa; padding: 5px 12px; border-radius: 20px;">${username}</b>
@@ -260,6 +263,125 @@ export const renderLayout = (title) => {
         `;
         document.head.appendChild(style);
     }
+
+    // ===== DARK MODE: inject stylesheet (1 lần) =====
+    if (!document.getElementById('dark-mode-styles')) {
+        const darkStyle = document.createElement('style');
+        darkStyle.id = 'dark-mode-styles';
+        darkStyle.innerHTML = DARK_MODE_CSS;
+        document.head.appendChild(darkStyle);
+    }
+
+    // Áp dụng theme đã lưu (body.innerHTML bị thay mỗi lần render nên phải set lại)
+    applyTheme(localStorage.getItem('theme') === 'dark');
+};
+
+// CSS dark mode - dùng !important + selector bắt cả inline-style để phủ toàn bộ trang
+const DARK_MODE_CSS = `
+    /* Nút chuyển theme */
+    .theme-toggle-btn {
+        background: #34495e; color: #fff; border: none; padding: 6px 14px;
+        border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 500;
+        display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s;
+    }
+    .theme-toggle-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+    body.dark-mode .theme-toggle-btn { background: #f0c674; color: #1a202c; }
+
+    /* Nền & chữ gốc */
+    body.dark-mode { background: #1a202c !important; color: #e2e8f0 !important; }
+
+    /* ----- Bắt inline-style chung (đặt TRƯỚC để rule cấu trúc ghi đè) ----- */
+    /* nền trắng / xám nhạt -> bề mặt tối */
+    body.dark-mode [style*="background: white"],
+    body.dark-mode [style*="background:white"],
+    body.dark-mode [style*="background: #fff"],
+    body.dark-mode [style*="background:#fff"],
+    body.dark-mode [style*="background: #f8f9fa"],
+    body.dark-mode [style*="background: #f6f9fc"],
+    body.dark-mode [style*="background: #f1f5f9"],
+    body.dark-mode [style*="background: #f5f7fa"],
+    body.dark-mode [style*="background:#f0f0f0"],
+    body.dark-mode [style*="background: #f0f0f0"],
+    body.dark-mode [style*="background: #eef2ff"] { background-color: #2d3748 !important; }
+    /* chữ tối -> chữ sáng */
+    body.dark-mode [style*="color: #1a1a2e"],
+    body.dark-mode [style*="color: #34495e"],
+    body.dark-mode [style*="color: #1e293b"],
+    body.dark-mode [style*="color: #2c3e50"],
+    body.dark-mode [style*="color: #1a202c"],
+    body.dark-mode [style*="color: #333"],
+    body.dark-mode [style*="color:#333"],
+    body.dark-mode [style*="color: #495057"],
+    body.dark-mode [style*="color: #6c7a91"],
+    body.dark-mode [style*="color: #7f8c8d"] { color: #e2e8f0 !important; }
+    /* badge username (xanh nhạt) -> xanh đậm */
+    body.dark-mode [style*="background: #e1f0fa"] { background-color: #2c3e50 !important; color: #7ec8f0 !important; }
+
+    /* ----- Cấu trúc layout ----- */
+    body.dark-mode .main-content { background: #1a202c !important; }
+    body.dark-mode .sidebar { background: #232b38 !important; box-shadow: 2px 0 10px rgba(0,0,0,0.4) !important; }
+    body.dark-mode .sidebar hr { border-top-color: #3a4556 !important; }
+    body.dark-mode header { background: #232b38 !important; border-bottom-color: #3a4556 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important; }
+    body.dark-mode .nav-icon-wrapper { background: #2d3748 !important; border-color: #3a4556 !important; }
+    body.dark-mode .nav-link:hover .nav-icon-wrapper { background: #374357 !important; border-color: #4a5568 !important; }
+
+    /* ----- Card / bề mặt (class dùng chung các trang) ----- */
+    body.dark-mode .stat-card,
+    body.dark-mode .table-container,
+    body.dark-mode .detail-panel,
+    body.dark-mode .modal-content {
+        background: #2d3748 !important; color: #e2e8f0 !important;
+        border-color: #3a4556 !important; box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
+    }
+
+    /* Dashboard số liệu */
+    body.dark-mode .stat-number { color: #e2e8f0 !important; }
+    body.dark-mode .stat-label,
+    body.dark-mode .revenue-stat-label { color: #a0aec0 !important; }
+
+    /* ----- Bảng ----- */
+    body.dark-mode .ph-table thead tr,
+    body.dark-mode .pagination,
+    body.dark-mode .filter-bar { background: #252d3a !important; border-color: #3a4556 !important; }
+    body.dark-mode .ph-table tbody tr { border-bottom-color: #3a4556 !important; }
+    body.dark-mode .ph-table tbody tr:hover,
+    body.dark-mode .sortable:hover { background-color: #323c4d !important; }
+
+    /* ----- Ô nhập liệu ----- */
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea,
+    body.dark-mode .input-field,
+    body.dark-mode .filter-group input,
+    body.dark-mode .filter-group select {
+        background: #1f2733 !important; color: #e2e8f0 !important; border-color: #3a4556 !important;
+    }
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder { color: #8a97a8 !important; }
+
+    /* ----- Nút sáng -> tối ----- */
+    body.dark-mode .btn-cancel,
+    body.dark-mode .page-btn { background: #374357 !important; color: #e2e8f0 !important; border-color: #4a5568 !important; }
+
+    /* ----- Nhãn / chữ phụ ----- */
+    body.dark-mode .page-info,
+    body.dark-mode .filter-group label,
+    body.dark-mode .tab-btn { color: #cbd5e0 !important; }
+    body.dark-mode .tab-bar { border-bottom-color: #3a4556 !important; }
+    body.dark-mode .detail-info p { border-bottom-color: #3a4556 !important; }
+`;
+
+// Áp theme: thêm/bỏ class dark-mode trên body, cập nhật nhãn nút
+function applyTheme(isDark) {
+    document.body.classList.toggle('dark-mode', isDark);
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) btn.textContent = isDark ? '🌙 Dark Mode' : '☀️ Light Mode';
+}
+
+window.toggleDarkMode = () => {
+    const isDark = !document.body.classList.contains('dark-mode');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    applyTheme(isDark);
 };
 
 export { checkAuth, logout, isAdmin, isThuNgan, isQuanLy, isCskh, isPhuHuynh, isBaove, isBaoDuong, getRole, getUsername };
