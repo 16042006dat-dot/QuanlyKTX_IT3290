@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -45,9 +46,64 @@ public class RbacDataInitializer implements CommandLineRunner {
     }
 
     private void seedPermissions() {
+        // Xóa dữ liệu cũ
         jdbc.execute("DELETE FROM dbo.role_permission");
 
-        List<Object[]> rows = Arrays.asList(
+        // Danh sách tất cả role_permission cần thêm
+        List<Object[]> allRows = getAllRolePermissions();
+        
+        // Danh sách chỉ chứa những cặp hợp lệ
+        List<Object[]> validRows = new ArrayList<>();
+        
+        log.info("🔍 Bắt đầu kiểm tra role và permission trong database...");
+        
+        // Kiểm tra từng cặp role_code và perm_code
+        for (Object[] row : allRows) {
+            String roleCode = (String) row[0];
+            String permCode = (String) row[1];
+            
+            // Kiểm tra role có tồn tại không
+            Integer roleCount = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM dbo.role WHERE role_code = ?", 
+                Integer.class, 
+                roleCode
+            );
+            
+            // Kiểm tra permission có tồn tại không
+            Integer permCount = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM dbo.permission WHERE perm_code = ?", 
+                Integer.class, 
+                permCode
+            );
+            
+            if (roleCount != null && roleCount > 0 && permCount != null && permCount > 0) {
+                validRows.add(row);
+                log.debug("✅ Hợp lệ: role={}, perm={}", roleCode, permCode);
+            } else {
+                log.warn("⚠️ Bỏ qua: role={}, perm={} (role tồn tại: {}, perm tồn tại: {})", 
+                         roleCode, permCode, roleCount, permCount);
+            }
+        }
+        
+        // Insert những cặp hợp lệ
+        if (!validRows.isEmpty()) {
+            String insertSql = "INSERT INTO dbo.role_permission(role_code, perm_code) VALUES (?,?)";
+            jdbc.batchUpdate(insertSql, validRows);
+            log.info("✅ Đã thêm {} role_permission vào database", validRows.size());
+        } else {
+            log.warn("⚠️ Không có role_permission hợp lệ nào được thêm!");
+        }
+        
+        // Hiển thị tổng kết
+        Integer totalCount = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM dbo.role_permission", 
+            Integer.class
+        );
+        log.info("📊 Tổng số role_permission hiện có trong database: {}", totalCount);
+    }
+
+    private List<Object[]> getAllRolePermissions() {
+        return Arrays.asList(
             // ADMIN: toàn quyền
             row("ADMIN", "BUILDING_MANAGE"),
             row("ADMIN", "STAFF_MANAGE"),
@@ -115,8 +171,6 @@ public class RbacDataInitializer implements CommandLineRunner {
             row("USER", "CONTRACT_REQUEST"),
             row("USER", "RECEIPT_PAY")
         );
-
-        jdbc.batchUpdate("INSERT INTO dbo.role_permission(role_code, perm_code) VALUES (?,?)", rows);
     }
 
     private Object[] row(String role, String perm) {
