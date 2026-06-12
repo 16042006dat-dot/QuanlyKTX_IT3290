@@ -2,8 +2,10 @@ package com.example.myweb.Exception;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import org.hibernate.StaleObjectStateException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -78,6 +80,15 @@ public class GlobalExceptionHandler {
         response.put("status", HttpStatus.FORBIDDEN.value());
         response.put("message", "Bạn không có quyền thực hiện thao tác này");
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+    }
+
+    // Bắt lỗi Hibernate StaleObjectState / Optimistic locking (entity ID đã set nhưng không tồn tại)
+    @ExceptionHandler({StaleObjectStateException.class, ObjectOptimisticLockingFailureException.class})
+    public ResponseEntity<Map<String, Object>> handleStaleObject(Exception ex) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", HttpStatus.CONFLICT.value());
+        response.put("message", "Dữ liệu đã bị thay đổi hoặc không tồn tại. Vui lòng thử lại.");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
     // Bắt tất cả các exception còn lại

@@ -134,8 +134,8 @@ function openModalAdd() {
     editId = null;
     document.getElementById("modalTitle").innerText = "Thêm phụ huynh mới";
     document.getElementById("phForm").reset();
-    document.getElementById("parentId").disabled = false;
-    document.getElementById("parentId").value = "";
+    document.getElementById("parentId").disabled = true;
+    document.getElementById("parentId").value = "(tự động)";
     document.getElementById("phPanel").style.display = "block";
     document.getElementById("detailPanel").style.display = "none";
 }
@@ -285,17 +285,12 @@ async function savePhuHuynh(e) {
     if (!isUserAdmin) return;
 
     const formData = {
-        parentId: document.getElementById("parentId").value ? Number(document.getElementById("parentId").value) : null,
         fullName: document.getElementById("fullName").value,
         address: document.getElementById("address").value,
         occupation: document.getElementById("occupation").value,
         phoneNumbers: document.getElementById("phoneNumbers").value.split(",").map(s => s.trim()).filter(s => s)
     };
 
-    if (!formData.parentId) {
-        showError("Vui lòng nhập mã phụ huynh");
-        return;
-    }
     if (!formData.fullName) {
         showError("Vui lòng nhập họ tên");
         return;

@@ -77,10 +77,6 @@ public class PhuHuynhService {
     public PhuHuynhDetailDTO create(PhuHuynhCreateDTO createDTO) {
         perm.require("PARENT_MANAGE");
 
-        if (phuHuynhRepository.existsById(createDTO.getParentId())) {
-            throw new AppException("Mã phụ huynh đã tồn tại");
-        }
-
         PhuHuynh ph = phuHuynhMapper.toEntity(createDTO);
         PhuHuynh saved = phuHuynhRepository.save(ph);
         return phuHuynhMapper.toDetailDTO(saved);
