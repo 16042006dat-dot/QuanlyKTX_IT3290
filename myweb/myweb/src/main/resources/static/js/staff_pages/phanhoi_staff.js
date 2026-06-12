@@ -1,6 +1,7 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
 import { checkAuth, renderLayout } from "../layout.js";
+import { getRole } from "../common/auth.js";
 
 let feedbacks = [];
 
@@ -27,7 +28,13 @@ async function loadData() {
         showLoading();
         feedbacks = await api.get("/phan-hoi/assigned") || [];
         const catEl = document.getElementById("myCategory");
-        if (catEl) catEl.textContent = feedbacks.length ? feedbacks[0].category : "Loại của bạn";
+        if (catEl) {
+            if (getRole() === "QUANLY") {
+                catEl.textContent = "Tất cả (tòa quản lý)";
+            } else {
+                catEl.textContent = feedbacks.length ? feedbacks[0].category : "Loại của bạn";
+            }
+        }
         render();
     } catch (err) {
         showError("Lỗi tải phản hồi: " + err.message);

@@ -19,6 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,7 +72,6 @@ public class PhanHoiService {
             case "BAOVE":    return "An ninh";
             case "VESINH":   return "Vệ sinh";
             case "BAODUONG": return "CSVC";
-            case "QUANLY":   return "Khác";
             default:          return null;
         }
     }
@@ -144,13 +144,29 @@ public class PhanHoiService {
 
     // Phản hồi mà người dùng hiện tại được phụ trách:
     // - Admin / CSKH: tất cả, không lọc tòa
-    // - Nhân viên (BAOVE/VESINH/BAODUONG/QUANLY): chỉ loại của mình + lọc theo tòa nhà
+    // - QUANLY: TẤT CẢ loại phản hồi của sinh viên trong tòa mình quản lý
+    // - Nhân viên (BAOVE/VESINH/BAODUONG): chỉ loại của mình + lọc theo tòa nhà
     public List<PhanHoiDTO> getAssigned() {
         if (isAdmin() || isCskh()) {
             return phanHoiRepository.findAllByOrderByCreatedAtDesc()
                     .stream().map(this::toDTO).collect(Collectors.toList());
         }
-        String category = categoryOfRole(getCurrentRole());
+
+        String role = getCurrentRole();
+
+        // QUANLY: xem mọi loại phản hồi của sinh viên trong tòa mình quản lý
+        if ("QUANLY".equals(role)) {
+            List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
+            if (buildingIds.isEmpty()) {
+                return Collections.emptyList();
+            }
+            return phanHoiRepository
+                    .findByStudent_Room_Building_BuildingIdInOrderByCreatedAtDesc(buildingIds)
+                    .stream().map(this::toDTO).collect(Collectors.toList());
+        }
+
+        // BAOVE/VESINH/BAODUONG: chỉ loại của mình
+        String category = categoryOfRole(role);
         if (category == null) {
             throw new AppException("Bạn không có quyền xem phản hồi");
         }
