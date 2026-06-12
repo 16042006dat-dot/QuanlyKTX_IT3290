@@ -96,6 +96,12 @@
 
             if (revenueChart) revenueChart.destroy();
 
+            // Màu chữ/lưới biểu đồ theo chế độ sáng/tối
+            const isDark = document.body.classList.contains('dark-mode');
+            const axisColor = isDark ? '#94a3b8' : '#666';
+            const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+            const legendColor = isDark ? '#cbd5e0' : '#333';
+
             revenueChart = new Chart(ctx, {
                 type: 'line',
                 data: {
@@ -128,15 +134,21 @@
                                 }
                             }
                         },
-                        legend: { position: 'top' }
+                        legend: { position: 'top', labels: { color: legendColor } }
                     },
                     scales: {
+                        x: {
+                            ticks: { color: axisColor },
+                            grid: { color: gridColor }
+                        },
                         y: {
                             ticks: {
+                                color: axisColor,
                                 callback: function(value) {
                                     return formatCurrency(value);
                                 }
-                            }
+                            },
+                            grid: { color: gridColor }
                         }
                     }
                 }
