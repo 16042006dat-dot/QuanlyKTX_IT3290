@@ -274,6 +274,33 @@ export const renderLayout = (title) => {
                 background: #3498db;
                 border-radius: 10px;
             }
+
+            /* ===== Combobox có tìm kiếm (searchable-select) ===== */
+            .ss-wrap { position: relative; display: inline-block; min-width: 180px; }
+            .ss-input {
+                width: 100%; box-sizing: border-box; padding: 7px 12px;
+                border: 1px solid #cbd5e0; border-radius: 8px; font-size: 13px;
+                background: #fff; cursor: pointer;
+            }
+            .ss-input:focus { outline: none; border-color: #4a6cf7; box-shadow: 0 0 0 3px rgba(74,108,247,0.12); }
+            .ss-panel {
+                position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 99999;
+                background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.12); max-height: 240px; overflow-y: auto; padding: 4px;
+            }
+            .ss-item {
+                padding: 8px 12px; border-radius: 7px; font-size: 13px; cursor: pointer; color: #1e293b;
+            }
+            .ss-item:hover { background: #eef2fb; }
+            .ss-item.ss-active { background: #4a6cf7; color: #fff; }
+            .ss-empty { padding: 10px 12px; font-size: 13px; color: #94a3b8; text-align: center; }
+
+            /* Dark mode */
+            body.dark-mode .ss-input { background: #1f2733; border-color: #3a4556; color: #e2e8f0; }
+            body.dark-mode .ss-panel { background: #2d3748; border-color: #3a4556; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+            body.dark-mode .ss-item { color: #e2e8f0; }
+            body.dark-mode .ss-item:hover { background: #374357; }
+            body.dark-mode .ss-item.ss-active { background: #4a6cf7; color: #fff; }
         `;
         document.head.appendChild(style);
     }

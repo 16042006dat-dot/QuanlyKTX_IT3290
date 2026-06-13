@@ -1,6 +1,7 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
 import { checkAuth, renderLayout, isAdmin, isQuanLy } from "../layout.js";
+import { makeSearchable } from "../common/searchable-select.js";
 
 const isUserAdmin = isAdmin();
 const isUserQuanLy = isQuanLy();
@@ -222,6 +223,12 @@ async function loadSelectOptions(selectedUserId = null, selectedRoomId = null, c
         if (selectedUserId && !currentUser) userSelect.value = selectedUserId;
         if (selectedRoomId && !currentRoomData) roomSelect.value = selectedRoomId;
 
+        // Combobox có tìm kiếm cho ô chọn sinh viên + phòng
+        makeSearchable(userSelect, { placeholder: "-- Tìm / chọn sinh viên --" });
+        makeSearchable(roomSelect, { placeholder: "-- Tìm / chọn phòng --" });
+        if (userSelect._ssRefresh) userSelect._ssRefresh();
+        if (roomSelect._ssRefresh) roomSelect._ssRefresh();
+
     } catch (err) {
         console.error("Lỗi load options:", err);
     }
@@ -308,8 +315,9 @@ async function loadData() {
             row.querySelector(".hd-startdate").textContent = hd.startDate || '';
             row.querySelector(".hd-enddate").textContent = hd.endDate || '';
             row.querySelector(".hd-deposit").textContent = (hd.deposit || 0).toLocaleString('vi-VN') + ' VNĐ';
-            const isActive = hd.status === 'ACTIVE' || hd.status === 'Hiệu lực';
-            row.querySelector(".hd-status").innerHTML = `<span style="background:${isActive ? '#28a745' : '#ffc107'}; color:white; padding:4px 8px; border-radius:4px">${escapeHtml(hd.status || 'Chưa rõ')}</span>`;
+            const isActive = hd.status === 'ACTIVE' || hd.status === 'Hiệu lực' || hd.status === 'Đã duyệt';
+            const statusText = isActive ? 'Hiệu lực' : (hd.status || 'Chưa rõ');
+            row.querySelector(".hd-status").innerHTML = `<span style="background:${isActive ? '#28a745' : '#ffc107'}; color:white; padding:4px 8px; border-radius:4px">${escapeHtml(statusText)}</span>`;
 
             const btnEdit = row.querySelector(".btn-edit-hd");
             const btnDelete = row.querySelector(".btn-delete-hd");

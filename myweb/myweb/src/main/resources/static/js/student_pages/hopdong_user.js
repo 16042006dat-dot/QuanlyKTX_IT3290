@@ -1,6 +1,7 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
 import { checkAuth, renderLayout } from "../layout.js";
+import { makeSearchable } from "../common/searchable-select.js";
 
 async function init() {
     const template = document.getElementById("hopdong-user-template");
@@ -67,6 +68,7 @@ async function loadRoomOptions() {
         if (!sel) return;
         sel.innerHTML = '<option value="">-- Chọn phòng --</option>' +
             rooms.map(r => `<option value="${r.roomId}">${e(r.roomName)} (ID: ${r.roomId}) - ${r.currentStudentCount || 0}/${r.capacity || 0} người</option>`).join('');
+        makeSearchable(sel, { placeholder: "-- Tìm / chọn phòng --" });
     } catch (err) {
         console.error("Lỗi load phòng:", err);
     }
@@ -115,11 +117,14 @@ function render(contracts) {
         tbody.innerHTML = `<tr><td colspan="6" class="hd-empty">Bạn chưa có hợp đồng nào.</td></tr>`;
         return;
     }
+    const isActive = status => status === "Đã duyệt" || status === "Đang hiệu lực"
+        || status === "Hiệu lực" || status === "ACTIVE";
     const badgeClass = status => {
-        if (status === "Đã duyệt" || status === "Đang hiệu lực") return "badge-active";
+        if (isActive(status)) return "badge-active";
         if (status === "Đã hủy") return "badge-cancelled";
         return "badge-pending";
     };
+    const statusLabel = status => isActive(status) ? "Hiệu lực" : status;
     tbody.innerHTML = contracts.map(c => `
         <tr>
             <td>${c.contractId}</td>
@@ -127,7 +132,7 @@ function render(contracts) {
             <td>${c.startDate || "—"}</td>
             <td>${c.endDate || "—"}</td>
             <td>${c.deposit != null ? Number(c.deposit).toLocaleString("vi-VN") + " ₫" : "—"}</td>
-            <td><span class="badge ${badgeClass(c.status)}">${e(c.status)}</span></td>
+            <td><span class="badge ${badgeClass(c.status)}">${e(statusLabel(c.status))}</span></td>
         </tr>
     `).join("");
 }
