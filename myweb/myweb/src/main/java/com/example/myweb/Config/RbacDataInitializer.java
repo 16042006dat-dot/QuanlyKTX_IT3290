@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -35,8 +34,11 @@ public class RbacDataInitializer implements CommandLineRunner {
     }
 
     private void createRolePermissionTable() {
+        // Bảng cũ (tạo bởi sql_part2.sql) có KHÓA NGOẠI tới permission/role -> insert
+        // perm_code chưa có trong bảng permission sẽ vi phạm FK và crash app.
+        // Vì PermissionService chỉ cần role_permission, ta tạo lại bảng KHÔNG có FK.
+        jdbc.execute("IF OBJECT_ID('dbo.role_permission','U') IS NOT NULL DROP TABLE dbo.role_permission");
         jdbc.execute(
-            "IF OBJECT_ID('dbo.role_permission','U') IS NULL " +
             "CREATE TABLE dbo.role_permission (" +
             "  role_code NVARCHAR(50) NOT NULL," +
             "  perm_code NVARCHAR(100) NOT NULL," +
@@ -46,60 +48,17 @@ public class RbacDataInitializer implements CommandLineRunner {
     }
 
     private void seedPermissions() {
-        // Xóa dữ liệu cũ
+        // Xóa dữ liệu cũ rồi nạp lại toàn bộ.
+        // Bảng role_permission KHÔNG có khóa ngoại tới permission/role, và PermissionService
+        // chỉ truy vấn role_permission (join account.role) -> insert thẳng, không cần validate
+        // theo bảng permission/role (tránh việc thiếu perm_code làm rớt quyền như CONTRACT_REQUEST).
         jdbc.execute("DELETE FROM dbo.role_permission");
 
-        // Danh sách tất cả role_permission cần thêm
-        List<Object[]> allRows = getAllRolePermissions();
-        
-        // Danh sách chỉ chứa những cặp hợp lệ
-        List<Object[]> validRows = new ArrayList<>();
-        
-        log.info("🔍 Bắt đầu kiểm tra role và permission trong database...");
-        
-        // Kiểm tra từng cặp role_code và perm_code
-        for (Object[] row : allRows) {
-            String roleCode = (String) row[0];
-            String permCode = (String) row[1];
-            
-            // Kiểm tra role có tồn tại không
-            Integer roleCount = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM dbo.role WHERE role_code = ?", 
-                Integer.class, 
-                roleCode
-            );
-            
-            // Kiểm tra permission có tồn tại không
-            Integer permCount = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM dbo.permission WHERE perm_code = ?", 
-                Integer.class, 
-                permCode
-            );
-            
-            if (roleCount != null && roleCount > 0 && permCount != null && permCount > 0) {
-                validRows.add(row);
-                log.debug("✅ Hợp lệ: role={}, perm={}", roleCode, permCode);
-            } else {
-                log.warn("⚠️ Bỏ qua: role={}, perm={} (role tồn tại: {}, perm tồn tại: {})", 
-                         roleCode, permCode, roleCount, permCount);
-            }
-        }
-        
-        // Insert những cặp hợp lệ
-        if (!validRows.isEmpty()) {
-            String insertSql = "INSERT INTO dbo.role_permission(role_code, perm_code) VALUES (?,?)";
-            jdbc.batchUpdate(insertSql, validRows);
-            log.info("✅ Đã thêm {} role_permission vào database", validRows.size());
-        } else {
-            log.warn("⚠️ Không có role_permission hợp lệ nào được thêm!");
-        }
-        
-        // Hiển thị tổng kết
-        Integer totalCount = jdbc.queryForObject(
-            "SELECT COUNT(*) FROM dbo.role_permission", 
-            Integer.class
-        );
-        log.info("📊 Tổng số role_permission hiện có trong database: {}", totalCount);
+        List<Object[]> rows = getAllRolePermissions();
+        jdbc.batchUpdate(
+            "INSERT INTO dbo.role_permission(role_code, perm_code) VALUES (?,?)", rows);
+
+        log.info("✅ RBAC: đã nạp {} cặp role_permission.", rows.size());
     }
 
     private List<Object[]> getAllRolePermissions() {
