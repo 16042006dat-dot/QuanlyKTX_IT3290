@@ -20,60 +20,141 @@
     padding-bottom: 10px;
 }
 
-/* Info Card */
-.info-card {
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+/* ===== Panel dạng thẻ ===== */
+.detail-panel {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 6px 26px rgba(0, 0, 0, 0.07);
     overflow: hidden;
 }
 
-.info-card-header {
-    background: linear-gradient(135deg, #3498db, #2980b9);
-    color: white;
-    padding: 20px;
-    text-align: center;
-}
-
-.info-card-header h3 {
-    margin: 0;
-    font-size: 22px;
-}
-
-.info-card-body {
-    padding: 24px;
-}
-
-/* Info rows */
-.info-row {
+.detail-header {
     display: flex;
-    padding: 12px 0;
-    border-bottom: 1px solid #ecf0f1;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid #eef2f6;
 }
 
-.info-row:last-child {
-    border-bottom: none;
-}
-
-.info-label {
-    width: 140px;
-    font-weight: 600;
+.detail-header h3 {
+    margin: 0;
     color: #2c3e50;
+    font-size: 18px;
 }
 
-.info-value {
-    flex: 1;
-    color: #555;
+/* ===== Hero hồ sơ ===== */
+.profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 30px 28px;
+    background: linear-gradient(135deg, #4a6cf7 0%, #7a5cff 100%);
+    color: #fff;
 }
 
-/* Action Buttons */
-.action-buttons {
+.profile-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    border: 3px solid rgba(255, 255, 255, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    font-weight: 700;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.profile-name {
+    margin: 0 0 12px;
+    font-size: 25px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.profile-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.profile-chip {
+    background: rgba(255, 255, 255, 0.22);
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+}
+
+.profile-chip.chip-room { background: rgba(46, 204, 113, 0.95); }
+.profile-chip.chip-muted { background: rgba(0, 0, 0, 0.22); }
+
+/* ===== Lưới thông tin ===== */
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: 22px 22px 26px;
+}
+
+.profile-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    transition: background 0.2s ease;
+}
+
+.profile-item:hover { background: #f4f8fd; }
+.profile-item.full { grid-column: 1 / -1; }
+
+.pi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #eef3fb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.pi-text { min-width: 0; }
+
+.pi-label {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.pi-value {
+    font-size: 15px;
+    color: #1e293b;
+    font-weight: 600;
+    margin-top: 2px;
+    word-break: break-word;
+}
+
+/* ===== Hàng nút thao tác ===== */
+.detail-actions {
     display: flex;
     gap: 15px;
-    margin-top: 25px;
-    padding-top: 20px;
-    border-top: 1px solid #ecf0f1;
+    padding: 0 24px 26px;
 }
+
+/* ===== Dark mode cho hồ sơ ===== */
+body.dark-mode .pi-icon { background: #3a4658; }
+body.dark-mode .pi-value { color: #e2e8f0 !important; }
+body.dark-mode .pi-label { color: #94a3b8 !important; }
+body.dark-mode .profile-item:hover { background: #323c4d; }
+body.dark-mode .detail-header { border-bottom-color: #3a4556; }
 
 .btn-edit-info {
     flex: 1;

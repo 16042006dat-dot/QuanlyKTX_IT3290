@@ -49,17 +49,45 @@ async function loadMyInfo() {
 }
 
 function renderInfo() {
+    const s = currentStudent;
+
+    // Lấy chữ cái đầu của 2 từ cuối trong họ tên làm avatar
+    const initials = (s.fullName || '?').trim().split(/\s+/).slice(-2)
+        .map(w => w[0] || '').join('').toUpperCase() || '👤';
+
+    const item = (icon, label, value, full) => `
+        <div class="profile-item${full ? ' full' : ''}">
+            <span class="pi-icon">${icon}</span>
+            <div class="pi-text">
+                <div class="pi-label">${label}</div>
+                <div class="pi-value">${value}</div>
+            </div>
+        </div>`;
+
+    const roomChip = s.roomId
+        ? `<span class="profile-chip chip-room">🏠 Phòng ${escapeHtml(s.roomId)}</span>`
+        : `<span class="profile-chip chip-muted">🏠 Chưa xếp phòng</span>`;
+
     const infoContent = document.getElementById("infoContent");
     infoContent.innerHTML = `
-        <p><strong>Mã số sinh viên:</strong> ${escapeHtml(currentStudent.studentId)}</p>
-        <p><strong>Họ tên:</strong> ${escapeHtml(currentStudent.fullName)}</p>
-        <p><strong>Lớp:</strong> ${escapeHtml(currentStudent.className)}</p>
-        <p><strong>Ngày sinh:</strong> ${currentStudent.birthDate || 'N/A'}</p>
-        <p><strong>Giới tính:</strong> ${escapeHtml(currentStudent.gender || 'N/A')}</p>
-        <p><strong>Địa chỉ:</strong> ${escapeHtml(currentStudent.address || 'N/A')}</p>
-        <p><strong>Số điện thoại:</strong> ${escapeHtml(currentStudent.phone || 'N/A')}</p>
-        <p><strong>Email:</strong> ${escapeHtml(currentStudent.email || 'N/A')}</p>
-        <p><strong>Phòng:</strong> ${currentStudent.roomId ? escapeHtml(currentStudent.roomId) : 'Chưa xếp'}</p>
+        <div class="profile-hero">
+            <div class="profile-avatar">${escapeHtml(initials)}</div>
+            <div class="profile-hero-info">
+                <h2 class="profile-name">${escapeHtml(s.fullName || '')}</h2>
+                <div class="profile-chips">
+                    <span class="profile-chip">🆔 ${escapeHtml(s.studentId || '')}</span>
+                    <span class="profile-chip">🎓 ${escapeHtml(s.className || 'N/A')}</span>
+                    ${roomChip}
+                </div>
+            </div>
+        </div>
+        <div class="profile-grid">
+            ${item('🎂', 'Ngày sinh', s.birthDate || 'N/A')}
+            ${item('⚧️', 'Giới tính', escapeHtml(s.gender || 'N/A'))}
+            ${item('📱', 'Số điện thoại', escapeHtml(s.phone || 'N/A'))}
+            ${item('✉️', 'Email', escapeHtml(s.email || 'N/A'))}
+            ${item('📍', 'Địa chỉ', escapeHtml(s.address || 'N/A'), true)}
+        </div>
     `;
 
     document.getElementById("editName").value = currentStudent.fullName || "";
