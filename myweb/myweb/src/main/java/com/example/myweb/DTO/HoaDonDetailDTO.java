@@ -6,11 +6,11 @@ import java.util.List;
 
 @Data
 public class HoaDonDetailDTO {
-    private Integer maHoaDon;
-    private LocalDate ngayLap;
-    private String trangThaiHoaDon;
-    private Double soNuoc;
-    private Double soDien;
+    private Integer invoiceId;
+    private LocalDate issueDate;
+    private String status;
+    private Double waterUsage;
+    private Double electricityUsage;
     private RoomSummaryDTO room;
-    private List<PhieuThuSummaryDTO> phieuThus;
+    private List<PhieuThuSummaryDTO> receipts;
 }

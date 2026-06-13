@@ -9,6 +9,6 @@ import java.util.List;
 
 @Repository
 public interface RoomRepository extends JpaRepository<Room, Integer>, JpaSpecificationExecutor<Room> {
-    @Query("SELECT r FROM Room r WHERE SIZE(r.students) < r.sucChua")
+    @Query("SELECT r FROM Room r WHERE SIZE(r.students) < r.capacity")
     List<Room> findAvailableRooms();
 }

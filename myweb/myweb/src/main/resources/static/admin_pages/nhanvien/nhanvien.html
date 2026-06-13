@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Nhân viên</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="nhanvien.css">
+</head>
+<body>
+    <template id="nhanvien-template">
+        <div class="nhanvien-container">
+            <div class="header-flex">
+                <h2>👥 Quản lý Nhân viên</h2>
+                <button id="btnOpenAdd" class="btn-primary">➕ Thêm nhân viên</button>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>🔍 Mã NV:</label>
+                    <input type="number" id="searchStaffId" placeholder="Nhập mã nhân viên">
+                </div>
+                <div class="filter-group">
+                    <label>🔍 Họ tên:</label>
+                    <input type="text" id="searchName" placeholder="Nhập họ tên">
+                </div>
+                <div class="filter-group">
+                    <label>📌 Chức vụ:</label>
+                    <select id="filterPosition">
+                        <option value="">-- Tất cả --</option>
+                        <option value="Quản lý">Quản lý</option>
+                        <option value="Bảo vệ">Bảo vệ</option>
+                        <option value="Vệ sinh">Vệ sinh</option>
+                        <option value="Bảo dưỡng">Bảo dưỡng</option>
+                        <option value="Thu ngân">Thu ngân</option>
+                        <option value="Chăm sóc KH">Chăm sóc KH</option>
+                    </select>
+                </div>
+                <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+                <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
+            </div>
+
+            <div class="table-container">
+                <table class="nv-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="staffId">Mã NV</th>
+                            <th class="sortable" data-sort="fullName">Họ tên</th>
+                            <th class="sortable" data-sort="position">Chức vụ</th>
+                            <th>Số NV cấp dưới</th>
+                            <th>Số tòa quản lý</th>
+                            <th style="text-align:center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nhanvien-list-body">
+                        <tr><td colspan="6" style="text-align:center; padding:20px">Đang tải dữ liệu......</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button id="btnPrevPage" class="page-btn">◀️</button>
+                <span id="pageInfo" class="page-info">Trang 1</span>
+                <button id="btnNextPage" class="page-btn">▶️</button>
+            </div>
+        </div>
+
+        <div id="nhanvienPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="panelTitle">➕ Thêm nhân viên mới</h3>
+                <button id="btnClosePanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <form id="nhanvienForm" class="edit-form">
+                <div class="form-group"><label>Họ tên</label><input type="text" id="fullName" required></div>
+                <div class="form-group"><label>Chức vụ</label>
+                    <select id="position" required>
+                        <option value="Quản lý">Quản lý</option>
+                        <option value="Bảo vệ">Bảo vệ</option>
+                        <option value="Vệ sinh">Vệ sinh</option>
+                        <option value="Bảo dưỡng">Bảo dưỡng</option>
+                        <option value="Thu ngân">Thu ngân</option>
+                        <option value="Chăm sóc KH">Chăm sóc KH</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Cấp trên</label>
+                    <select id="supervisorId">
+                        <option value="">-- Chọn cấp trên (không bắt buộc) --</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Số điện thoại (cách nhau dấu phẩy)</label><input type="text" id="phoneNumbers" placeholder="0123456789, 0987654321"></div>
+                <div id="accountSection">
+                    <hr style="margin: 12px 0; border-color:#ecf0f1">
+                    <p style="color:#7f8c8d; font-size:13px; margin-bottom:8px">🔑 Tạo tài khoản đăng nhập (không bắt buộc)</p>
+                    <div class="form-group"><label>Tên đăng nhập</label><input type="text" id="newUsername" placeholder="Để trống nếu chưa cần tạo tài khoản"></div>
+                    <div class="form-group"><label>Mật khẩu (≥ 6 ký tự)</label><input type="password" id="newPassword" placeholder="Để trống nếu chưa cần tạo tài khoản"></div>
+                    <small style="color:#95a5a6; display:block; margin-top:-6px; margin-bottom:8px">Quyền tự suy ra từ chức vụ. Chỉ Quản lý / Bảo vệ / Vệ sinh / Bảo dưỡng / Thu ngân mới tạo được tài khoản.</small>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancelPanel" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Lưu</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="detailPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="detailPanelTitle">📋 Chi tiết nhân viên</h3>
+                <button id="btnCloseDetailPanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+
+        <template id="nhanvien-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b class="nv-staffid"></b></td>
+                <td style="padding:12px" class="nv-fullname"></td>
+                <td style="padding:12px" class="nv-position"></td>
+                <td style="padding:12px" class="nv-subordinatecount"></td>
+                <td style="padding:12px" class="nv-buildingcount"></td>
+                <td class="action-buttons">
+                    <button class="btn-view-nv btn-view">👁️ Chi tiết</button>
+                    <button class="btn-edit-nv btn-edit" style="display:none">✏️ Sửa</button>
+                    <button class="btn-delete-nv btn-delete" style="display:none">🗑️ Xóa</button>
+                </td>
+             </tr>
+        </template>
+
+        <template id="detailContentTemplate">
+            <div class="detail-info">
+                <p><strong>Mã nhân viên:</strong> <span class="detail-staffid"></span></p>
+                <p><strong>Họ tên:</strong> <span class="detail-fullname"></span></p>
+                <p><strong>Chức vụ:</strong> <span class="detail-position"></span></p>
+                <p><strong>Cấp trên:</strong> <span class="detail-supervisor"></span></p>
+                <p><strong>Số điện thoại:</strong> <span class="detail-phones"></span></p>
+                <p><strong>Số nhân viên cấp dưới:</strong> <span class="detail-subordinatecount"></span></p>
+                <p><strong>Số tòa nhà quản lý:</strong> <span class="detail-buildingcount"></span></p>
+            </div>
+            <div class="subordinate-list">
+                <h4>📋 Nhân viên cấp dưới</h4>
+                <div class="subordinate-list-content"></div>
+            </div>
+            <div class="building-list">
+                <h4>🏢 Tòa nhà quản lý</h4>
+                <div class="building-list-content"></div>
+            </div>
+            <div class="action-section">
+                <h4>➕ Thêm cấp dưới</h4>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <select id="selectSubordinate" style="flex:1; padding: 6px;">
+                        <option value="">-- Chọn nhân viên chưa có cấp trên --</option>
+                    </select>
+                    <button id="btnAddSubordinate" class="btn-add">Thêm</button>
+                </div>
+                <h4>🏢 Thêm tòa nhà quản lý</h4>
+                <div style="display: flex; gap: 10px;">
+                    <select id="selectBuilding" style="flex:1; padding: 6px;">
+                        <option value="">-- Chọn tòa nhà chưa có quản lý --</option>
+                    </select>
+                    <button id="btnAddBuilding" class="btn-add">Thêm</button>
+                </div>
+                <h4 style="margin-top:15px">📍 Tòa nhà trực thuộc (Bảo vệ / Vệ sinh / Bảo dưỡng / Thu ngân)</h4>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <span id="assignedBuildingLabel" style="flex:1; padding:6px; background:#f8f9fa; border-radius:4px; color:#555;">Chưa gắn tòa</span>
+                    <select id="selectAssignedBuilding" style="flex:1; padding: 6px;">
+                        <option value="">-- Chọn tòa nhà --</option>
+                    </select>
+                    <button id="btnSetBuilding" class="btn-add">Gắn</button>
+                    <button id="btnRemoveBuilding" class="btn-remove" style="padding:6px 10px;">Bỏ gắn</button>
+                </div>
+                <h4 style="margin-top:15px">🔑 Tạo tài khoản đăng nhập</h4>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <input id="accUsername" placeholder="Tên đăng nhập" style="flex:1; padding: 6px;">
+                    <input id="accPassword" type="password" placeholder="Mật khẩu (≥ 6 ký tự)" style="flex:1; padding: 6px;">
+                    <button id="btnCreateAccount" class="btn-add">Tạo tài khoản</button>
+                </div>
+                <small style="color:#95a5a6; display:block; margin-top:6px;">
+                    Quyền đăng nhập tự suy ra từ chức vụ. Chỉ Quản lý / Bảo vệ / Vệ sinh / Bảo dưỡng / Thu ngân mới tạo được tài khoản.
+                </small>
+            </div>
+        </template>
+
+        <template id="subordinate-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:6px" class="sub-staffid"></td>
+                <td style="padding:6px" class="sub-fullname"></td>
+                <td style="padding:6px" class="sub-position"></td>
+                <td style="text-align:center">
+                    <button class="btn-remove-subordinate btn-remove" data-id="">❌</button>
+                </td>
+             </tr>
+        </template>
+
+        <template id="building-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:6px" class="bld-buildingid"></td>
+                <td style="padding:6px" class="bld-buildingname"></td>
+                <td style="text-align:center">
+                    <button class="btn-remove-building btn-remove" data-id="">❌</button>
+                </td>
+             </tr>
+        </template>
+    </template>
+
+    <script type="module" src="../../js/admin_pages/nhanvien.js"></script>
+</body>
+</html>

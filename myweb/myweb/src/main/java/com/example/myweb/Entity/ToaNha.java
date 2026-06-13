@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,23 +13,29 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "toa_nha")
+@Table(name = "building")
 public class ToaNha {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer maToa;
+    @Column(name = "building_id")
+    private Integer buildingId;
 
-    private String tenToa;
-    private Integer soTang;
+    @Column(name = "building_name", nullable = false)
+    private String buildingName;
 
-    @Column(name = "ngay_bd")
-    private LocalDate ngayBD;
+    @Column(name = "floor_count")
+    private Integer floorCount;
 
-    @ManyToOne
-    @JoinColumn(name = "ma_nv")
-    private NhanVien quanLy;
+    @Column(name = "start_date")
+    private LocalDate startDate;
 
-    @OneToMany(mappedBy = "toaNha", cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_id")
+    @JsonIgnore
+    private NhanVien manager;
+
+    @OneToMany(mappedBy = "building", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<Room> rooms = new ArrayList<>();
 }

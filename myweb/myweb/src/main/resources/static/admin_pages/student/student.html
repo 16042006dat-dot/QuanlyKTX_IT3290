@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Sinh viên</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="student.css">
+</head>
+<body>
+    <template id="student-template">
+        <div class="page-header">
+            <div class="header-top">
+                <h1>📚 Quản lý Sinh viên</h1>
+                <button id="btnOpenAdd" class="btn-primary">➕ Thêm Sinh viên</button>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>🔢 MSSV:</label>
+                        <input type="text" id="searchStudentId" placeholder="Nhập MSSV...">
+                    </div>
+                    <div class="filter-group">
+                        <label>🔍 Tên:</label>
+                        <input type="text" id="searchName" placeholder="Nhập tên...">
+                    </div>
+                    <div class="filter-group">
+                        <label>🏠 Phòng:</label>
+                        <input type="number" id="searchRoomId" placeholder="Mã phòng">
+                    </div>
+                    <div class="filter-group">
+                        <label>📚 Lớp:</label>
+                        <input type="text" id="searchClass" placeholder="Nhập lớp...">
+                    </div>
+                </div>
+                <div class="filter-row actions">
+                    <button id="btnSearch" class="btn-search">🔍 Tìm kiếm</button>
+                    <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="studentId">MSSV</th>
+                        <th class="sortable" data-sort="fullName">Tên</th>
+                        <th>Lớp</th>
+                        <th>Phòng</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="student-list-body">
+                    <tr><td colspan="5" style="text-align:center; padding:20px">Đang tải...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <button id="btnPrevPage" class="page-btn">◀️</button>
+            <span id="pageInfo" class="page-info">Trang 1</span>
+            <button id="btnNextPage" class="page-btn">▶️</button>
+        </div>
+
+        <div id="addPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3>➕ Thêm sinh viên mới</h3>
+                <button id="btnCloseAddPanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <form id="addStudentForm" class="edit-form">
+                <div class="form-group"><label>Mã số sinh viên </label><input type="text" id="addStudentId" required></div>
+                <div class="form-group"><label>Họ tên </label><input type="text" id="addName" required></div>
+                <div class="form-group"><label>Lớp </label><input type="text" id="addClassName" required></div>
+                <div class="form-group"><label>Ngày sinh</label><input type="date" id="addBirthDate"></div>
+                <div class="form-group"><label>Giới tính</label>
+                    <select id="addGender"><option value="">-- Chọn --</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select>
+                </div>
+                <div class="form-group"><label>Địa chỉ</label><textarea id="addAddress" rows="2"></textarea></div>
+                <div class="form-group"><label>Số điện thoại</label><input type="tel" id="addPhone" placeholder="0123456789"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="addEmail" placeholder="user@gmail.com"></div>
+                <div class="form-group">
+                    <label>Mật khẩu (để trống = 123456)</label>
+                    <input type="password" id="addPassword" placeholder="Nhập mật khẩu (tùy chọn)">
+                    <small>Nếu để trống, mật khẩu mặc định là 123456</small>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancelAdd" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Thêm sinh viên</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="detailPanel" class="detail-panel" style="display: none;"></div>
+
+        <template id="student-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b class="student-id"></b></td>
+                <td style="padding:12px" class="student-name"></td>
+                <td style="padding:12px" class="student-class"></td>
+                <td style="padding:12px" class="student-room"></td>
+                <td class="action-buttons">
+                    <button class="btn-view">👁️ Chi tiết</button>
+                    <button class="btn-delete" style="display:none">🗑️ Xóa</button>
+                </td>
+             </tr>
+        </template>
+
+        <template id="detailViewTemplate">
+            <div class="detail-header">
+                <h3>📋 Chi tiết sinh viên</h3>
+                <div class="detail-actions">
+                    <button class="btn-show-edit btn-edit-info">✏️ Sửa thông tin</button>
+                    <button class="btn-show-changepwd btn-change-pwd">🔑 Đổi mật khẩu</button>
+                    <button class="btn-close-detail">✖️ Đóng</button>
+                </div>
+            </div>
+            <div class="detail-info">
+                <p><strong>Mã số sinh viên:</strong> <span class="view-studentid"></span></p>
+                <p><strong>Họ tên:</strong> <span class="view-name"></span></p>
+                <p><strong>Lớp:</strong> <span class="view-class"></span></p>
+                <p><strong>Ngày sinh:</strong> <span class="view-birth"></span></p>
+                <p><strong>Giới tính:</strong> <span class="view-gender"></span></p>
+                <p><strong>Địa chỉ:</strong> <span class="view-address"></span></p>
+                <p><strong>Số điện thoại:</strong> <span class="view-phone"></span></p>
+                <p><strong>Email:</strong> <span class="view-email"></span></p>
+                <p><strong>Phòng:</strong> <span class="view-room"></span></p>
+                <div class="parents-section">
+                    <h4>👪 Phụ huynh</h4>
+                    <div id="parentsList">Đang tải...</div>
+                    <div id="addParentControls" style="margin-top:10px; display:none; gap:8px;">
+                        <select id="selectParentToAdd" style="padding:8px; border:1px solid #ddd; border-radius:4px;"></select>
+                        <button id="btnAddParent" class="btn-primary">➕ Thêm phụ huynh</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template id="detailEditTemplate">
+            <div class="detail-header">
+                <h3>✏️ Sửa thông tin sinh viên</h3>
+                <button class="btn-back-to-view btn-close-detail">← Quay lại</button>
+            </div>
+            <form class="edit-form" id="editInfoForm">
+                <div class="form-group"><label>Mã số sinh viên</label><input type="text" class="edit-studentid" disabled style="background:#f0f0f0"></div>
+                <div class="form-group"><label>Họ tên</label><input type="text" class="edit-name" required></div>
+                <div class="form-group"><label>Lớp</label><input type="text" class="edit-class" required></div>
+                <div class="form-group"><label>Ngày sinh</label><input type="date" class="edit-birth"></div>
+                <div class="form-group"><label>Giới tính</label>
+                    <select class="edit-gender">
+                        <option value="">-- Chọn --</option>
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Địa chỉ</label><textarea class="edit-address" rows="2"></textarea></div>
+                <div class="form-group"><label>Số điện thoại</label><input type="tel" class="edit-phone" placeholder="0123456789"></div>
+                <div class="form-group"><label>Email</label><input type="email" class="edit-email" placeholder="user@gmail.com"></div>
+                <div class="form-actions"><button type="button" class="btn-cancel-edit btn-cancel">Hủy</button><button type="submit" class="btn-save">Lưu thay đổi</button></div>
+            </form>
+        </template>
+
+        <template id="detailChangePwdTemplate">
+            <div class="detail-header">
+                <h3>🔑 Đổi mật khẩu</h3>
+                <button class="btn-back-to-view btn-close-detail">← Quay lại</button>
+            </div>
+            <form class="change-pwd-form" id="changePwdForm">
+                <div class="form-group"><label>Mật khẩu hiện tại</label><input type="password" class="current-password" placeholder="Nhập mật khẩu hiện tại" required></div>
+                <div class="form-group"><label>Mật khẩu mới</label><input type="password" class="new-password" placeholder="Nhập mật khẩu mới" required><small>Mật khẩu phải có ít nhất 6 ký tự</small></div>
+                <div class="form-group"><label>Xác nhận mật khẩu mới</label><input type="password" class="confirm-password" placeholder="Nhập lại mật khẩu mới" required></div>
+                <div class="form-actions"><button type="button" class="btn-cancel-change-pwd btn-cancel">Hủy</button><button type="submit" class="btn-save">Cập nhật mật khẩu</button></div>
+            </form>
+        </template>
+    </template>
+
+    <script type="module" src="../../js/admin_pages/student.js"></script>
+</body>
+</html>

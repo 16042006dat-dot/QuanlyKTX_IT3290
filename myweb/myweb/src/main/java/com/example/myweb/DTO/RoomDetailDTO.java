@@ -9,10 +9,10 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RoomDetailDTO {
-    private Integer maPhong;
-    private String tenPhong;
-    private Integer sucChua;
-    private Double giaPhong;
-    private String tinhTrang;
+    private Integer roomId;
+    private String roomName;
+    private Integer capacity;
+    private Double price;
+    private String status;
     private List<StudentSummaryDTO> students;
 }

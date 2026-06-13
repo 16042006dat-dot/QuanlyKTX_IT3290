@@ -68,5 +68,6 @@ export const api = {
     getWithParams: (url, params) => api.fetchWithParams(url, params, { method: "GET" }),
     post: (url, data) => api.fetch(url, { method: "POST", body: JSON.stringify(data) }),
     put: (url, data) => api.fetch(url, { method: "PUT", body: JSON.stringify(data) }),
+    patch: (url, data) => api.fetch(url, { method: "PATCH", body: JSON.stringify(data) }),
     delete: (url) => api.fetch(url, { method: "DELETE" })
 };

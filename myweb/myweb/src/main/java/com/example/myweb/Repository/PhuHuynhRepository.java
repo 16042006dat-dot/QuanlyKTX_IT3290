@@ -9,6 +9,6 @@ import java.util.Optional;
 
 @Repository
 public interface PhuHuynhRepository extends JpaRepository<PhuHuynh, Integer>, JpaSpecificationExecutor<PhuHuynh> {
-    Optional<PhuHuynh> findByStudents_Mssv(String mssv);
-    List<PhuHuynh> findByStudents_MssvIn(List<String> mssvs);
+    Optional<PhuHuynh> findByStudents_StudentId(String studentId);
+    List<PhuHuynh> findByStudents_StudentIdIn(List<String> studentIds);
 }

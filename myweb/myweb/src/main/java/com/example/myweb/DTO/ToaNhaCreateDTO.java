@@ -8,15 +8,12 @@ import java.time.LocalDate;
 public class ToaNhaCreateDTO {
 
     @NotBlank(message = "Tên tòa nhà không được để trống")
-    private String tenToa;
+    private String buildingName;
 
     @NotNull(message = "Số tầng không được để trống")
     @Min(value = 1, message = "Số tầng phải >= 1")
-    private Integer soTang;
+    private Integer floorCount;
 
     @NotNull(message = "Ngày bắt đầu không được để trống")
-    private LocalDate ngayBD;
-
-    @NotNull(message = "Mã nhân viên quản lý không được để trống")
-    private Integer maNvQuanLy;
+    private LocalDate startDate;
 }

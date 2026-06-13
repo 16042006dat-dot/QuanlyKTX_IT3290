@@ -10,18 +10,24 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "thiet_bi")
+@Table(name = "equipment")
 public class ThietBi {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer maTb;
+    @Column(name = "equipment_id")
+    private Integer equipmentId;
 
-    private String tenTb;
-    private LocalDate ngayTrangBi;
-    private String tinhTrang;
+    @Column(name = "equipment_name")
+    private String equipmentName;
+
+    @Column(name = "provided_date")
+    private LocalDate providedDate;
+
+    @Column(name = "status")
+    private String status;
 
     @ManyToOne
-    @JoinColumn(name = "ma_phong")
+    @JoinColumn(name = "room_id")
     private Room room;
 }

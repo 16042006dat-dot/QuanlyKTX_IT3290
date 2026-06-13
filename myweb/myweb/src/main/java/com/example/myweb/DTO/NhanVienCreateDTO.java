@@ -7,18 +7,19 @@ import java.util.List;
 @Data
 public class NhanVienCreateDTO {
 
-    @NotBlank(message = "Họ không được để trống")
-    private String hoNv;
-
-    private String tenDemNv;
-
-    @NotBlank(message = "Tên không được để trống")
-    private String tenNv;
+    @NotBlank(message = "Họ tên không được để trống")
+    private String fullName;
 
     @NotBlank(message = "Chức vụ không được để trống")
-    private String chucVu;
+    private String position;
 
-    private Integer maNguoiPhuTrach;  // ID của người quản lý
+    private Integer supervisorId;
 
-    private List<String> soDienThoais;
+    private List<Integer> buildingIds;
+
+    private List<String> phoneNumbers;
+
+    // Tùy chọn: tạo tài khoản đăng nhập ngay khi thêm nhân viên
+    private String username;
+    private String password;
 }

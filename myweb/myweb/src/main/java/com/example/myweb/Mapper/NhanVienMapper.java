@@ -7,30 +7,33 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        uses = {ToaNhaMapper.class})
 public interface NhanVienMapper {
 
-    @Mapping(target = "fullName", expression = "java(nv.getFullName())")
-    @Mapping(target = "nguoiPhuTrachName", expression = "java(nv.getNguoiPhuTrach() != null ? nv.getNguoiPhuTrach().getFullName() : null)")
-    @Mapping(target = "soNhanVienCapDuoi", expression = "java(nv.getNhanVienDuocQuanLy() != null ? nv.getNhanVienDuocQuanLy().size() : 0)")
-    @Mapping(target = "soToaNhaQuanLy", expression = "java(nv.getToaNhas() != null ? nv.getToaNhas().size() : 0)")
+    @Mapping(target = "supervisorName", expression = "java(nv.getSupervisor() != null ? nv.getSupervisor().getFullName() : null)")
+    @Mapping(target = "subordinateCount", expression = "java(nv.getSubordinates() != null ? nv.getSubordinates().size() : 0)")
+    @Mapping(target = "managedBuildingCount", expression = "java(nv.getBuildings() != null ? nv.getBuildings().size() : 0)")
     NhanVienSummaryDTO toSummaryDTO(NhanVien nv);
 
-    @Mapping(target = "fullName", expression = "java(nv.getFullName())")
-    @Mapping(target = "nguoiPhuTrach", source = "nguoiPhuTrach")
-    @Mapping(target = "nhanVienCapDuoi", source = "nhanVienDuocQuanLy")
-    @Mapping(target = "toaNhas", source = "toaNhas")
+    @Mapping(target = "supervisor", source = "supervisor")
+    @Mapping(target = "subordinates", source = "subordinates")
+    @Mapping(target = "buildings", source = "buildings")
+    @Mapping(target = "assignedBuildingId", expression = "java(nv.getAssignedBuilding() != null ? nv.getAssignedBuilding().getBuildingId() : null)")
+    @Mapping(target = "assignedBuildingName", expression = "java(nv.getAssignedBuilding() != null ? nv.getAssignedBuilding().getBuildingName() : null)")
     NhanVienDetailDTO toDetailDTO(NhanVien nv);
 
-    @Mapping(target = "maNv", ignore = true)
-    @Mapping(target = "nguoiPhuTrach", ignore = true)
-    @Mapping(target = "nhanVienDuocQuanLy", ignore = true)
-    @Mapping(target = "toaNhas", ignore = true)
+    @Mapping(target = "staffId", ignore = true)
+    @Mapping(target = "supervisor", ignore = true)
+    @Mapping(target = "subordinates", ignore = true)
+    @Mapping(target = "buildings", ignore = true)
+    @Mapping(target = "assignedBuilding", ignore = true)
     NhanVien toEntity(NhanVienCreateDTO dto);
 
-    @Mapping(target = "maNv", ignore = true)
-    @Mapping(target = "nguoiPhuTrach", ignore = true)
-    @Mapping(target = "nhanVienDuocQuanLy", ignore = true)
-    @Mapping(target = "toaNhas", ignore = true)
-    void updateEntity(NhanVienCreateDTO dto, @MappingTarget NhanVien nv);
+    @Mapping(target = "staffId", ignore = true)
+    @Mapping(target = "supervisor", ignore = true)
+    @Mapping(target = "subordinates", ignore = true)
+    @Mapping(target = "buildings", ignore = true)
+    @Mapping(target = "assignedBuilding", ignore = true)
+    void updateEntity(NhanVienUpdateDTO dto, @MappingTarget NhanVien nv);
 }

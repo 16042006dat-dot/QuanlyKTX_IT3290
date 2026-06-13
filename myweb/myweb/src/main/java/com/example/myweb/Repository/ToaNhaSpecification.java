@@ -11,14 +11,18 @@ public class ToaNhaSpecification {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
 
-            if (filterDTO.getSearchTenToa() != null && !filterDTO.getSearchTenToa().isEmpty()) {
-                predicate = cb.and(predicate,
-                    cb.like(cb.lower(root.get("tenToa")), "%" + filterDTO.getSearchTenToa().toLowerCase() + "%"));
+            if (filterDTO.getSearchBuildingId() != null) {
+                predicate = cb.and(predicate, cb.equal(root.get("buildingId"), filterDTO.getSearchBuildingId()));
             }
 
-            if (filterDTO.getNguoiQuanLy() != null && !filterDTO.getNguoiQuanLy().isEmpty()) {
+            if (filterDTO.getSearchBuildingName() != null && !filterDTO.getSearchBuildingName().isEmpty()) {
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(root.get("quanLy").get("tenNv")), "%" + filterDTO.getNguoiQuanLy().toLowerCase() + "%"));
+                    cb.like(cb.lower(root.get("buildingName")), "%" + filterDTO.getSearchBuildingName().toLowerCase() + "%"));
+            }
+
+            if (filterDTO.getManagerName() != null && !filterDTO.getManagerName().isEmpty()) {
+                predicate = cb.and(predicate,
+                    cb.like(cb.lower(root.get("manager").get("fullName")), "%" + filterDTO.getManagerName().toLowerCase() + "%"));
             }
 
             return predicate;

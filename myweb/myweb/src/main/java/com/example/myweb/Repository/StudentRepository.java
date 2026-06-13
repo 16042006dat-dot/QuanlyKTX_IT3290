@@ -9,19 +9,19 @@ import java.util.List;
 
 @Repository
 public interface StudentRepository extends JpaRepository<Student, String>, JpaSpecificationExecutor<Student> {
-    
-    Optional<Student> findBySdt(String sdt);
+
+    Optional<Student> findByPhone(String phone);
     Optional<Student> findByEmail(String email);
     List<Student> findByClassName(String className);
-    List<Student> findByRoom_MaPhong(Integer maPhong);
-    
+    List<Student> findByRoom_RoomId(Integer roomId);
+
     Optional<Student> findByAccount_Username(String username);
 
-    default boolean hasActiveContract(String mssv) {
-        return findById(mssv)
-            .map(student -> student.getHopDongs().stream()
-                .anyMatch(contract -> contract.getTrangThai() != null && 
-                                     contract.getTrangThai().equals("ACTIVE")))
+    default boolean hasActiveContract(String studentId) {
+        return findById(studentId)
+            .map(student -> student.getContracts().stream()
+                .anyMatch(contract -> contract.getStatus() != null &&
+                                     contract.getStatus().equals("ACTIVE")))
             .orElse(false);
     }
 }

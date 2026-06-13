@@ -10,24 +10,28 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "phieu_thu")
+@Table(name = "receipt")
 public class PhieuThu {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer maPhieu;
+    @Column(name = "receipt_id")
+    private Integer receiptId;
 
-    private Double soTienPhaiDong;
+    @Column(name = "amount_due")
+    private Double amountDue;
 
-    private String trangThaiPhieuThu; // PENDING, PAID, OVERDUE
+    @Column(name = "status")
+    private String status; // PENDING, PAID, OVERDUE
 
-    private LocalDate ngayDong;
+    @Column(name = "payment_date")
+    private LocalDate paymentDate;
 
     @ManyToOne
-    @JoinColumn(name = "ma_sv")
+    @JoinColumn(name = "student_id")
     private Student student;
 
     @ManyToOne
-    @JoinColumn(name = "ma_hoa_don")
-    private HoaDon hoaDon;
+    @JoinColumn(name = "invoice_id")
+    private HoaDon invoice;
 }

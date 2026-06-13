@@ -1,9 +1,12 @@
 package com.example.myweb.Security;
 
+import com.example.myweb.Entity.Account;
+import com.example.myweb.Repository.AccountRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,9 +22,11 @@ import java.util.Collections;
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final AccountRepository accountRepo;
 
-    public JwtFilter(JwtUtil jwtUtil) {
+    public JwtFilter(JwtUtil jwtUtil, @Lazy AccountRepository accountRepo) {
         this.jwtUtil = jwtUtil;
+        this.accountRepo = accountRepo;
     }
 
     @Override
@@ -33,11 +38,16 @@ public class JwtFilter extends OncePerRequestFilter {
             String token = authHeader.substring(7);
             try {
                 String username = jwtUtil.extractUsername(token);
-                String role = jwtUtil.extractRole(token);
+                int tokenVersion = jwtUtil.extractTokenVersion(token);
+
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    UserDetails userDetails = new User(username, "", Collections.singletonList(new SimpleGrantedAuthority(role)));
-                    UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                    SecurityContextHolder.getContext().setAuthentication(auth);
+                    Account account = accountRepo.findById(username).orElse(null);
+                    if (account != null && !account.isDeleted() && account.getTokenVersion() == tokenVersion) {
+                        String role = "ROLE_" + account.getRole().toUpperCase();
+                        UserDetails userDetails = new User(username, "", Collections.singletonList(new SimpleGrantedAuthority(role)));
+                        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                        SecurityContextHolder.getContext().setAuthentication(auth);
+                    }
                 }
             } catch (Exception e) {
                 // Token không hợp lệ -> không set authentication

@@ -8,9 +8,11 @@ import lombok.AllArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class StudentSummaryDTO {
-    private String mssv;
-    private String name;
+    private String studentId;
+    private String fullName;
     private String className;
-    private Integer maPhong;
-    private String tenPhong;
+    private Integer roomId;
+    private String roomName;
+    private Integer parentId;
+    private String parentName;
 }

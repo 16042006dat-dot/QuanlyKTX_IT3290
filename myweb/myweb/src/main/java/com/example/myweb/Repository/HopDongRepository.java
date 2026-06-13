@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface HopDongRepository extends JpaRepository<HopDong, Integer>, JpaSpecificationExecutor<HopDong> {
-    List<HopDong> findByStudent_Mssv(String mssv);
+    List<HopDong> findByStudent_StudentId(String studentId);
 }

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Tòa nhà</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="toanha.css">
+</head>
+<body>
+    <template id="toanha-template">
+        <div class="toanha-container">
+            <div class="header-flex">
+                <h2>🏢 Quản lý Tòa nhà</h2>
+                <button id="btnOpenAdd" class="btn-primary" style="display:none;">➕ Thêm tòa nhà</button>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>🔍 Mã tòa:</label>
+                    <input type="text" id="searchBuildingId" placeholder="Mã tòa">
+                </div>
+                <div class="filter-group">
+                    <label>🔍 Tên tòa nhà:</label>
+                    <input type="text" id="searchBuildingName" placeholder="Tên tòa nhà">
+                </div>
+                <div class="filter-group">
+                    <label>👤 Quản lý:</label>
+                    <input type="text" id="searchManagerName" placeholder="Tên quản lý">
+                </div>
+                <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+                <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
+            </div>
+
+            <div class="table-container">
+                <table class="tn-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="buildingId">Mã tòa</th>
+                            <th class="sortable" data-sort="buildingName">Tên tòa nhà</th>
+                            <th class="sortable" data-sort="floorCount">Số tầng</th>
+                            <th class="sortable" data-sort="managerName">Quản lý</th>
+                            <th>Số phòng</th>
+                            <th style="text-align:center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="toanha-list-body">
+                        <tr><td colspan="6" style="text-align:center; padding:20px">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button id="btnPrevPage" class="page-btn">◀️</button>
+                <span id="pageInfo" class="page-info">Trang 1</span>
+                <button id="btnNextPage" class="page-btn">▶️</button>
+            </div>
+        </div>
+
+        <div id="tnPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="panelTitle">➕ Thêm tòa nhà mới</h3>
+                <button id="btnClosePanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <form id="tnForm" class="edit-form">
+                <div class="form-group"><label>Tên tòa nhà</label><input type="text" id="buildingName" required></div>
+                <div class="form-group"><label>Số tầng</label><input type="number" id="floorCount" required></div>
+                <div class="form-group"><label>Ngày bắt đầu</label><input type="date" id="startDate" required></div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancelPanel" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Lưu</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="detailPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="detailPanelTitle">📋 Chi tiết Tòa nhà</h3>
+                <button id="btnCloseDetailPanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+
+        <template id="toanha-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b class="tn-buildingid"></b></td>
+                <td style="padding:12px" class="tn-buildingname"></td>
+                <td style="padding:12px" class="tn-floorcount"></td>
+                <td style="padding:12px" class="tn-manager"></td>
+                <td style="padding:12px" class="tn-roomcount"></td>
+                <td class="action-buttons">
+                    <button class="btn-view-tn btn-view">👁️ Chi tiết</button>
+                    <button class="btn-edit-tn btn-edit" style="display:none">✏️ Sửa</button>
+                    <button class="btn-delete-tn btn-delete" style="display:none">🗑️ Xóa</button>
+                </td>
+              </tr>
+        </template>
+
+        <template id="detailContentTemplate">
+            <div class="detail-info">
+                <p><strong>Mã tòa nhà:</strong> <span class="detail-buildingid"></span></p>
+                <p><strong>Tên tòa nhà:</strong> <span class="detail-buildingname"></span></p>
+                <p><strong>Số tầng:</strong> <span class="detail-floorcount"></span></p>
+                <p><strong>Ngày bắt đầu:</strong> <span class="detail-startdate"></span></p>
+                <p><strong>Quản lý:</strong> <span class="detail-manager"></span></p>
+                <p><strong>Số phòng:</strong> <span class="detail-roomcount"></span></p>
+            </div>
+            <div class="room-list">
+                <h4>🏠 Danh sách phòng</h4>
+                <div class="room-list-content"></div>
+            </div>
+            <div class="action-section">
+                <h4>➕ Thêm phòng vào tòa</h4>
+                <div style="display: flex; gap: 10px;">
+                    <select id="selectRoomToAdd" style="flex:1; padding: 6px;">
+                        <option value="">-- Chọn phòng chưa có tòa --</option>
+                    </select>
+                    <button id="btnAddRoom" class="btn-add">Thêm</button>
+                </div>
+            </div>
+        </template>
+
+        <template id="phong-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:6px" class="room-roomid"></td>
+                <td style="padding:6px" class="room-roomname"></td>
+                <td style="padding:6px" class="room-capacity"></td>
+                <td style="padding:6px" class="room-price"></td>
+                <td style="text-align:center">
+                    <button class="btn-remove-room btn-remove" data-id="">❌</button>
+                </td>
+              </tr>
+        </template>
+    </template>
+
+    <script type="module" src="../../js/admin_pages/toanha.js"></script>
+</body>
+</html>

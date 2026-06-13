@@ -5,14 +5,13 @@ import java.util.List;
 
 @Data
 public class NhanVienDetailDTO {
-    private Integer maNv;
-    private String hoNv;
-    private String tenDemNv;
-    private String tenNv;
+    private Integer staffId;
     private String fullName;
-    private String chucVu;
-    private NhanVienSummaryDTO nguoiPhuTrach;  // Thông tin người quản lý
-    private List<NhanVienSummaryDTO> nhanVienCapDuoi;  // Danh sách cấp dưới
-    private List<ToaNhaSummaryDTO> toaNhas;  // Danh sách tòa nhà quản lý
-    private List<String> soDienThoais;
+    private String position;
+    private NhanVienSummaryDTO supervisor;
+    private List<NhanVienSummaryDTO> subordinates;
+    private List<ToaNhaSummaryDTO> buildings;
+    private List<String> phoneNumbers;
+    private Integer assignedBuildingId;   // Tòa nhà trực thuộc (BAOVE/VESINH/BAODUONG/THUNGAN)
+    private String assignedBuildingName;
 }

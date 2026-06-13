@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Phản hồi của tôi</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../student/student_user.css">
+    <style>
+        .phanhoi-container { max-width: 900px; margin: 0 auto; }
+        .phanhoi-form .form-group { margin-bottom: 16px; }
+        .phanhoi-form select,
+        .phanhoi-form textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d7dee8;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .phanhoi-form textarea { resize: vertical; }
+        .phanhoi-list { margin-top: 28px; }
+        .phanhoi-card {
+            background: #fff;
+            border: 1px solid #eef2f6;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .phanhoi-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-cat { background: #e1f0fa; color: #2980b9; }
+        .badge-status-new { background: #fdeaea; color: #c0392b; }
+        .badge-status-progress { background: #fff4e0; color: #b26a00; }
+        .badge-status-done { background: #e6f7ed; color: #1e9e5a; }
+        .phanhoi-content { color: #2c3e50; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+        .phanhoi-time { color: #95a5a6; font-size: 12px; margin-top: 8px; }
+        .phanhoi-empty { text-align: center; color: #95a5a6; padding: 30px; }
+    </style>
+</head>
+<body>
+    <template id="phanhoi-template">
+        <div class="phanhoi-container">
+            <div class="detail-panel">
+                <div class="detail-header">
+                    <h3>📢 Gửi phản hồi</h3>
+                </div>
+                <form id="phanhoiForm" class="edit-form phanhoi-form">
+                    <div class="form-group">
+                        <label>Loại phản hồi</label>
+                        <select id="phCategory" required>
+                            <option value="">-- Chọn loại phản hồi --</option>
+                            <option value="Vệ sinh">🧹 Vệ sinh</option>
+                            <option value="CSVC">🛠️ Cơ sở vật chất (CSVC)</option>
+                            <option value="An ninh">🛡️ An ninh khu vực</option>
+                            <option value="Khác">📋 Khác</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nội dung</label>
+                        <textarea id="phContent" rows="4" maxlength="1000"
+                            placeholder="Mô tả chi tiết vấn đề bạn muốn phản hồi..." required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">Gửi phản hồi</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="phanhoi-list">
+                <h3 style="margin-bottom: 14px; color: #34495e;">🗂️ Phản hồi đã gửi</h3>
+                <div id="phanhoiList"></div>
+            </div>
+        </div>
+    </template>
+    <script type="module" src="../../js/student_pages/phanhoi_user.js"></script>
+</body>
+</html>

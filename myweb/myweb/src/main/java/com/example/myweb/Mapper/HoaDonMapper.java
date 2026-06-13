@@ -6,30 +6,28 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
-import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE,
-        uses = {RoomMapper.class})  // ⭐ BỎ PhieuThuMapper
+        uses = {RoomMapper.class})
 public interface HoaDonMapper {
 
-    @Mapping(target = "maPhong", source = "room.maPhong")
-    @Mapping(target = "tenPhong", source = "room.tenPhong")
-    @Mapping(target = "tongTien", expression = "java(hoaDon.getPhieuThus().stream().mapToDouble(p -> p.getSoTienPhaiDong()).sum())")
-    @Mapping(target = "soLuongPhieuThu", expression = "java(hoaDon.getPhieuThus().size())")
+    @Mapping(target = "roomId", source = "room.roomId")
+    @Mapping(target = "roomName", source = "room.roomName")
+    @Mapping(target = "totalAmount", expression = "java(hoaDon.getReceipts().stream().mapToDouble(p -> p.getAmountDue() != null ? p.getAmountDue() : 0.0).sum())")
+    @Mapping(target = "receiptCount", expression = "java(hoaDon.getReceipts().size())")
     HoaDonSummaryDTO toSummaryDTO(HoaDon hoaDon);
 
-    // ⭐ KHÔNG MAP phieuThus ở đây, để tránh vòng lặp
     @Mapping(target = "room", source = "room")
-    @Mapping(target = "phieuThus", ignore = true)  // Bỏ qua, sẽ set riêng trong Service
+    @Mapping(target = "receipts", ignore = true)
     HoaDonDetailDTO toDetailDTO(HoaDon hoaDon);
 
     @Mapping(target = "room", ignore = true)
-    @Mapping(target = "phieuThus", ignore = true)
-    @Mapping(target = "maHoaDon", ignore = true)
+    @Mapping(target = "receipts", ignore = true)
+    @Mapping(target = "invoiceId", ignore = true)
     HoaDon toEntity(HoaDonCreateDTO dto);
 
-    @Mapping(target = "maHoaDon", ignore = true)
+    @Mapping(target = "invoiceId", ignore = true)
     @Mapping(target = "room", ignore = true)
-    @Mapping(target = "phieuThus", ignore = true)
+    @Mapping(target = "receipts", ignore = true)
     void updateEntity(HoaDonCreateDTO dto, @MappingTarget HoaDon hoaDon);
 }

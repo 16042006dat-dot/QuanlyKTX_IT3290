@@ -1,7 +1,7 @@
 package com.example.myweb.Service;
 
-import com.example.myweb.Entity.Room;
 import com.example.myweb.Entity.ToaNha;
+import com.example.myweb.Entity.Room;
 import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
 import com.example.myweb.Mapper.ToaNhaMapper;
@@ -14,8 +14,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.context.annotation.Lazy;
 
 @Service
 public class ToaNhaService {
@@ -23,27 +25,36 @@ public class ToaNhaService {
     private final ToaNhaRepository toaNhaRepository;
     private final NhanVienService nhanVienService;
     private final ToaNhaMapper toaNhaMapper;
-    private final RoomService roomservice;
+    private final RoomService roomService;
+    @Autowired private PermissionService perm;
 
     public ToaNhaService(ToaNhaRepository toaNhaRepository,
-                         NhanVienService nhanVienService,
+                         @Lazy NhanVienService nhanVienService,
                          ToaNhaMapper toaNhaMapper,
-                         RoomService roomservice) {
+                         RoomService roomService) {
         this.toaNhaRepository = toaNhaRepository;
         this.nhanVienService = nhanVienService;
         this.toaNhaMapper = toaNhaMapper;
-        this.roomservice = roomservice;
+        this.roomService = roomService;
     }
 
-    private boolean isAdmin() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    private String mapSortField(String sortBy) {
+        if (sortBy == null) return "buildingId";
+
+        switch (sortBy) {
+            case "buildingId": return "buildingId";
+            case "buildingName": return "buildingName";
+            case "floorCount": return "floorCount";
+            case "managerName": return "manager.fullName";
+            default: return "buildingId";
+        }
     }
 
     public Page<ToaNhaSummaryDTO> searchAndFilter(ToaNhaFilterDTO filterDTO) {
         Specification<ToaNha> spec = ToaNhaSpecification.filter(filterDTO);
-        Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC,
-                            filterDTO.getSortBy());
+
+        String sortBy = mapSortField(filterDTO.getSortBy());
+        Sort sort = Sort.by(filterDTO.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         Page<ToaNha> page = toaNhaRepository.findAll(spec, pageable);
         return page.map(toaNhaMapper::toSummaryDTO);
@@ -57,76 +68,72 @@ public class ToaNhaService {
 
     @Transactional
     public ToaNhaDetailDTO create(ToaNhaCreateDTO createDTO) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền tạo tòa nhà");
-        }
-        
+        perm.require("BUILDING_MANAGE");
         ToaNha toaNha = toaNhaMapper.toEntity(createDTO);
-        toaNha.setQuanLy(nhanVienService.getNhanVienEntityById(createDTO.getMaNvQuanLy()));
-        
+
         ToaNha saved = toaNhaRepository.save(toaNha);
         return toaNhaMapper.toDetailDTO(saved);
     }
 
     @Transactional
     public ToaNhaDetailDTO update(Integer id, ToaNhaCreateDTO updateDTO) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền cập nhật tòa nhà");
-        }
-        
+        perm.require("BUILDING_MANAGE");
         ToaNha toaNha = toaNhaRepository.findById(id)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
-        
+
         toaNhaMapper.updateEntity(updateDTO, toaNha);
-        toaNha.setQuanLy(nhanVienService.getNhanVienEntityById(updateDTO.getMaNvQuanLy()));
-        
+
         ToaNha saved = toaNhaRepository.save(toaNha);
         return toaNhaMapper.toDetailDTO(saved);
     }
 
     @Transactional
     public void delete(Integer id) {
-        if (!isAdmin()) {
-            throw new AppException("Chỉ admin mới có quyền xóa tòa nhà");
-        }
-        
+        perm.require("BUILDING_MANAGE");
         ToaNha toaNha = toaNhaRepository.findById(id)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
-        
-        // Kiểm tra có phòng trong tòa nhà không
+
         if (!toaNha.getRooms().isEmpty()) {
             throw new AppException("Không thể xóa tòa nhà đang có phòng");
         }
-        
+
         toaNhaRepository.delete(toaNha);
     }
 
-    // Thêm vào ToaNhaService.java
     @Transactional
-    public ToaNhaDetailDTO addRoom(Integer toaNhaId, Integer roomId) {
-        ToaNha toaNha = toaNhaRepository.findById(toaNhaId)
+    public ToaNhaDetailDTO addRoom(Integer buildingId, Integer roomId) {
+        ToaNha toaNha = toaNhaRepository.findById(buildingId)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
-        Room room = roomservice.getRoomEntityById(roomId);
-        
-        if (room.getToaNha() != null) {
+        Room room = roomService.getRoomEntityById(roomId);
+
+        if (room.getBuilding() != null) {
             throw new AppException("Phòng đã thuộc tòa nhà khác");
         }
-        
-        room.setToaNha(toaNha);
-        roomservice.saveRoom(room);
-        
+
+        room.setBuilding(toaNha);
+        roomService.saveRoom(room);
+
         return toaNhaMapper.toDetailDTO(toaNha);
     }
 
     @Transactional
-    public ToaNhaDetailDTO removeRoom(Integer toaNhaId, Integer roomId) {
-        ToaNha toaNha = toaNhaRepository.findById(toaNhaId)
+    public ToaNhaDetailDTO removeRoom(Integer buildingId, Integer roomId) {
+        ToaNha toaNha = toaNhaRepository.findById(buildingId)
                 .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
-        Room room = roomservice.getRoomEntityById(roomId);
-        
-        room.setToaNha(null);
-        roomservice.saveRoom(room);
-        
+        Room room = roomService.getRoomEntityById(roomId);
+
+        room.setBuilding(null);
+        roomService.saveRoom(room);
+
         return toaNhaMapper.toDetailDTO(toaNha);
+    }
+
+    public ToaNha getToaNhaEntityById(Integer id) {
+        return toaNhaRepository.findById(id)
+                .orElseThrow(() -> new AppException("TOA_NHA_NOT_FOUND"));
+    }
+
+    public ToaNha saveToaNha(ToaNha toaNha) {
+        return toaNhaRepository.save(toaNha);
     }
 }

@@ -4,7 +4,6 @@ import com.example.myweb.DTO.*;
 import com.example.myweb.Service.RoomService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,87 +20,82 @@ public class RoomController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<RoomSummaryDTO> search(
-            @RequestParam(required = false) String searchTenPhong,
-            @RequestParam(required = false) Integer searchMaPhong,
-            @RequestParam(required = false) Double minGia,
-            @RequestParam(required = false) Double maxGia,
-            @RequestParam(required = false) String tinhTrang,
+            @RequestParam(required = false) String searchRoomName,
+            @RequestParam(required = false) Integer searchRoomId,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maPhong") String sortBy,
+            @RequestParam(defaultValue = "roomId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         RoomFilterDTO filterDTO = new RoomFilterDTO();
-        filterDTO.setSearchTenPhong(searchTenPhong);
-        filterDTO.setSearchMaPhong(searchMaPhong);
-        filterDTO.setMinGia(minGia);
-        filterDTO.setMaxGia(maxGia);
-        filterDTO.setTinhTrang(tinhTrang);
+        filterDTO.setSearchRoomName(searchRoomName);
+        filterDTO.setSearchRoomId(searchRoomId);
+        filterDTO.setMinPrice(minPrice);
+        filterDTO.setMaxPrice(maxPrice);
+        filterDTO.setStatus(status);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
-        
+
         return roomservice.searchAndFilter(filterDTO);
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public List<RoomSummaryDTO> getAll() {
         return roomservice.getAllSummaries();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public RoomDetailDTO getById(@PathVariable Integer id) {
         return roomservice.getDetail(id);
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public RoomDetailDTO create(@Valid @RequestBody RoomCreateDTO createDTO) {
         return roomservice.create(createDTO);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public RoomDetailDTO update(@PathVariable Integer id, @Valid @RequestBody RoomCreateDTO updateDTO) {
         return roomservice.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable Integer id) {
         roomservice.delete(id);
     }
 
-    @PostMapping("/{roomId}/add-student/{studentMssv}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/{roomId}/add-student/{studentId}")
     public RoomDetailDTO addStudent(@PathVariable Integer roomId,
-                                    @PathVariable String studentMssv) {
-        return roomservice.addStudent(roomId, studentMssv);
+                                    @PathVariable String studentId) {
+        return roomservice.addStudent(roomId, studentId);
     }
 
-    @DeleteMapping("/{roomId}/remove-student/{studentMssv}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{roomId}/remove-student/{studentId}")
     public RoomDetailDTO removeStudent(@PathVariable Integer roomId,
-                                       @PathVariable String studentMssv) {
-        return roomservice.removeStudent(roomId, studentMssv);
+                                       @PathVariable String studentId) {
+        return roomservice.removeStudent(roomId, studentId);
+    }
+
+    @PutMapping("/{roomId}/transfer-student/{studentId}")
+    public RoomDetailDTO transferStudent(@PathVariable Integer roomId,
+                                         @PathVariable String studentId,
+                                         @RequestParam Integer newRoomId) {
+        return roomservice.transferStudent(roomId, studentId, newRoomId);
     }
 
     @GetMapping("/available")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public List<RoomSummaryDTO> available() {
         return roomservice.availableRoomsSummary();
     }
 
-    // Thêm vào RoomController.java
-    @GetMapping("/without-toanha")
-    @PreAuthorize("hasRole('ADMIN')")
-    public List<RoomSummaryDTO> getRoomsWithoutToaNha() {
-        return roomservice.getRoomsWithoutToaNha();
+    @GetMapping("/without-building")
+    public List<RoomSummaryDTO> getRoomsWithoutBuilding() {
+        return roomservice.getRoomsWithoutBuilding();
     }
-
 }

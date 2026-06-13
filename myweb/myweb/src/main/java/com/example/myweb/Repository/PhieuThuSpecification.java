@@ -11,24 +11,34 @@ public class PhieuThuSpecification {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
 
-            if (filterDTO.getTrangThaiPhieuThu() != null && !filterDTO.getTrangThaiPhieuThu().isEmpty()) {
+            if (filterDTO.getReceiptId() != null) {
                 predicate = cb.and(predicate,
-                    cb.equal(root.get("trangThaiPhieuThu"), filterDTO.getTrangThaiPhieuThu()));
+                    cb.equal(root.get("receiptId"), filterDTO.getReceiptId()));
             }
 
-            if (filterDTO.getStudentMssv() != null && !filterDTO.getStudentMssv().isEmpty()) {
+            if (filterDTO.getPaymentDate() != null) {
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(root.get("student").get("mssv")), "%" + filterDTO.getStudentMssv().toLowerCase() + "%"));
+                    cb.equal(root.get("paymentDate"), filterDTO.getPaymentDate()));
+            }
+
+            if (filterDTO.getStatus() != null && !filterDTO.getStatus().isEmpty()) {
+                predicate = cb.and(predicate,
+                    cb.equal(root.get("status"), filterDTO.getStatus()));
+            }
+
+            if (filterDTO.getStudentId() != null && !filterDTO.getStudentId().isEmpty()) {
+                predicate = cb.and(predicate,
+                    cb.like(cb.lower(root.get("student").get("studentId")), "%" + filterDTO.getStudentId().toLowerCase() + "%"));
             }
 
             if (filterDTO.getStudentName() != null && !filterDTO.getStudentName().isEmpty()) {
                 predicate = cb.and(predicate,
-                    cb.like(cb.lower(root.get("student").get("name")), "%" + filterDTO.getStudentName().toLowerCase() + "%"));
+                    cb.like(cb.lower(root.get("student").get("fullName")), "%" + filterDTO.getStudentName().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getMaHoaDon() != null) {
+            if (filterDTO.getInvoiceId() != null) {
                 predicate = cb.and(predicate,
-                    cb.equal(root.get("hoaDon").get("maHoaDon"), filterDTO.getMaHoaDon()));
+                    cb.equal(root.get("invoice").get("invoiceId"), filterDTO.getInvoiceId()));
             }
 
             return predicate;

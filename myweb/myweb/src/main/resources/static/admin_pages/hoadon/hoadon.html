@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Hóa đơn</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="hoadon.css">
+</head>
+<body>
+    <template id="hoadon-template">
+        <div class="hoadon-container">
+            <div class="header-flex">
+                <h2>🧾 Quản lý Hóa đơn</h2>
+                <button id="btnOpenAdd" class="btn-primary">➕ Tạo hóa đơn mới</button>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>🏠 Mã hóa đơn:</label>
+                    <input type="text" id="searchInvoiceId" placeholder="Nhập mã hóa đơn">
+                </div>
+                <div class="filter-group">
+                    <label>🔢 Mã phòng:</label>
+                    <input type="number" id="searchRoomId" placeholder="Mã phòng">
+                </div>
+                <div class="filter-group">
+                    <label>📌 Trạng thái:</label>
+                    <select id="filterStatus">
+                        <option value="">-- Tất cả --</option>
+                        <option value="PENDING">Chờ thanh toán</option>
+                        <option value="PAID">Đã thanh toán</option>
+                        <option value="CANCELLED">Đã hủy</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>📅 Từ ngày:</label>
+                    <input type="date" id="filterFromDate">
+                </div>
+                <div class="filter-group">
+                    <label>📅 Đến ngày:</label>
+                    <input type="date" id="filterToDate">
+                </div>
+                <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+                <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
+            </div>
+
+            <div class="table-container">
+                <table class="hd-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="invoiceId">Mã HĐ</th>
+                            <th class="sortable" data-sort="roomId">Phòng</th>
+                            <th class="sortable" data-sort="issueDate">Ngày lập</th>
+                            <th class="sortable" data-sort="waterUsage">Số nước (m³)</th>
+                            <th class="sortable" data-sort="electricityUsage">Số điện (kWh)</th>
+                            <th class="sortable" data-sort="totalAmount">Tổng tiền</th>
+                            <th class="sortable" data-sort="status">Trạng thái</th>
+                            <th style="text-align:center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hoadon-list-body">
+                        <tr><td colspan="8" style="text-align:center; padding:20px">Đang tải dữ liệu......</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button id="btnPrevPage" class="page-btn">◀️</button>
+                <span id="pageInfo" class="page-info">Trang 1</span>
+                <button id="btnNextPage" class="page-btn">▶️</button>
+            </div>
+        </div>
+
+        <div id="hoadonPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="panelTitle">➕ Thêm hóa đơn mới</h3>
+                <button id="btnClosePanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <form id="hoadonForm" class="edit-form">
+                <div class="form-group"><label>Phòng</label>
+                    <select id="selectRoom" required><option value="">-- Chọn phòng --</option></select>
+                </div>
+                <div class="form-group"><label>Ngày lập</label><input type="date" id="issueDate" required></div>
+                <div class="form-group"><label>Số nước (m³)</label><input type="number" id="waterUsage" step="0.1" required></div>
+                <div class="form-group"><label>Số điện (kWh)</label><input type="number" id="electricityUsage" step="0.1" required></div>
+                <div class="form-group"><label>Trạng thái</label>
+                    <select id="status">
+                        <option value="PENDING">Chờ thanh toán</option>
+                        <option value="PAID">Đã thanh toán</option>
+                        <option value="CANCELLED">Đã hủy</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancelPanel" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Lưu</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="detailPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="detailPanelTitle">📋 Chi tiết hóa đơn</h3>
+                <button id="btnCloseDetailPanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+
+        <template id="hoadon-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b class="hd-invoiceid"></b></td>
+                <td style="padding:12px" class="hd-roomid"></td>
+                <td style="padding:12px" class="hd-issuedate"></td>
+                <td style="padding:12px" class="hd-waterusage"></td>
+                <td style="padding:12px" class="hd-electricityusage"></td>
+                <td style="padding:12px" class="hd-totalamount"></td>
+                <td style="padding:12px" class="hd-status"></td>
+                <td class="action-buttons">
+                    <button class="btn-view-hd btn-view">👁️ Chi tiết</button>
+                    <button class="btn-edit-hd btn-edit" style="display:none">✏️ Sửa</button>
+                    <button class="btn-delete-hd btn-delete" style="display:none">🗑️ Xóa</button>
+                </td>
+             </tr>
+        </template>
+
+        <template id="detailContentTemplate">
+            <div class="detail-info">
+                <p><strong>Mã hóa đơn:</strong> <span class="detail-invoiceid"></span></p>
+                <p><strong>Phòng:</strong> <span class="detail-roomname"></span> (Mã: <span class="detail-roomid"></span>)</p>
+                <p><strong>Ngày lập:</strong> <span class="detail-issuedate"></span></p>
+                <p><strong>Số nước:</strong> <span class="detail-waterusage"></span> m³</p>
+                <p><strong>Số điện:</strong> <span class="detail-electricityusage"></span> kWh</p>
+                <p><strong>Tổng tiền dịch vụ:</strong> <span class="detail-totalamount"></span> VNĐ</p>
+                <p><strong>Trạng thái:</strong> <span class="detail-status"></span></p>
+            </div>
+            <div class="receipt-list">
+                <h4>📋 Danh sách phiếu thu</h4>
+                <div class="receipt-list-content"></div>
+            </div>
+        </template>
+
+        <template id="receipt-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:6px" class="receipt-id"></td>
+                <td style="padding:6px" class="receipt-studentid"></td>
+                <td style="padding:6px" class="receipt-studentname"></td>
+                <td style="padding:6px" class="receipt-amount"></td>
+                <td style="padding:6px" class="receipt-status"></td>
+                <td style="padding:6px" class="receipt-paymentdate"></td>
+             </tr>
+        </template>
+    </template>
+
+    <script type="module" src="../../js/admin_pages/hoadon.js"></script>
+</body>
+</html>

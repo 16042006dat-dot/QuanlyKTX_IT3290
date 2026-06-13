@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Tài khoản</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <style>
+        .tk-wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+        .tk-card { background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+        .tk-table { width: 100%; border-collapse: collapse; }
+        .tk-table th, .tk-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #eef2f6; font-size: 14px; }
+        .tk-table th { background: #2E5C8A; color: #fff; font-weight: 600; }
+        .tk-table tr:hover td { background: #f6f9fc; }
+        .badge-active   { background: #e8f8f0; color: #27ae60; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .badge-inactive { background: #fde8e8; color: #c0392b; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .badge-none     { background: #f0f0f0; color: #888;    padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .btn-activate   { background: #27ae60; color: white; border: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .btn-deactivate { background: #e74c3c; color: white; border: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .filter-bar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 16px; }
+        .filter-bar input, .filter-bar select { padding: 7px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
+        .search-btn { background: #2E5C8A; color: white; border: none; padding: 7px 16px; border-radius: 6px; cursor: pointer; }
+        .page-nav { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+        .page-btn { background: #eee; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; }
+        .page-info { font-size: 13px; color: #666; }
+    </style>
+</head>
+<body>
+    <template id="taikhoan-template">
+        <div class="tk-wrap">
+            <div class="tk-card">
+                <h2 style="margin:0 0 16px;color:#2E5C8A;font-size:20px;">🔑 Quản lý Tài khoản Nhân viên</h2>
+                <div class="filter-bar">
+                    <div>
+                        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px">Mã NV</label>
+                        <input type="number" id="searchStaffId" placeholder="Nhập mã NV">
+                    </div>
+                    <div>
+                        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px">Họ tên</label>
+                        <input type="text" id="searchName" placeholder="Nhập họ tên">
+                    </div>
+                    <div>
+                        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px">Chức vụ</label>
+                        <select id="filterPosition">
+                            <option value="">-- Tất cả --</option>
+                            <option value="Quản lý">Quản lý</option>
+                            <option value="Bảo vệ">Bảo vệ</option>
+                            <option value="Vệ sinh">Vệ sinh</option>
+                            <option value="Bảo dưỡng">Bảo dưỡng</option>
+                            <option value="Thu ngân">Thu ngân</option>
+                            <option value="Chăm sóc KH">Chăm sóc KH</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px">Trạng thái TK</label>
+                        <select id="filterAccountStatus">
+                            <option value="">-- Tất cả --</option>
+                            <option value="active">Đang hoạt động</option>
+                            <option value="inactive">Tạm dừng</option>
+                            <option value="none">Chưa có tài khoản</option>
+                        </select>
+                    </div>
+                    <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+                </div>
+
+                <table class="tk-table">
+                    <thead>
+                        <tr>
+                            <th>Mã NV</th>
+                            <th>Họ tên</th>
+                            <th>Chức vụ</th>
+                            <th>Tài khoản</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align:center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tk-list-body">
+                        <tr><td colspan="6" style="text-align:center;padding:20px">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="page-nav">
+                    <button id="btnPrevPage" class="page-btn">◀️</button>
+                    <span id="pageInfo" class="page-info">Trang 1</span>
+                    <button id="btnNextPage" class="page-btn">▶️</button>
+                </div>
+            </div>
+        </div>
+
+        <template id="tk-row-template">
+            <tr>
+                <td class="tk-staffid"></td>
+                <td class="tk-fullname"></td>
+                <td class="tk-position"></td>
+                <td class="tk-username"></td>
+                <td class="tk-status"></td>
+                <td style="text-align:center">
+                    <button class="btn-activate" style="display:none">✅ Kích hoạt</button>
+                    <button class="btn-deactivate" style="display:none">🚫 Tạm dừng</button>
+                </td>
+            </tr>
+        </template>
+    </template>
+    <script type="module" src="../../js/admin_pages/taikhoan.js"></script>
+</body>
+</html>

@@ -180,37 +180,33 @@
         <div id="alertBox" class="alert"></div>
 
         <form id="signupForm">
-            <!-- Mã sinh viên -->
             <div class="form-group">
                 <label>Mã số sinh viên (MSSV) *</label>
-                <input type="text" id="mssv" placeholder="VD: 21DTA001" required>
+                <input type="text" id="studentId" placeholder="VD: 21DTA001" required>
                 <div class="error-message"></div>
             </div>
 
-            <!-- Tên -->
             <div class="form-group">
                 <label>Tên đầy đủ *</label>
-                <input type="text" id="name" placeholder="VD: Nguyễn Văn A" required>
+                <input type="text" id="fullName" placeholder="VD: Nguyễn Văn A" required>
                 <div class="error-message"></div>
             </div>
 
-            <!-- Lớp -->
             <div class="form-group">
                 <label>Lớp *</label>
                 <input type="text" id="className" placeholder="VD: 21DTA" required>
                 <div class="error-message"></div>
             </div>
 
-            <!-- Ngày sinh, Giới tính -->
             <div class="form-row">
                 <div class="form-group">
                     <label>Ngày sinh</label>
-                    <input type="date" id="userDate">
+                    <input type="date" id="birthDate">
                     <div class="error-message"></div>
                 </div>
                 <div class="form-group">
                     <label>Giới tính</label>
-                    <select id="userGender">
+                    <select id="gender">
                         <option value="">-- Chọn --</option>
                         <option value="Nam">Nam</option>
                         <option value="Nữ">Nữ</option>
@@ -219,36 +215,31 @@
                 </div>
             </div>
 
-            <!-- Địa chỉ -->
             <div class="form-group">
                 <label>Địa chỉ</label>
-                <input type="text" id="userAddress" placeholder="Địa chỉ nhà riêng">
+                <input type="text" id="address" placeholder="Địa chỉ nhà riêng">
                 <div class="error-message"></div>
             </div>
 
-            <!-- Số điện thoại -->
             <div class="form-group">
                 <label>Số điện thoại *</label>
-                <input type="tel" id="sdt" placeholder="0xxxxxxxxx" required>
+                <input type="tel" id="phone" placeholder="0xxxxxxxxx" required>
                 <div class="error-message"></div>
                 <div class="password-note">Định dạng: 10-11 chữ số, bắt đầu bằng 0 hoặc +84</div>
             </div>
 
-            <!-- Email -->
             <div class="form-group">
                 <label>Email *</label>
                 <input type="email" id="email" placeholder="example@gmail.com" required>
                 <div class="error-message"></div>
             </div>
 
-            <!-- Tên đăng nhập (tự động = MSSV) -->
             <div class="form-group">
                 <label>Tên đăng nhập *</label>
                 <input type="text" id="username" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
                 <div class="password-note">Tên đăng nhập sẽ tự động là MSSV của bạn</div>
             </div>
 
-            <!-- Mật khẩu -->
             <div class="form-group">
                 <label>Mật khẩu *</label>
                 <input type="password" id="password" placeholder="Mật khẩu mạnh" required>
@@ -256,7 +247,6 @@
                 <div class="password-note">Tối thiểu 6 ký tự, nên có chữ hoa, số, ký tự đặc biệt</div>
             </div>
 
-            <!-- Xác nhận mật khẩu -->
             <div class="form-group">
                 <label>Xác nhận mật khẩu *</label>
                 <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu" required>
@@ -283,34 +273,31 @@
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
 
-            // Validation
             if (!validateForm()) return;
 
             try {
                 signupBtn.disabled = true;
                 loadingMsg.style.display = "block";
 
-                // Lấy dữ liệu từ form
-                const mssv = document.getElementById("mssv").value;
+                const studentId = document.getElementById("studentId").value;
                 const signupData = {
-                    mssv: mssv,
-                    name: document.getElementById("name").value,
+                    studentId: studentId,
+                    fullName: document.getElementById("fullName").value,
                     className: document.getElementById("className").value,
-                    userDate: document.getElementById("userDate").value || null,
-                    userGender: document.getElementById("userGender").value || null,
-                    userAddress: document.getElementById("userAddress").value || null,
-                    sdt: document.getElementById("sdt").value,
+                    birthDate: document.getElementById("birthDate").value || null,
+                    gender: document.getElementById("gender").value || null,
+                    address: document.getElementById("address").value || null,
+                    phone: document.getElementById("phone").value,
                     email: document.getElementById("email").value,
-                    username: mssv,  // Username sẽ tự động = MSSV
+                    username: studentId,
                     password: document.getElementById("password").value,
                     role: "USER"
                 };
 
-                // Call API signup
                 const response = await api.post("/auth/signup", signupData);
 
                 showAlert("Đăng ký thành công! Vui lòng đăng nhập.", "success");
-                
+
                 setTimeout(() => {
                     window.location.href = "/login.html";
                 }, 2000);
@@ -325,10 +312,10 @@
 
         function validateForm() {
             const fields = [
-                { id: "mssv", name: "MSSV" },
-                { id: "name", name: "Tên" },
+                { id: "studentId", name: "MSSV" },
+                { id: "fullName", name: "Tên" },
                 { id: "className", name: "Lớp" },
-                { id: "sdt", name: "Số điện thoại" },
+                { id: "phone", name: "Số điện thoại" },
                 { id: "email", name: "Email" },
                 { id: "password", name: "Mật khẩu" },
                 { id: "confirmPassword", name: "Xác nhận mật khẩu" }
@@ -337,7 +324,6 @@
             let isValid = true;
             const errorMessages = {};
 
-            // Clear previous errors
             document.querySelectorAll(".error-message").forEach(el => {
                 el.classList.remove("show");
                 el.textContent = "";
@@ -346,10 +332,8 @@
                 el.classList.remove("error");
             });
 
-            // Cập nhật username = MSSV (readonly field)
-            document.getElementById("username").value = document.getElementById("mssv").value;
+            document.getElementById("username").value = document.getElementById("studentId").value;
 
-            // Validate each field
             for (const field of fields) {
                 const input = document.getElementById(field.id);
                 if (!input.value.trim()) {
@@ -358,35 +342,30 @@
                 }
             }
 
-            // Validate email
             const email = document.getElementById("email").value;
             if (email && !isValidEmail(email)) {
                 errorMessages["email"] = "Email không đúng định dạng";
                 isValid = false;
             }
 
-            // Validate phone
-            const sdt = document.getElementById("sdt").value;
-            if (sdt && !isValidPhone(sdt)) {
-                errorMessages["sdt"] = "Số điện thoại không đúng định dạng (10-11 chữ số)";
+            const phone = document.getElementById("phone").value;
+            if (phone && !isValidPhone(phone)) {
+                errorMessages["phone"] = "Số điện thoại không đúng định dạng (10-11 chữ số)";
                 isValid = false;
             }
 
-            // Validate password
             const password = document.getElementById("password").value;
             if (password && password.length < 6) {
                 errorMessages["password"] = "Mật khẩu tối thiểu 6 ký tự";
                 isValid = false;
             }
 
-            // Validate confirm password
             const confirmPassword = document.getElementById("confirmPassword").value;
             if (password !== confirmPassword) {
                 errorMessages["confirmPassword"] = "Mật khẩu xác nhận không khớp";
                 isValid = false;
             }
 
-            // Display errors
             for (const [fieldId, message] of Object.entries(errorMessages)) {
                 const errorEl = document.querySelector(`#${fieldId}`).nextElementSibling;
                 if (errorEl && errorEl.classList.contains("error-message")) {
@@ -407,10 +386,6 @@
             return /^(0|\+84)\d{9}$/.test(phone);
         }
 
-        function isValidUsername(username) {
-            return /^[a-zA-Z0-9]{4,20}$/.test(username);
-        }
-
         function showAlert(message, type) {
             alertBox.textContent = message;
             alertBox.className = `alert ${type} show`;
@@ -419,13 +394,12 @@
             }, 5000);
         }
 
-        // Cập nhật username khi MSSV thay đổi
-        document.getElementById("mssv").addEventListener("change", () => {
-            document.getElementById("username").value = document.getElementById("mssv").value;
+        document.getElementById("studentId").addEventListener("change", () => {
+            document.getElementById("username").value = document.getElementById("studentId").value;
         });
 
-        document.getElementById("mssv").addEventListener("input", () => {
-            document.getElementById("username").value = document.getElementById("mssv").value;
+        document.getElementById("studentId").addEventListener("input", () => {
+            document.getElementById("username").value = document.getElementById("studentId").value;
         });
     </script>
 </body>

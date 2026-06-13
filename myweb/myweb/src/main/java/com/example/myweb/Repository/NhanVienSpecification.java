@@ -11,18 +11,17 @@ public class NhanVienSpecification {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
 
-            if (filterDTO.getSearchTen() != null && !filterDTO.getSearchTen().isEmpty()) {
-                Predicate ho = cb.like(cb.lower(root.get("hoNv")), "%" + filterDTO.getSearchTen().toLowerCase() + "%");
-                Predicate ten = cb.like(cb.lower(root.get("tenNv")), "%" + filterDTO.getSearchTen().toLowerCase() + "%");
-                predicate = cb.and(predicate, cb.or(ho, ten));
+            if (filterDTO.getSearchStaffId() != null) {
+                predicate = cb.and(predicate, cb.equal(root.get("staffId"), filterDTO.getSearchStaffId()));
             }
 
-            if (filterDTO.getChucVu() != null && !filterDTO.getChucVu().isEmpty()) {
-                predicate = cb.and(predicate, cb.equal(root.get("chucVu"), filterDTO.getChucVu()));
+            if (filterDTO.getSearchName() != null && !filterDTO.getSearchName().isEmpty()) {
+                predicate = cb.and(predicate,
+                    cb.like(cb.lower(root.get("fullName")), "%" + filterDTO.getSearchName().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getMaNguoiPhuTrach() != null) {
-                predicate = cb.and(predicate, cb.equal(root.get("nguoiPhuTrach").get("maNv"), filterDTO.getMaNguoiPhuTrach()));
+            if (filterDTO.getPosition() != null && !filterDTO.getPosition().isEmpty()) {
+                predicate = cb.and(predicate, cb.equal(root.get("position"), filterDTO.getPosition()));
             }
 
             return predicate;

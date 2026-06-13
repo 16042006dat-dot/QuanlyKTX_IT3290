@@ -3,8 +3,10 @@ package com.example.myweb.Controller;
 import com.example.myweb.DTO.*;
 import com.example.myweb.Service.PhieuThuService;
 import jakarta.validation.Valid;
+
+import java.time.LocalDate;
+
 import org.springframework.data.domain.Page;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,67 +21,76 @@ public class PhieuThuController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<PhieuThuSummaryDTO> search(
-            @RequestParam(required = false) String trangThaiPhieuThu,
-            @RequestParam(required = false) String studentMssv,
+            @RequestParam(required = false) Integer receiptId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String studentId,
             @RequestParam(required = false) String studentName,
-            @RequestParam(required = false) Integer maHoaDon,
+            @RequestParam(required = false) Integer invoiceId,
+            @RequestParam(required = false) String paymentDate,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maPhieu") String sortBy,
+            @RequestParam(defaultValue = "receiptId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         PhieuThuFilterDTO filterDTO = new PhieuThuFilterDTO();
-        filterDTO.setTrangThaiPhieuThu(trangThaiPhieuThu);
-        filterDTO.setStudentMssv(studentMssv);
+        filterDTO.setStatus(status);
+        filterDTO.setStudentId(studentId);
         filterDTO.setStudentName(studentName);
-        filterDTO.setMaHoaDon(maHoaDon);
+        filterDTO.setInvoiceId(invoiceId);
+        filterDTO.setReceiptId(receiptId);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
 
+        if (paymentDate != null && !paymentDate.isEmpty()) {
+            try {
+                filterDTO.setPaymentDate(LocalDate.parse(paymentDate));
+            } catch (Exception e) {
+                // ignore parse errors
+            }
+        }
         return phieuThuService.searchAndFilter(filterDTO);
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<PhieuThuSummaryDTO> getAll(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maPhieu") String sortBy,
+            @RequestParam(defaultValue = "receiptId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
-        
+
         PhieuThuFilterDTO filterDTO = new PhieuThuFilterDTO();
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
-        
+
         return phieuThuService.searchAndFilter(filterDTO);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public PhieuThuDetailDTO getById(@PathVariable Integer id) {
         return phieuThuService.getDetail(id);
     }
 
     @PostMapping("/{id}/pay")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public PhieuThuDetailDTO pay(@PathVariable Integer id) {
         return phieuThuService.pay(id);
     }
 
+    @PostMapping("/{id}/confirm")
+    public PhieuThuDetailDTO confirm(@PathVariable Integer id) {
+        return phieuThuService.confirmPayment(id);
+    }
+
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public PhieuThuDetailDTO create(@Valid @RequestBody PhieuThuCreateDTO createDTO) {
         return phieuThuService.create(createDTO);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable Integer id) {
         phieuThuService.delete(id);
     }

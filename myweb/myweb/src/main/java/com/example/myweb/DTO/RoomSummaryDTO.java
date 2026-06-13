@@ -8,10 +8,10 @@ import lombok.AllArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RoomSummaryDTO {
-    private Integer maPhong;
-    private String tenPhong;
-    private Integer sucChua;
-    private Double giaPhong;
-    private String tinhTrang;
-    private Integer soLuongSinhVienHienTai;
+    private Integer roomId;
+    private String roomName;
+    private Integer capacity;
+    private Double price;
+    private String status;
+    private Integer currentStudentCount;
 }

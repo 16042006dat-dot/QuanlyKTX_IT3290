@@ -5,10 +5,10 @@ import java.util.List;
 
 @Data
 public class PhuHuynhDetailDTO {
-    private Integer maPh;
+    private Integer parentId;
     private String fullName;
-    private String diaChi;
-    private String ngheNghiep;
-    private List<StudentSummaryDTO> students;  // ⭐ Danh sách con (sinh viên)
-    private List<String> soDienThoais;
+    private String address;
+    private String occupation;
+    private List<StudentSummaryDTO> students;
+    private List<String> phoneNumbers;
 }

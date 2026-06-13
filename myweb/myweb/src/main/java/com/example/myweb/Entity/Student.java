@@ -13,46 +13,59 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "students")
+@Table(name = "student")
 public class Student {
 
     @Id
-    private String mssv;
-    private String name;
+    @Column(name = "student_id")
+    private String studentId;
+
+    @Column(name = "full_name")
+    private String fullName;
+
+    @Column(name = "class_name")
     private String className;
-    private LocalDate userDate;
-    private String userGender;
-    
-    @Column(length = 500)
-    private String userAddress;
-    private String sdt;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    @Column(name = "gender")
+    private String gender;
+
+    @Column(name = "address", length = 500)
+    private String address;
+
+    @Column(name = "phone")
+    private String phone;
+
+    @Column(name = "email")
     private String email;
 
     @ManyToOne
-    @JoinColumn(name = "ma_phong")
+    @JoinColumn(name = "room_id")
     @JsonIgnoreProperties("students")
     private Room room;
 
     @OneToMany(mappedBy = "student", cascade = CascadeType.REMOVE)
     @JsonIgnoreProperties("student")
-    private List<HopDong> hopDongs = new ArrayList<>();
+    private List<HopDong> contracts = new ArrayList<>();
 
     @OneToOne(mappedBy = "student", cascade = CascadeType.REMOVE)
     @JsonIgnoreProperties("student")
     private Account account;
 
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL)
-    private List<PhieuThu> phieuThus = new ArrayList<>();
+    private List<PhieuThu> receipts = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name = "sinh_vien_sdt", joinColumns = @JoinColumn(name = "ma_sv"))
-    @Column(name = "sdt_sv")
-    private List<String> soDienThoais = new ArrayList<>();
-    
+    @CollectionTable(name = "student_phone", joinColumns = @JoinColumn(name = "student_id"))
+    @Column(name = "phone")
+    private List<String> phoneNumbers = new ArrayList<>();
+
     @ManyToOne
-    @JoinColumn(name = "ma_ph")
+    @JoinColumn(name = "parent_id")
     @JsonIgnoreProperties("students")
-    private PhuHuynh phuHuynh;
+    private PhuHuynh parent;
 
     // Helper method đồng bộ 2 chiều với Room
     public void setRoom(Room newRoom) {

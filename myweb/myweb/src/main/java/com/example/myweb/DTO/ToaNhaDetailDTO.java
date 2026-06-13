@@ -6,10 +6,11 @@ import java.util.List;
 
 @Data
 public class ToaNhaDetailDTO {
-    private Integer maToa;
-    private String tenToa;
-    private Integer soTang;
-    private LocalDate ngayBD;
-    private NhanVienSummaryDTO quanLy;
+    private Integer buildingId;
+    private String buildingName;
+    private Integer floorCount;
+    private LocalDate startDate;
+    private String managerName;
+    private Integer managerId;
     private List<RoomSummaryDTO> rooms;
 }

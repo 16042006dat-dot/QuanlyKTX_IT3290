@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Phiếu thu</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="phieuthu.css">
+</head>
+<body>
+    <template id="phieuthu-template">
+        <div class="phieuthu-container">
+            <div class="header-flex">
+                <h2>💰 Quản lý Phiếu thu</h2>
+                <div>
+                    <span id="userRoleBadge" style="padding: 5px 10px; background: #3498db; color: white; border-radius: 4px; font-size: 12px;"></span>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>🔍 Mã phiếu</label>
+                    <input type="text" id="searchReceiptId" placeholder="Mã phiếu thu">
+                </div>
+                <div class="filter-group">
+                    <label>🔢 MSSV:</label>
+                    <input type="text" id="searchStudentId" placeholder="Mã số sinh viên">
+                </div>
+                <div class="filter-group">
+                    <label>🔍 Tên sinh viên:</label>
+                    <input type="text" id="searchStudentName" placeholder="Nhập tên sinh viên">
+                </div>
+                <div class="filter-group">
+                    <label>🏠 Mã hóa đơn:</label>
+                    <input type="number" id="searchInvoiceId" placeholder="Mã hóa đơn">
+                </div>
+                <div class="filter-group">
+                    <label>📅 Ngày đóng:</label>
+                    <input type="date" id="searchPaymentDate">
+                </div>
+                <div class="filter-group">
+                    <label>📌 Trạng thái:</label>
+                    <select id="filterStatus">
+                        <option value="">-- Tất cả --</option>
+                        <option value="PENDING">Chờ thanh toán</option>
+                        <option value="PAID">Đã thanh toán</option>
+                        <option value="OVERDUE">Quá hạn</option>
+                    </select>
+                </div>
+                <button id="searchBtn" class="search-btn">🔍 Tìm kiếm</button>
+                <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
+            </div>
+
+            <div class="table-container">
+                <table class="pt-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="receiptId">Mã phiếu</th>
+                            <th class="sortable" data-sort="studentId">MSSV</th>
+                            <th class="sortable" data-sort="studentName">Sinh viên</th>
+                            <th class="sortable" data-sort="invoiceId">Mã HĐ</th>
+                            <th class="sortable" data-sort="amountDue">Số tiền</th>
+                            <th class="sortable" data-sort="status">Trạng thái</th>
+                            <th class="sortable" data-sort="paymentDate">Ngày đóng</th>
+                            <th style="text-align:center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="phieuthu-list-body">
+                        <tr><td colspan="8" style="text-align:center; padding:20px">Đang tải dữ liệu......</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button id="btnPrevPage" class="page-btn">◀️</button>
+                <span id="pageInfo" class="page-info">Trang 1</span>
+                <button id="btnNextPage" class="page-btn">▶️</button>
+            </div>
+        </div>
+
+        <div id="detailPanel" class="detail-panel" style="display: none;">
+            <div class="detail-header">
+                <h3 id="detailPanelTitle">📋 Chi tiết phiếu thu</h3>
+                <button id="btnCloseDetailPanel" class="btn-close-detail">✖️ Đóng</button>
+            </div>
+            <div id="detailContent"></div>
+            <div class="detail-actions" id="detailActions" style="display: none; margin-top: 20px;">
+                <button id="btnPayInDetail" class="btn-pay" style="background:#28a745; color:white; padding:10px 20px; border:none; border-radius:4px; margin-right:8px">💳 Thanh toán ngay</button>
+                <button id="btnConfirmInDetail" class="btn-confirm" style="display:none; background:#007bff; color:white; padding:10px 20px; border:none; border-radius:4px">✅ Xác nhận đã nhận tiền</button>
+            </div>
+        </div>
+
+        <template id="phieuthu-row-template">
+            <tr style="border-bottom: 1px solid #eee">
+                <td style="padding:12px"><b class="pt-receiptid"></b></td>
+                <td style="padding:12px" class="pt-studentid"></td>
+                <td style="padding:12px" class="pt-studentname"></td>
+                <td style="padding:12px" class="pt-invoiceid"></td>
+                <td style="padding:12px" class="pt-amount"></td>
+                <td style="padding:12px" class="pt-status"></td>
+                <td style="padding:12px" class="pt-paymentdate"></td>
+                <td class="action-buttons">
+                    <button class="btn-view-pt btn-view">👁️ Chi tiết</button>
+                    <button class="btn-pay-pt btn-pay" style="display:none">💳 Thanh toán</button>
+                    <button class="btn-confirm-pt btn-confirm" style="display:none; background:#007bff; color:white; border:none; padding:4px 10px; border-radius:4px; cursor:pointer">✅ Xác nhận</button>
+                    <button class="btn-delete-pt btn-delete" style="display:none">🗑️ Xóa</button>
+                </td>
+             </tr>
+        </template>
+
+        <template id="detailContentTemplate">
+            <div class="detail-info">
+                <p><strong>Mã phiếu thu:</strong> <span class="detail-receiptid"></span></p>
+                <p><strong>MSSV:</strong> <span class="detail-studentid"></span></p>
+                <p><strong>Sinh viên:</strong> <span class="detail-studentname"></span></p>
+                <p><strong>Lớp:</strong> <span class="detail-class"></span></p>
+                <p><strong>Mã hóa đơn:</strong> <span class="detail-invoiceid"></span></p>
+                <p><strong>Phòng:</strong> <span class="detail-roomid"></span></p>
+                <p><strong>Số tiền phải đóng:</strong> <b class="detail-amount" style="color:#e67e22"></b></p>
+                <p><strong>Trạng thái:</strong> <span class="detail-status"></span></p>
+                <p><strong>Ngày đóng:</strong> <span class="detail-paymentdate"></span></p>
+            </div>
+        </template>
+    </template>
+
+    <script type="module" src="../../js/admin_pages/phieuthu.js"></script>
+</body>
+</html>

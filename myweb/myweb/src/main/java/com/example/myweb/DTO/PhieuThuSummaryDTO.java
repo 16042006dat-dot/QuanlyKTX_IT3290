@@ -5,11 +5,11 @@ import java.time.LocalDate;
 
 @Data
 public class PhieuThuSummaryDTO {
-    private Integer maPhieu;
-    private Double soTienPhaiDong;
-    private String trangThaiPhieuThu;
-    private LocalDate ngayDong;
-    private String studentMssv;
+    private Integer receiptId;
+    private Double amountDue;
+    private String status;
+    private LocalDate paymentDate;
+    private String studentId;
     private String studentName;
-    private Integer maHoaDon;
+    private Integer invoiceId;
 }

@@ -11,28 +11,42 @@ public class HopDongSpecification {
         return (root, query, cb) -> {
             Predicate predicate = cb.conjunction();
 
-            // Join với student và room để lọc
             Join<Object, Object> studentJoin = root.join("student", JoinType.LEFT);
             Join<Object, Object> roomJoin = root.join("room", JoinType.LEFT);
 
+            if (filterDTO.getSearchContractId() != null) {
+                predicate = cb.and(predicate,
+                        cb.equal(root.get("contractId"), filterDTO.getSearchContractId()));
+            }
+
             if (filterDTO.getSearchStudentName() != null && !filterDTO.getSearchStudentName().trim().isEmpty()) {
                 predicate = cb.and(predicate,
-                        cb.like(cb.lower(studentJoin.get("name")), "%" + filterDTO.getSearchStudentName().toLowerCase() + "%"));
+                        cb.like(cb.lower(studentJoin.get("fullName")), "%" + filterDTO.getSearchStudentName().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getSearchStudentMssv() != null && !filterDTO.getSearchStudentMssv().trim().isEmpty()) {
+            if (filterDTO.getSearchStudentId() != null && !filterDTO.getSearchStudentId().trim().isEmpty()) {
                 predicate = cb.and(predicate,
-                        cb.like(cb.lower(studentJoin.get("mssv")), "%" + filterDTO.getSearchStudentMssv().toLowerCase() + "%"));
+                        cb.like(cb.lower(studentJoin.get("studentId")), "%" + filterDTO.getSearchStudentId().toLowerCase() + "%"));
             }
 
-            if (filterDTO.getSearchRoomMaPhong() != null) {
+            if (filterDTO.getSearchRoomId() != null) {
                 predicate = cb.and(predicate,
-                        cb.equal(roomJoin.get("maPhong"), filterDTO.getSearchRoomMaPhong()));
+                        cb.equal(roomJoin.get("roomId"), filterDTO.getSearchRoomId()));
             }
 
-            if (filterDTO.getTrangThai() != null && !filterDTO.getTrangThai().trim().isEmpty()) {
+            if (filterDTO.getStatus() != null && !filterDTO.getStatus().trim().isEmpty()) {
                 predicate = cb.and(predicate,
-                        cb.equal(root.get("trangThai"), filterDTO.getTrangThai()));
+                        cb.equal(root.get("status"), filterDTO.getStatus()));
+            }
+
+            if (filterDTO.getSearchStartDate() != null) {
+                predicate = cb.and(predicate,
+                        cb.greaterThanOrEqualTo(root.get("startDate"), filterDTO.getSearchStartDate()));
+            }
+
+            if (filterDTO.getSearchEndDate() != null) {
+                predicate = cb.and(predicate,
+                        cb.lessThanOrEqualTo(root.get("endDate"), filterDTO.getSearchEndDate()));
             }
 
             return predicate;

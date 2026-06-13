@@ -4,7 +4,6 @@ import com.example.myweb.DTO.*;
 import com.example.myweb.Service.NhanVienService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,37 +18,19 @@ public class NhanVienController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<NhanVienSummaryDTO> search(
-            @RequestParam(required = false) String searchTen,
-            @RequestParam(required = false) String chucVu,
-            @RequestParam(required = false) Integer maNguoiPhuTrach,
+            @RequestParam(required = false) Integer searchStaffId,
+            @RequestParam(required = false) String searchName,
+            @RequestParam(required = false) String position,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maNv") String sortBy,
+            @RequestParam(defaultValue = "staffId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         NhanVienFilterDTO filterDTO = new NhanVienFilterDTO();
-        filterDTO.setSearchTen(searchTen);
-        filterDTO.setChucVu(chucVu);
-        filterDTO.setMaNguoiPhuTrach(maNguoiPhuTrach);
-        filterDTO.setPage(page);
-        filterDTO.setSize(size);
-        filterDTO.setSortBy(sortBy);
-        filterDTO.setSortDir(sortDir);
-
-        return nhanVienService.searchAndFilter(filterDTO);
-    }
-
-    @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public Page<NhanVienSummaryDTO> getAll(
-            @RequestParam(defaultValue = "0") Integer page,
-            @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "maNv") String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDir) {
-
-        NhanVienFilterDTO filterDTO = new NhanVienFilterDTO();
+        filterDTO.setSearchStaffId(searchStaffId);
+        filterDTO.setSearchName(searchName);
+        filterDTO.setPosition(position);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
@@ -59,26 +40,73 @@ public class NhanVienController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public NhanVienDetailDTO getById(@PathVariable Integer id) {
         return nhanVienService.getDetail(id);
     }
 
+    // Admin tạo tài khoản đăng nhập cho nhân viên
+    @PostMapping("/{id}/account")
+    public java.util.Map<String, String> createAccount(@PathVariable Integer id,
+                                                        @RequestBody java.util.Map<String, String> request) {
+        nhanVienService.createAccount(id, request.get("username"), request.get("password"));
+        return java.util.Map.of("message", "Đã tạo tài khoản đăng nhập cho nhân viên");
+    }
+
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public NhanVienDetailDTO create(@Valid @RequestBody NhanVienCreateDTO createDTO) {
         return nhanVienService.create(createDTO);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public NhanVienDetailDTO update(@PathVariable Integer id, @Valid @RequestBody NhanVienCreateDTO updateDTO) {
+    public NhanVienDetailDTO update(@PathVariable Integer id, @Valid @RequestBody NhanVienUpdateDTO updateDTO) {
         return nhanVienService.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable Integer id) {
         nhanVienService.delete(id);
+    }
+
+    @PostMapping("/{id}/add-subordinate/{subordinateId}")
+    public NhanVienDetailDTO addSubordinate(@PathVariable Integer id, @PathVariable Integer subordinateId) {
+        return nhanVienService.addSubordinate(id, subordinateId);
+    }
+
+    @DeleteMapping("/{id}/remove-subordinate/{subordinateId}")
+    public NhanVienDetailDTO removeSubordinate(@PathVariable Integer id, @PathVariable Integer subordinateId) {
+        return nhanVienService.removeSubordinate(id, subordinateId);
+    }
+
+    @PostMapping("/{id}/add-building/{buildingId}")
+    public NhanVienDetailDTO addBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
+        return nhanVienService.addBuilding(id, buildingId);
+    }
+
+    @DeleteMapping("/{id}/remove-building/{buildingId}")
+    public NhanVienDetailDTO removeBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
+        return nhanVienService.removeBuilding(id, buildingId);
+    }
+
+    // Gắn tòa nhà trực thuộc cho nhân viên (BAOVE/VESINH/BAODUONG/THUNGAN)
+    @PutMapping("/{id}/set-building/{buildingId}")
+    public NhanVienDetailDTO setAssignedBuilding(@PathVariable Integer id, @PathVariable Integer buildingId) {
+        return nhanVienService.setAssignedBuilding(id, buildingId);
+    }
+
+    @DeleteMapping("/{id}/set-building")
+    public NhanVienDetailDTO removeAssignedBuilding(@PathVariable Integer id) {
+        return nhanVienService.setAssignedBuilding(id, null);
+    }
+
+    @PatchMapping("/{id}/disable-account")
+    public java.util.Map<String, String> disableAccount(@PathVariable Integer id) {
+        nhanVienService.disableAccount(id);
+        return java.util.Map.of("message", "Đã vô hiệu hóa tài khoản");
+    }
+
+    @PatchMapping("/{id}/enable-account")
+    public java.util.Map<String, String> enableAccount(@PathVariable Integer id) {
+        nhanVienService.enableAccount(id);
+        return java.util.Map.of("message", "Đã kích hoạt tài khoản");
     }
 }

@@ -1,5 +1,6 @@
 package com.example.myweb.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,34 +12,42 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "phu_huynh")
+@Table(name = "parent")
 public class PhuHuynh {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer maPh;
+    @Column(name = "parent_id")
+    private Integer parentId;
 
-    private String fullName;  // ⭐ GỘP HỌ TÊN: "Nguyễn Văn A"
-    private String diaChi;
-    private String ngheNghiep;
+    @Column(name = "full_name")
+    private String fullName;
 
-    // ⭐ 1 phụ huynh có nhiều con (nhiều sinh viên)
-    @OneToMany(mappedBy = "phuHuynh", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Column(name = "address")
+    private String address;
+
+    @Column(name = "occupation")
+    private String occupation;
+
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Student> students = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name = "phu_huynh_sdt", joinColumns = @JoinColumn(name = "ma_ph"))
-    @Column(name = "sdt_ph")
-    private List<String> soDienThoais = new ArrayList<>();
+    @CollectionTable(name = "parent_phone", joinColumns = @JoinColumn(name = "parent_id"))
+    @Column(name = "phone")
+    private List<String> phoneNumbers = new ArrayList<>();
 
-    // Helper method
+    @OneToOne(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnoreProperties("parent")
+    private Account account;
+
     public void addStudent(Student student) {
         students.add(student);
-        student.setPhuHuynh(this);
+        student.setParent(this);
     }
 
     public void removeStudent(Student student) {
         students.remove(student);
-        student.setPhuHuynh(null);
+        student.setParent(null);
     }
 }

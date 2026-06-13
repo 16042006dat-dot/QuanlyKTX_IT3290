@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>CSKH - Phản hồi</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <style>
+        .cskh-wrap { max-width: 1200px; margin: 0 auto; }
+        .cskh-toolbar {
+            display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+            background: #fff; padding: 16px 20px; border-radius: 14px; margin-bottom: 18px;
+        }
+        .cskh-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; }
+        .cskh-table th, .cskh-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #eef2f6; font-size: 14px; vertical-align: top; }
+        .cskh-table th { background: #2E5C8A; color: #fff; font-weight: 600; }
+        .cskh-table tr:hover td { background: #f6f9fc; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-anninh { background: #fde8e8; color: #c0392b; }
+        .badge-vesinh { background: #e8f8f0; color: #27ae60; }
+        .badge-csvc   { background: #fff3e0; color: #e67e22; }
+        .badge-other  { background: #f0f0f0; color: #7f8c8d; }
+        .cskh-content { max-width: 380px; white-space: pre-wrap; line-height: 1.5; }
+        .cskh-status-select, .cskh-staff-select {
+            padding: 5px 8px; border: 1px solid #d7dee8; border-radius: 8px; font-size: 13px;
+        }
+        .btn-assign { padding: 5px 12px; background: #3498db; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; }
+        .btn-assign:hover { background: #2980b9; }
+        .ph-empty { text-align: center; color: #95a5a6; padding: 40px; }
+        .ph-time { color: #95a5a6; font-size: 12px; white-space: nowrap; }
+        .filter-select { padding: 7px 12px; border: 1px solid #d7dee8; border-radius: 8px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <template id="cskh-template">
+        <div class="cskh-wrap">
+            <div class="cskh-toolbar">
+                <strong style="font-size:18px; color:#34495e;">🎧 Quản lý phản hồi (CSKH)</strong>
+                <span style="flex:1"></span>
+                <select id="filterCategory" class="filter-select">
+                    <option value="">Tất cả loại</option>
+                    <option value="An ninh">An ninh</option>
+                    <option value="Vệ sinh">Vệ sinh</option>
+                    <option value="CSVC">CSVC</option>
+                    <option value="Khác">Khác</option>
+                </select>
+                <select id="filterStatus" class="filter-select">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="Chưa xử lý">Chưa xử lý</option>
+                    <option value="Đang xử lý">Đang xử lý</option>
+                    <option value="Đã xử lý">Đã xử lý</option>
+                </select>
+            </div>
+
+            <table class="cskh-table">
+                <thead>
+                    <tr>
+                        <th>Sinh viên</th>
+                        <th>Loại</th>
+                        <th>Nội dung</th>
+                        <th>Thời gian</th>
+                        <th>Nhân viên phụ trách</th>
+                        <th>Trạng thái</th>
+                        <th>Giao việc</th>
+                    </tr>
+                </thead>
+                <tbody id="cskhTableBody"></tbody>
+            </table>
+        </div>
+    </template>
+    <script type="module" src="../../js/staff_pages/cskh.js"></script>
+</body>
+</html>

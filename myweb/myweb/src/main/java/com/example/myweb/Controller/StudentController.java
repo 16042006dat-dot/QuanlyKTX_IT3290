@@ -2,11 +2,12 @@ package com.example.myweb.Controller;
 
 import com.example.myweb.DTO.*;
 import com.example.myweb.Exception.AppException;
+import com.example.myweb.Service.NhanVienService;
 import com.example.myweb.Service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.Map;
 import java.util.List;
 
@@ -16,78 +17,100 @@ import java.util.List;
 public class StudentController {
 
     private final StudentService studentService;
+    private final NhanVienService nhanVienService;
 
-    public StudentController(StudentService studentService) {
+    public StudentController(StudentService studentService, NhanVienService nhanVienService) {
         this.studentService = studentService;
+        this.nhanVienService = nhanVienService;
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public Page<StudentSummaryDTO> search(
             @RequestParam(required = false) String searchName,
-            @RequestParam(required = false) String searchMssv,
-            @RequestParam(required = false) Integer maPhong,
-            @RequestParam(required = false) Double minGia,
-            @RequestParam(required = false) Double maxGia,
-            @RequestParam(required = false) String trangThai,
+            @RequestParam(required = false) String searchStudentId,
+            @RequestParam(required = false) Integer searchRoomId,
+            @RequestParam(required = false) String searchClass,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "mssv") String sortBy,
+            @RequestParam(defaultValue = "studentId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         StudentFilterDTO filterDTO = new StudentFilterDTO();
         filterDTO.setSearchName(searchName);
-        filterDTO.setSearchMssv(searchMssv);
-        filterDTO.setMaPhong(maPhong);
-        filterDTO.setMinGia(minGia);
-        filterDTO.setMaxGia(maxGia);
-        filterDTO.setTrangThai(trangThai);
+        filterDTO.setSearchStudentId(searchStudentId);
+        filterDTO.setSearchRoomId(searchRoomId);
+        filterDTO.setSearchClass(searchClass);
         filterDTO.setPage(page);
         filterDTO.setSize(size);
         filterDTO.setSortBy(sortBy);
         filterDTO.setSortDir(sortDir);
-        
+
         return studentService.searchAndFilter(filterDTO);
     }
 
-    @GetMapping("/{mssv}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public StudentDetailDTO getDetail(@PathVariable String mssv) {
-        return studentService.getDetail(mssv);
+    @GetMapping("/{studentId}")
+    public StudentDetailDTO getDetail(@PathVariable String studentId) {
+        return studentService.getDetail(studentId);
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public StudentDetailDTO create(@Valid @RequestBody StudentCreateDTO createDTO) {
         return studentService.create(createDTO);
     }
 
-    @PutMapping("/{mssv}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public StudentDetailDTO update(@PathVariable String mssv, @Valid @RequestBody StudentCreateDTO updateDTO) {
-        return studentService.update(mssv, updateDTO);
+    @PutMapping("/{studentId}")
+    public StudentDetailDTO update(@PathVariable String studentId, @Valid @RequestBody StudentUpdateDTO updateDTO) {
+        return studentService.update(studentId, updateDTO);
     }
 
-    @DeleteMapping("/{mssv}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public void delete(@PathVariable String mssv) {
-        studentService.delete(mssv);
+    @DeleteMapping("/{studentId}")
+    public void delete(@PathVariable String studentId) {
+        studentService.delete(studentId);
     }
 
-    @GetMapping("/available/list")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public List<StudentSummaryDTO> getAvailable() {
-        return studentService.getAvailable();
+    @GetMapping("/availableRooms/list")
+    public List<StudentSummaryDTO> getAvailableRooms() {
+        return studentService.getAvailableRooms();
     }
 
-    @PutMapping("/{mssv}/reset-password")
-    @PreAuthorize("hasRole('ADMIN')")
-    public Map<String, String> resetPassword(@PathVariable String mssv, @RequestBody Map<String, String> request) {
+    @GetMapping("/availablePhuHuynh/list")
+    public List<StudentSummaryDTO> getAvailablePhuHuynh() {
+        return studentService.getAvailablePhuHuynh();
+    }
+
+    @PutMapping("/{studentId}/reset-password")
+    public Map<String, String> resetPassword(@PathVariable String studentId, @RequestBody Map<String, String> request) {
         String newPassword = request.get("password");
         if (newPassword == null || newPassword.length() < 6) {
             throw new AppException("Mật khẩu phải có ít nhất 6 ký tự");
         }
-        studentService.resetPassword(mssv, newPassword);
-        return Map.of("message", "Đã reset mật khẩu cho sinh viên " + mssv);
+        studentService.resetPassword(studentId, newPassword);
+        return Map.of("message", "Đã reset mật khẩu cho sinh viên " + studentId);
+    }
+
+    @PutMapping("/change-password")
+    public Map<String, String> changePassword(@RequestBody Map<String, String> request) {
+        String oldPassword = request.get("oldPassword");
+        String newPassword = request.get("newPassword");
+
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new AppException("Mật khẩu mới phải có ít nhất 6 ký tự");
+        }
+
+        studentService.changePassword(oldPassword, newPassword);
+        return Map.of("message", "Đổi mật khẩu thành công");
+    }
+
+    // USER xem thông tin phòng của mình
+    @GetMapping("/my-room")
+    public StudentDetailDTO getMyRoom() {
+        return studentService.getMyInfo();
+    }
+
+    // BAOVE xem sinh viên đang ở trong tòa của mình
+    @GetMapping("/in-building")
+    public List<StudentSummaryDTO> getStudentsInBuilding() {
+        List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
+        return studentService.getStudentsInBuilding(buildingIds);
     }
 }
