@@ -98,9 +98,9 @@
 
             // Màu chữ/lưới biểu đồ theo chế độ sáng/tối
             const isDark = document.body.classList.contains('dark-mode');
-            const axisColor = isDark ? '#94a3b8' : '#666';
-            const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-            const legendColor = isDark ? '#cbd5e0' : '#333';
+            const axisColor = isDark ? '#cbd5e0' : '#666';
+            const gridColor = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)';
+            const legendColor = isDark ? '#e2e8f0' : '#333';
 
             revenueChart = new Chart(ctx, {
                 type: 'line',

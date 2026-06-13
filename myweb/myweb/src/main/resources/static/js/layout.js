@@ -371,7 +371,9 @@ const DARK_MODE_CSS = `
     body.dark-mode thead th { background: #eef2f7 !important; color: #1a202c !important; border-color: #cbd5e0 !important; }
     body.dark-mode tbody tr { background: transparent !important; border-color: #3a4556 !important; }
     body.dark-mode tbody tr td { color: #e2e8f0 !important; border-color: #3a4556 !important; }
-    body.dark-mode tbody tr:hover { background-color: #323c4d !important; }
+    /* hover: phủ cả tr lẫn td (nhiều trang set nền hover sáng thẳng lên td -> làm mờ chữ) */
+    body.dark-mode tbody tr:hover,
+    body.dark-mode tbody tr:hover td { background-color: #323c4d !important; }
     body.dark-mode .pagination { background: #252d3a !important; border-color: #3a4556 !important; }
     body.dark-mode .sortable:hover { background-color: #d6dee8 !important; }
 
