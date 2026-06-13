@@ -237,6 +237,21 @@ public class HopDongService {
         if (username == null) throw new AppException("Không xác định được người dùng");
         Student student = studentRepo.findById(username)
                 .orElseThrow(() -> new AppException("Không tìm thấy thông tin sinh viên"));
+
+        // Chặn nếu sinh viên đang có hợp đồng còn hiệu lực (chưa hủy/hết hạn, ngày kết thúc chưa qua)
+        boolean dangCoHieuLuc = repo.findByStudent_StudentId(username).stream().anyMatch(hd -> {
+            String st = hd.getStatus() == null ? "" : hd.getStatus().trim();
+            boolean ketThuc = st.equalsIgnoreCase("Đã hủy") || st.equalsIgnoreCase("CANCELLED")
+                    || st.equalsIgnoreCase("Hết hạn") || st.equalsIgnoreCase("Đã hết hạn")
+                    || st.equalsIgnoreCase("EXPIRED") || st.equalsIgnoreCase("Từ chối")
+                    || st.equalsIgnoreCase("REJECTED");
+            if (ketThuc) return false;
+            return hd.getEndDate() == null || !hd.getEndDate().isBefore(java.time.LocalDate.now());
+        });
+        if (dangCoHieuLuc) {
+            throw new AppException("Bạn đang có hợp đồng còn hiệu lực nên không thể gửi yêu cầu mới. Vui lòng đợi hợp đồng hết hạn hoặc liên hệ quản lý để hủy.");
+        }
+
         Room room = roomRepo.findById(dto.getRoomId())
                 .orElseThrow(() -> new AppException("Không tìm thấy phòng"));
 
