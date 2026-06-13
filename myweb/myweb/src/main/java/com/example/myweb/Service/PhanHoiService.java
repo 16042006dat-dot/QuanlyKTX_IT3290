@@ -168,11 +168,15 @@ public class PhanHoiService {
         throw new AppException("Bạn không có quyền xem phản hồi");
     }
 
+    // Các vai trò xử lý được phản hồi (CSKH có thể giao việc cho)
+    private static final java.util.Set<String> FEEDBACK_ROLES =
+            java.util.Set.of("QUANLY", "BAOVE", "VESINH", "BAODUONG");
+
     /**
      * Trả về danh sách nhân viên phù hợp để CSKH giao việc.
-     * Lọc theo tòa nhà sinh viên đang ở:
-     * - Có tòa → lấy nhân viên thuộc tòa đó (assignedBuilding hoặc buildings quản lý)
-     * - Không có tòa → cskhHandles=true, danh sách rỗng
+     * - Sinh viên không ở tòa nào → cskhHandles=true (CSKH tự đảm nhận).
+     * - Có tòa → hiện đầy đủ các vai trò xử lý phản hồi (Quản lý/Bảo vệ/Vệ sinh/Bảo dưỡng)
+     *   thuộc tòa đó HOẶC chưa được gán tòa nào (pool chung). Loại nhân viên đã gán tòa khác.
      */
     public Map<String, Object> getEligibleStaff(Integer feedbackId) {
         perm.require("FEEDBACK_ASSIGN");
@@ -197,13 +201,16 @@ public class PhanHoiService {
         result.put("buildingName", building.getBuildingName());
 
         List<NhanVienSummaryDTO> eligible = nhanVienRepository.findAll().stream()
+                // chỉ các vai trò xử lý phản hồi
+                .filter(nv -> FEEDBACK_ROLES.contains(NhanVienService.positionToRole(nv.getPosition())))
+                // thuộc tòa này, hoặc quản lý tòa này, hoặc chưa gán tòa nào
                 .filter(nv -> {
-                    if (nv.getAssignedBuilding() != null
-                            && buildingId.equals(nv.getAssignedBuilding().getBuildingId())) {
-                        return true;
-                    }
-                    return nv.getBuildings().stream()
+                    boolean assignedHere = nv.getAssignedBuilding() != null
+                            && buildingId.equals(nv.getAssignedBuilding().getBuildingId());
+                    boolean managesHere = nv.getBuildings().stream()
                             .anyMatch(b -> buildingId.equals(b.getBuildingId()));
+                    boolean chuaGanToa = nv.getAssignedBuilding() == null && nv.getBuildings().isEmpty();
+                    return assignedHere || managesHere || chuaGanToa;
                 })
                 .map(this::toStaffSummaryDTO)
                 .collect(Collectors.toList());
