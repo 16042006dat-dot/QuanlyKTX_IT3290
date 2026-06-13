@@ -318,6 +318,25 @@ async function loadData() {
                 btnDelete.style.display = "inline-block";
                 btnDelete.onclick = () => deleteHopDong(hd.contractId);
             }
+
+            // HĐ "Chờ duyệt" -> hiện nút Duyệt / Từ chối (admin + quản lý)
+            const isPending = hd.status === 'Chờ duyệt' || hd.status === 'PENDING' || hd.status === 'Chờ xử lý';
+            if (isPending && canWrite) {
+                const cell = btnEdit.parentElement;
+
+                const btnApprove = document.createElement("button");
+                btnApprove.textContent = "✅ Duyệt";
+                btnApprove.style.cssText = "background:#27ae60;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;margin-right:5px";
+                btnApprove.onclick = () => approveHopDong(hd.contractId);
+
+                const btnReject = document.createElement("button");
+                btnReject.textContent = "✖️ Từ chối";
+                btnReject.style.cssText = "background:#e74c3c;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;margin-right:5px";
+                btnReject.onclick = () => rejectHopDong(hd.contractId);
+
+                cell.insertBefore(btnReject, cell.firstChild);
+                cell.insertBefore(btnApprove, cell.firstChild);
+            }
             tbody.appendChild(row);
         });
     } catch (err) {
@@ -350,6 +369,34 @@ async function deleteHopDong(id) {
         showLoading();
         await api.delete(`/hop-dong/${id}`);
         showSuccess("Đã xóa hợp đồng!");
+        await loadData();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+async function approveHopDong(id) {
+    if (!confirm(`Duyệt hợp đồng #${id}? Sinh viên sẽ được xếp vào phòng.`)) return;
+    try {
+        showLoading();
+        await api.put(`/hop-dong/${id}/approve`);
+        showSuccess("Đã duyệt hợp đồng!");
+        await loadData();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+async function rejectHopDong(id) {
+    if (!confirm(`Từ chối / hủy hợp đồng #${id}?`)) return;
+    try {
+        showLoading();
+        await api.put(`/hop-dong/${id}/cancel`);
+        showSuccess("Đã từ chối hợp đồng!");
         await loadData();
     } catch (err) {
         showError("Lỗi: " + err.message);

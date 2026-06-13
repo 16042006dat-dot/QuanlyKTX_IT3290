@@ -25,6 +25,25 @@ function initEvents() {
 
     const form = document.getElementById("requestForm");
     if (form) form.onsubmit = submitRequest;
+
+    // Chọn phòng -> tự điền tiền cọc (= giá phòng x 2), khóa không cho sửa
+    const roomSel = document.getElementById("requestRoomId");
+    if (roomSel) roomSel.onchange = updateDepositByRoom;
+    const depositInput = document.getElementById("requestDeposit");
+    if (depositInput) depositInput.readOnly = true;
+}
+
+async function updateDepositByRoom() {
+    const roomId = document.getElementById("requestRoomId").value;
+    const depositInput = document.getElementById("requestDeposit");
+    if (!depositInput) return;
+    if (!roomId) { depositInput.value = 0; return; }
+    try {
+        const room = await api.get(`/rooms/${roomId}`);
+        depositInput.value = (room.price || 0) * 2;
+    } catch (err) {
+        console.error("Lỗi lấy giá phòng:", err);
+    }
 }
 
 function openRequestPanel() {

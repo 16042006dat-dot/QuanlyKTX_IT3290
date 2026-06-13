@@ -11,24 +11,60 @@
         .hd-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; }
         .hd-table th, .hd-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #eef2f6; font-size: 14px; }
         .hd-table th { background: #2E5C8A; color: #fff; font-weight: 600; }
-        .hd-table tr:hover td { background: #f6f9fc; }
+        .hd-table tr:hover td { background: #e4edfa; transition: background 0.15s; }
         .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
         .badge-active   { background: #e8f8f0; color: #27ae60; }
         .badge-pending  { background: #fff3e0; color: #e67e22; }
         .badge-cancelled{ background: #fde8e8; color: #c0392b; }
         .hd-empty { text-align: center; color: #95a5a6; padding: 40px; }
+
+        /* ===== Form yêu cầu hợp đồng (đặt trong <head> để không bị renderLayout xóa) ===== */
+        .request-panel {
+            background:#fff; border-radius:16px; padding:26px; margin-top:18px; display:none;
+            box-shadow:0 6px 24px rgba(0,0,0,0.07); border:1px solid #eef2f6;
+        }
+        .req-title {
+            margin:0 0 20px; color:#2E5C8A; font-size:19px;
+            display:flex; align-items:center; gap:8px;
+            padding-bottom:14px; border-bottom:1px solid #eef2f6;
+        }
+        .req-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .req-field { display:flex; flex-direction:column; gap:6px; }
+        .req-field.req-full { grid-column:1 / -1; }
+        .req-field label { font-weight:600; font-size:13px; color:#475569; }
+        .req-field input, .req-field select {
+            padding:11px 13px; border:1.5px solid #e2e8f0; border-radius:10px;
+            font-size:14px; box-sizing:border-box; transition:all 0.2s; background:#f8fafc;
+        }
+        .req-field input:focus, .req-field select:focus {
+            outline:none; border-color:#4a6cf7; background:#fff;
+            box-shadow:0 0 0 3px rgba(74,108,247,0.12);
+        }
+        .req-field input[readonly] { background:#eef2f7; color:#64748b; cursor:not-allowed; font-weight:600; }
+        .req-hint { font-size:12px; color:#94a3b8; }
+        .req-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
+        .btn-request {
+            background:linear-gradient(135deg,#4a6cf7,#6a8dff); color:#fff; border:none;
+            padding:11px 22px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:600;
+            transition:all 0.2s;
+        }
+        .btn-request:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(74,108,247,0.35); }
+        .btn-cancel-req {
+            background:#eef2f6; color:#475569; border:none; padding:11px 22px;
+            border-radius:10px; cursor:pointer; font-size:14px; font-weight:600;
+        }
+        .btn-cancel-req:hover { background:#e2e8f0; }
+
+        /* Dark mode cho form yêu cầu */
+        body.dark-mode .request-panel { background:#2d3748 !important; border-color:#3a4556 !important; }
+        body.dark-mode .req-title { border-bottom-color:#3a4556 !important; }
+        body.dark-mode .req-field input,
+        body.dark-mode .req-field select { background:#1f2733 !important; border-color:#3a4556 !important; color:#e2e8f0 !important; }
+        body.dark-mode .req-field input[readonly] { background:#283143 !important; color:#94a3b8 !important; }
+        body.dark-mode .btn-cancel-req { background:#374357 !important; color:#e2e8f0 !important; }
     </style>
 </head>
 <body>
-    <style>
-        .request-panel { background:#fff; border-radius:14px; padding:22px; margin-top:18px; display:none; }
-        .request-panel h3 { margin:0 0 16px; color:#2E5C8A; }
-        .req-form-group { margin-bottom:14px; }
-        .req-form-group label { display:block; font-weight:600; margin-bottom:4px; font-size:13px; color:#555; }
-        .req-form-group input, .req-form-group select { width:100%; padding:8px 10px; border:1px solid #ddd; border-radius:6px; font-size:14px; box-sizing:border-box; }
-        .btn-request { background:#2E5C8A; color:white; border:none; padding:9px 20px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; }
-        .btn-cancel-req { background:#e5e5e5; color:#333; border:none; padding:9px 20px; border-radius:8px; cursor:pointer; font-size:14px; margin-left:8px; }
-    </style>
     <template id="hopdong-user-template">
         <div class="hd-wrap">
             <div class="hd-head" style="display:flex; justify-content:space-between; align-items:center;">
@@ -36,29 +72,30 @@
                 <button id="btnOpenRequest" class="btn-request">➕ Yêu cầu hợp đồng mới</button>
             </div>
             <div id="requestPanel" class="request-panel">
-                <h3>📝 Yêu cầu hợp đồng thuê phòng</h3>
-                <form id="requestForm">
-                    <div class="req-form-group">
-                        <label>Phòng muốn thuê</label>
+                <h3 class="req-title">📝 Yêu cầu hợp đồng thuê phòng</h3>
+                <form id="requestForm" class="req-grid">
+                    <div class="req-field req-full">
+                        <label>🏠 Phòng muốn thuê</label>
                         <select id="requestRoomId" required>
                             <option value="">-- Đang tải danh sách phòng... --</option>
                         </select>
                     </div>
-                    <div class="req-form-group">
-                        <label>Ngày bắt đầu</label>
+                    <div class="req-field">
+                        <label>📅 Ngày bắt đầu</label>
                         <input type="date" id="requestStartDate" required>
                     </div>
-                    <div class="req-form-group">
-                        <label>Ngày kết thúc</label>
+                    <div class="req-field">
+                        <label>📅 Ngày kết thúc</label>
                         <input type="date" id="requestEndDate" required>
                     </div>
-                    <div class="req-form-group">
-                        <label>Tiền đặt cọc (VNĐ)</label>
-                        <input type="number" id="requestDeposit" min="0" value="0">
+                    <div class="req-field req-full">
+                        <label>💰 Tiền đặt cọc (VNĐ)</label>
+                        <input type="number" id="requestDeposit" min="0" value="0" readonly>
+                        <small class="req-hint">Tự động tính = giá phòng × 2 khi chọn phòng</small>
                     </div>
-                    <div>
-                        <button type="submit" class="btn-request">📨 Gửi yêu cầu</button>
+                    <div class="req-actions req-full">
                         <button type="button" id="btnCloseRequestPanel" class="btn-cancel-req">Hủy</button>
+                        <button type="submit" class="btn-request">📨 Gửi yêu cầu</button>
                     </div>
                 </form>
             </div>
