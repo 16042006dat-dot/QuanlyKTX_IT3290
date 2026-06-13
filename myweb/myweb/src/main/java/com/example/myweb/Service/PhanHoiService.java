@@ -175,8 +175,8 @@ public class PhanHoiService {
     /**
      * Trả về danh sách nhân viên phù hợp để CSKH giao việc.
      * - Sinh viên không ở tòa nào → cskhHandles=true (CSKH tự đảm nhận).
-     * - Có tòa → hiện đầy đủ các vai trò xử lý phản hồi (Quản lý/Bảo vệ/Vệ sinh/Bảo dưỡng)
-     *   thuộc tòa đó HOẶC chưa được gán tòa nào (pool chung). Loại nhân viên đã gán tòa khác.
+     * - Có tòa → chỉ hiện nhân viên xử lý phản hồi (Quản lý/Bảo vệ/Vệ sinh/Bảo dưỡng)
+     *   thuộc ĐÚNG tòa đó (được gán hoặc quản lý tòa). Không hiện nhân viên tòa khác / chưa gán tòa.
      */
     public Map<String, Object> getEligibleStaff(Integer feedbackId) {
         perm.require("FEEDBACK_ASSIGN");
@@ -203,14 +203,13 @@ public class PhanHoiService {
         List<NhanVienSummaryDTO> eligible = nhanVienRepository.findAll().stream()
                 // chỉ các vai trò xử lý phản hồi
                 .filter(nv -> FEEDBACK_ROLES.contains(NhanVienService.positionToRole(nv.getPosition())))
-                // thuộc tòa này, hoặc quản lý tòa này, hoặc chưa gán tòa nào
+                // chỉ nhân viên thuộc đúng tòa này (được gán hoặc quản lý tòa)
                 .filter(nv -> {
                     boolean assignedHere = nv.getAssignedBuilding() != null
                             && buildingId.equals(nv.getAssignedBuilding().getBuildingId());
                     boolean managesHere = nv.getBuildings().stream()
                             .anyMatch(b -> buildingId.equals(b.getBuildingId()));
-                    boolean chuaGanToa = nv.getAssignedBuilding() == null && nv.getBuildings().isEmpty();
-                    return assignedHere || managesHere || chuaGanToa;
+                    return assignedHere || managesHere;
                 })
                 .map(this::toStaffSummaryDTO)
                 .collect(Collectors.toList());
