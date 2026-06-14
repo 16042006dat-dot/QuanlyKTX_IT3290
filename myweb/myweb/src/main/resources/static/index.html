@@ -153,31 +153,7 @@
                     }
                 }
             });
-
-            applyChartTheme();
         }
-
-        // Cập nhật màu trục/legend/lưới biểu đồ theo theme hiện tại (gọi khi vẽ và khi đổi theme)
-        function applyChartTheme() {
-            if (!revenueChart) return;
-            const isDark = document.body.classList.contains('dark-mode');
-            const axisColor = isDark ? '#cbd5e0' : '#666';
-            const gridColor = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)';
-            const legendColor = isDark ? '#e2e8f0' : '#333';
-            const o = revenueChart.options;
-            o.plugins.legend.labels = o.plugins.legend.labels || {};
-            o.plugins.legend.labels.color = legendColor;
-            o.scales.x.ticks.color = axisColor;
-            o.scales.x.grid.color = gridColor;
-            o.scales.y.ticks.color = axisColor;
-            o.scales.y.grid.color = gridColor;
-            revenueChart.update('none');
-        }
-
-        // Đổi theme -> cập nhật màu biểu đồ ngay (không cần load lại).
-        // Nghe cả custom event lẫn thay đổi class trên <body> để chắc chắn luôn cập nhật.
-        window.addEventListener('themechange', applyChartTheme);
-        new MutationObserver(applyChartTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
         function renderDashboardContent(stats, monthly) {
             const contentDiv = document.getElementById("app-content");
