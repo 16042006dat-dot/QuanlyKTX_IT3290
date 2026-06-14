@@ -44,19 +44,23 @@
             user-select: none;
         }
         .bg-carousel.dragging { cursor: grabbing; }
+        
+        /* ĐÃ SỬA: track có chiều rộng 500% cho 5 slide */
         .bg-track {
             display: flex;
+            width: 500%;
             height: 100%;
             will-change: transform;
         }
+        
+        /* ĐÃ SỬA: mỗi slide chiếm 20% của track */
         .bg-slide {
-            width: 100%;
+            width: 20%;
             height: 100%;
-            flex-shrink: 0;
+            flex: 0 0 20%;
             background-position: center;
             background-repeat: no-repeat;
-            background-size: contain;
-            background-color: #ffffff;
+            background-size: cover;
             -webkit-user-drag: none;
         }
 
@@ -688,23 +692,34 @@
         (function bgCarousel() {
             const carousel = document.getElementById("bgCarousel");
             const track = document.getElementById("bgTrack");
-            const N = 5;
+            const SLIDE_COUNT = 5;      // 5 slide
+            const PERCENT_PER_SLIDE = 100 / SLIDE_COUNT;  // = 20%
             let index = 1;
             let timer = null;
             let dragging = false, startX = 0, delta = 0;
 
             const place = (animate) => {
                 track.style.transition = animate ? "transform 0.7s ease" : "none";
-                track.style.transform = `translateX(${-index * 100}vw)`;
+                // ĐÃ SỬA: dịch 20% mỗi lần (không phải 100%)
+                track.style.transform = `translateX(-${index * PERCENT_PER_SLIDE}%)`;
             };
             place(false);
 
-            const goNext = () => { index++; place(true); };
-            const goPrev = () => { index--; place(true); };
+            const goNext = () => { 
+                if (index < SLIDE_COUNT - 1) index++; 
+                else index = 1;
+                place(true); 
+            };
+            const goPrev = () => { 
+                if (index > 0) index--; 
+                else index = SLIDE_COUNT - 2;
+                place(true); 
+            };
 
             track.addEventListener("transitionend", () => {
-                if (index === N - 1) { index = 1; place(false); }
-                else if (index === 0) { index = 3; place(false); }
+                // Loop logic: nếu đến cuối thì nhảy về đầu
+                if (index === SLIDE_COUNT - 1) { index = 1; place(false); }
+                else if (index === 0) { index = SLIDE_COUNT - 2; place(false); }
             });
 
             const startAuto = () => { stopAuto(); timer = setInterval(goNext, 5000); };
@@ -718,7 +733,8 @@
             const onMove = (x) => {
                 if (!dragging) return;
                 delta = x - startX;
-                track.style.transform = `translateX(calc(${-index * 100}vw + ${delta}px))`;
+                // ĐÃ SỬA: dịch 20% mỗi lần + delta
+                track.style.transform = `translateX(calc(-${index * PERCENT_PER_SLIDE}% + ${delta}px))`;
             };
             const onUp = () => {
                 if (!dragging) return;
