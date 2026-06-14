@@ -20,12 +20,7 @@
         /* ===== Carousel nền: tự nhảy ảnh + kéo chuột ===== */
         .bg-carousel {
             position: fixed; inset: 0; z-index: 0; overflow: hidden;
-            /* Đỏ trùng viền trên (#c8102e) ở trên cùng -> NHẠT DẦN RA TRONG SUỐT về phía đầu ảnh,
-               phủ trên nền sáng trung tính (không có dải đen) */
-            background:
-                linear-gradient(to bottom,
-                    #c8102e 0px, #c8102e 78px, rgba(200, 16, 46, 0) 250px),
-                #eef0f3;
+            background: #eef0f3;
             cursor: grab;
             user-select: none; -webkit-user-select: none;
         }
@@ -36,16 +31,53 @@
         }
         .bg-slide {
             width: 100vw; height: 100%; flex-shrink: 0;
-            background-position: center; background-repeat: no-repeat; background-size: contain;
+            background-position: center; background-repeat: no-repeat; background-size: cover;
             -webkit-user-drag: none;
         }
 
-        /* ===== Thanh viền trên (header) kiểu trang HUST ===== */
+        /* ===== LỚP GRADIENT MÀU ĐỎ CHUẨN BÁCH KHOA (#b80f14) ===== */
+        .header-gradient {
+            position: fixed;
+            top: 78px;
+            left: 0;
+            right: 0;
+            height: 110px;
+            z-index: 15;
+            pointer-events: none;
+            
+            /* Màu đỏ chuẩn #b80f14 - hơi ngả cam nhẹ như CSS gốc */
+            background: linear-gradient(
+                180deg,
+                #b80f14 0%,
+                rgba(184, 15, 20, 0.75) 30%,
+                rgba(160, 12, 18, 0.5) 60%,
+                rgba(140, 10, 15, 0.25) 80%,
+                transparent 100%
+            );
+            
+            filter: none;
+            opacity: 1;
+        }
+        
+        /* Lớp phụ chuyển tiếp từ header xuống */
+        .top-bar::after {
+            content: '';
+            position: absolute;
+            bottom: -45px;
+            left: 0;
+            right: 0;
+            height: 45px;
+            background: linear-gradient(to bottom, #b80f14, rgba(160, 12, 18, 0.5), transparent);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* ===== Thanh viền trên (header) - màu chuẩn #b80f14 ===== */
         .top-bar {
             position: fixed;
             top: 0; left: 0; right: 0;
             height: 78px;
-            background: #c8102e;
+            background: #b80f14;    /* Màu đỏ chuẩn Bách Khoa */
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -71,6 +103,7 @@
             .brand-logo { height: 40px; }
             .top-bar { height: 64px; padding: 0 16px; }
             body { padding-top: 66px; }
+            .header-gradient { top: 64px; height: 90px; }
         }
         #login-form {
             background: white;
@@ -135,17 +168,15 @@
             text-decoration: underline;
         }
 
-        /* Nút mở login trong thanh header (cạnh lá cờ) */
         .top-actions { display: flex; align-items: center; gap: 14px; }
         .login-trigger {
-            background: #fff; color: #c8102e; border: none;
+            background: #fff; color: #b80f14; border: none;
             padding: 9px 20px; border-radius: 22px; font-size: 14px; font-weight: 700;
             cursor: pointer; display: flex; align-items: center; gap: 6px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.18); transition: all 0.2s;
         }
         .login-trigger:hover { background: #ffe8ea; transform: translateY(-1px); }
 
-        /* Modal đăng nhập */
         .modal-overlay {
             position: fixed; inset: 0; background: rgba(0,0,0,0.5);
             display: none; align-items: center; justify-content: center;
@@ -160,11 +191,10 @@
         }
         .modal-close:hover { color: #e74c3c; }
 
-        /* Viền dưới: dải chữ HUST chạy liên tục sang trái */
         .bottom-marquee {
             position: fixed; bottom: 0; left: 0; right: 0;
             height: 90px; overflow: hidden; z-index: 1000;
-            background-color: #babebd;   /* trùng màu nền ảnh chạy.png */
+            background-color: #babebd;
             box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.12);
             display: flex; align-items: center;
         }
@@ -175,7 +205,6 @@
         .marquee-track img {
             height: 56px; width: auto; display: block; margin-right: 72px;
         }
-        /* x2 bộ ảnh + dịch -50% -> ghép liền mạch (1 bộ luôn rộng hơn màn hình nhờ JS) */
         @keyframes marquee-left {
             from { transform: translateX(0); }
             to   { transform: translateX(-50%); }
@@ -183,6 +212,7 @@
     </style>
 </head>
 <body>
+    <!-- Carousel nền: giữ nguyên 3 ảnh chuyển động -->
     <div class="bg-carousel" id="bgCarousel">
         <div class="bg-track" id="bgTrack">
             <div class="bg-slide" style="background-image:url('./img/Home/trangchu3.jpg')"></div>
@@ -192,6 +222,10 @@
             <div class="bg-slide" style="background-image:url('./img/Home/trangchu1.png')"></div>
         </div>
     </div>
+    
+    <!-- === GRADIENT MÀU ĐỎ CHUẨN BÁCH KHOA (#b80f14) === -->
+    <div class="header-gradient"></div>
+    
     <header class="top-bar">
         <div class="brand">
             <img src="./img/Home/logo-dhbk.png" class="brand-logo" alt="Logo ĐHBK Hà Nội">
@@ -233,12 +267,12 @@
     <script type="module">
         import { api } from "./js/common/api.js";
 
-        // ===== Carousel nền: 5 slide [clone3, 1, 2, 3, clone1], bắt đầu ở slide 1 =====
+        // Carousel nền
         (function bgCarousel() {
             const carousel = document.getElementById("bgCarousel");
             const track = document.getElementById("bgTrack");
-            const N = 5;          // tổng slide (gồm 2 clone)
-            let index = 1;        // vị trí thật của trangchu1
+            const N = 5;
+            let index = 1;
             let timer = null;
             let dragging = false, startX = 0, delta = 0;
 
@@ -251,16 +285,14 @@
             const goNext = () => { index++; place(true); };
             const goPrev = () => { index--; place(true); };
 
-            // Khi chạm slide clone -> nhảy về slide thật (không animation) để lặp vô tận
             track.addEventListener("transitionend", () => {
-                if (index === N - 1) { index = 1; place(false); }   // clone1 -> trangchu1
-                else if (index === 0) { index = 3; place(false); }  // clone3 -> trangchu3
+                if (index === N - 1) { index = 1; place(false); }
+                else if (index === 0) { index = 3; place(false); }
             });
 
             const startAuto = () => { stopAuto(); timer = setInterval(goNext, 5000); };
             const stopAuto = () => { if (timer) { clearInterval(timer); timer = null; } };
 
-            // Kéo chuột / chạm để chuyển ảnh
             const onDown = (x) => {
                 dragging = true; startX = x; delta = 0;
                 stopAuto(); track.style.transition = "none";
@@ -293,11 +325,10 @@
             startAuto();
         })();
 
-        // Dải HUST: lặp ảnh "HUST" đơn (logobk.png) nhiều lần, chạy liên tục sang trái.
-        // Liền mạch = 1 bộ rộng hơn màn hình rồi nhân đôi + dịch -50%.
+        // Dải chạy dưới cùng
         (function buildMarquee() {
             const track = document.getElementById("marqueeTrack");
-            const src = "./img/Home/ch%E1%BA%A1y.png"; // chạy.png (URL-encode dấu tiếng Việt)
+            const src = "./img/Home/ch%E1%BA%A1y.png";
             const buildOnce = (n) => Array.from({ length: n }, () => `<img src="${src}" alt="HUST">`).join("");
             let n = 8;
             const render = () => { track.innerHTML = buildOnce(n) + buildOnce(n); };
@@ -314,7 +345,7 @@
             window.addEventListener("resize", () => requestAnimationFrame(ensureWide));
         })();
 
-        // Mở / đóng modal đăng nhập
+        // Modal login
         const overlay = document.getElementById("login-overlay");
         document.getElementById("btnOpenLogin").onclick = () => {
             overlay.classList.add("open");
