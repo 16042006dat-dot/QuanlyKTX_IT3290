@@ -6,12 +6,71 @@
     <link rel="stylesheet" href="css/base.css">
     <style>
         body {
-            background:  url('./img/background.jpg') center/cover no-repeat fixed;
+            background: #eef0f3;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
+            box-sizing: border-box;
+            padding-top: 80px;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        /* ===== Carousel nền: tự nhảy ảnh + kéo chuột ===== */
+        .bg-carousel {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden;
+            /* Đỏ trùng viền trên (#c8102e) ở trên cùng -> NHẠT DẦN RA TRONG SUỐT về phía đầu ảnh,
+               phủ trên nền sáng trung tính (không có dải đen) */
+            background:
+                linear-gradient(to bottom,
+                    #c8102e 0px, #c8102e 78px, rgba(200, 16, 46, 0) 250px),
+                #eef0f3;
+            cursor: grab;
+            user-select: none; -webkit-user-select: none;
+        }
+        .bg-carousel.dragging { cursor: grabbing; }
+        .bg-track {
+            display: flex; height: 100%;
+            will-change: transform;
+        }
+        .bg-slide {
+            width: 100vw; height: 100%; flex-shrink: 0;
+            background-position: center; background-repeat: no-repeat; background-size: contain;
+            -webkit-user-drag: none;
+        }
+
+        /* ===== Thanh viền trên (header) kiểu trang HUST ===== */
+        .top-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 78px;
+            background: #c8102e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+            z-index: 1000;
+        }
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .brand-logo { height: 52px; width: auto; display: block; }
+        .brand-text { color: #fff; line-height: 1.25; }
+        .brand-vi {
+            font-size: 21px; font-weight: 800; letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .brand-en { font-size: 11.5px; font-weight: 500; letter-spacing: 0.3px; opacity: 0.92; }
+        .flag-box {
+            background: #fff; border-radius: 6px; padding: 5px 7px;
+            display: flex; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+        @media (max-width: 640px) {
+            .brand-vi { font-size: 15px; }
+            .brand-en { font-size: 9px; }
+            .brand-logo { height: 40px; }
+            .top-bar { height: 64px; padding: 0 16px; }
+            body { padding-top: 66px; }
         }
         #login-form {
             background: white;
@@ -75,23 +134,198 @@
         .signup-link a:hover {
             text-decoration: underline;
         }
+
+        /* Nút mở login trong thanh header (cạnh lá cờ) */
+        .top-actions { display: flex; align-items: center; gap: 14px; }
+        .login-trigger {
+            background: #fff; color: #c8102e; border: none;
+            padding: 9px 20px; border-radius: 22px; font-size: 14px; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; gap: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18); transition: all 0.2s;
+        }
+        .login-trigger:hover { background: #ffe8ea; transform: translateY(-1px); }
+
+        /* Modal đăng nhập */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            display: none; align-items: center; justify-content: center;
+            z-index: 2000; backdrop-filter: blur(2px);
+        }
+        .modal-overlay.open { display: flex; }
+        #login-form { position: relative; }
+        .modal-close {
+            position: absolute; top: 14px; right: 16px;
+            background: none; border: none; font-size: 20px; color: #95a5a6;
+            cursor: pointer; line-height: 1;
+        }
+        .modal-close:hover { color: #e74c3c; }
+
+        /* Viền dưới: dải chữ HUST chạy liên tục sang trái */
+        .bottom-marquee {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: 90px; overflow: hidden; z-index: 1000;
+            background-color: #babebd;   /* trùng màu nền ảnh chạy.png */
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.12);
+            display: flex; align-items: center;
+        }
+        .marquee-track {
+            display: flex; align-items: center; flex-shrink: 0; white-space: nowrap;
+            animation: marquee-left 28s linear infinite;
+        }
+        .marquee-track img {
+            height: 56px; width: auto; display: block; margin-right: 72px;
+        }
+        /* x2 bộ ảnh + dịch -50% -> ghép liền mạch (1 bộ luôn rộng hơn màn hình nhờ JS) */
+        @keyframes marquee-left {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
     </style>
 </head>
 <body>
-    <div id="login-form">
-        <h2>🔐 Đăng Nhập</h2>
-        <div>
-            <input id="username" type="text" placeholder="Tên đăng nhập" required>
-            <input id="password" type="password" placeholder="Mật khẩu" required>
-            <button id="btnLogin">Đăng nhập</button>
-            <div class="signup-link">
-                Chưa có tài khoản? <a href="/signup.html">Đăng ký ngay</a>
+    <div class="bg-carousel" id="bgCarousel">
+        <div class="bg-track" id="bgTrack">
+            <div class="bg-slide" style="background-image:url('./img/Home/trangchu3.jpg')"></div>
+            <div class="bg-slide" style="background-image:url('./img/Home/trangchu1.png')"></div>
+            <div class="bg-slide" style="background-image:url('./img/Home/trangchu2.jpg')"></div>
+            <div class="bg-slide" style="background-image:url('./img/Home/trangchu3.jpg')"></div>
+            <div class="bg-slide" style="background-image:url('./img/Home/trangchu1.png')"></div>
+        </div>
+    </div>
+    <header class="top-bar">
+        <div class="brand">
+            <img src="./img/Home/logo-dhbk.png" class="brand-logo" alt="Logo ĐHBK Hà Nội">
+            <div class="brand-text">
+                <div class="brand-vi">Đại học Bách khoa Hà Nội</div>
+                <div class="brand-en">HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY</div>
+            </div>
+        </div>
+        <div class="top-actions">
+            <button id="btnOpenLogin" class="login-trigger">🔐 Đăng nhập</button>
+            <div class="flag-box" title="Tiếng Việt">
+                <svg width="36" height="22" viewBox="0 0 30 18" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="30" height="18" fill="#da251d"/>
+                    <polygon fill="#ffff00" points="15,3 16.35,7.15 20.71,7.15 17.18,9.71 18.53,13.85 15,11.29 11.47,13.85 12.82,9.71 9.29,7.15 13.65,7.15"/>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <div id="login-overlay" class="modal-overlay">
+        <div id="login-form">
+            <button id="btnCloseLogin" class="modal-close" title="Đóng">✕</button>
+            <h2>🔐 Đăng Nhập</h2>
+            <div>
+                <input id="username" type="text" placeholder="Tên đăng nhập" required>
+                <input id="password" type="password" placeholder="Mật khẩu" required>
+                <button id="btnLogin">Đăng nhập</button>
+                <div class="signup-link">
+                    Chưa có tài khoản? <a href="/signup.html">Đăng ký ngay</a>
+                </div>
             </div>
         </div>
     </div>
 
+    <div class="bottom-marquee">
+        <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
     <script type="module">
         import { api } from "./js/common/api.js";
+
+        // ===== Carousel nền: 5 slide [clone3, 1, 2, 3, clone1], bắt đầu ở slide 1 =====
+        (function bgCarousel() {
+            const carousel = document.getElementById("bgCarousel");
+            const track = document.getElementById("bgTrack");
+            const N = 5;          // tổng slide (gồm 2 clone)
+            let index = 1;        // vị trí thật của trangchu1
+            let timer = null;
+            let dragging = false, startX = 0, delta = 0;
+
+            const place = (animate) => {
+                track.style.transition = animate ? "transform 0.7s ease" : "none";
+                track.style.transform = `translateX(${-index * 100}vw)`;
+            };
+            place(false);
+
+            const goNext = () => { index++; place(true); };
+            const goPrev = () => { index--; place(true); };
+
+            // Khi chạm slide clone -> nhảy về slide thật (không animation) để lặp vô tận
+            track.addEventListener("transitionend", () => {
+                if (index === N - 1) { index = 1; place(false); }   // clone1 -> trangchu1
+                else if (index === 0) { index = 3; place(false); }  // clone3 -> trangchu3
+            });
+
+            const startAuto = () => { stopAuto(); timer = setInterval(goNext, 5000); };
+            const stopAuto = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+            // Kéo chuột / chạm để chuyển ảnh
+            const onDown = (x) => {
+                dragging = true; startX = x; delta = 0;
+                stopAuto(); track.style.transition = "none";
+                carousel.classList.add("dragging");
+            };
+            const onMove = (x) => {
+                if (!dragging) return;
+                delta = x - startX;
+                track.style.transform = `translateX(calc(${-index * 100}vw + ${delta}px))`;
+            };
+            const onUp = () => {
+                if (!dragging) return;
+                dragging = false;
+                carousel.classList.remove("dragging");
+                const threshold = window.innerWidth * 0.15;
+                if (delta < -threshold) goNext();
+                else if (delta > threshold) goPrev();
+                else place(true);
+                startAuto();
+            };
+
+            carousel.addEventListener("mousedown", (e) => { e.preventDefault(); onDown(e.clientX); });
+            window.addEventListener("mousemove", (e) => onMove(e.clientX));
+            window.addEventListener("mouseup", onUp);
+            carousel.addEventListener("touchstart", (e) => onDown(e.touches[0].clientX), { passive: true });
+            window.addEventListener("touchmove", (e) => onMove(e.touches[0].clientX), { passive: true });
+            window.addEventListener("touchend", onUp);
+            carousel.addEventListener("dragstart", (e) => e.preventDefault());
+
+            startAuto();
+        })();
+
+        // Dải HUST: lặp ảnh "HUST" đơn (logobk.png) nhiều lần, chạy liên tục sang trái.
+        // Liền mạch = 1 bộ rộng hơn màn hình rồi nhân đôi + dịch -50%.
+        (function buildMarquee() {
+            const track = document.getElementById("marqueeTrack");
+            const src = "./img/Home/ch%E1%BA%A1y.png"; // chạy.png (URL-encode dấu tiếng Việt)
+            const buildOnce = (n) => Array.from({ length: n }, () => `<img src="${src}" alt="HUST">`).join("");
+            let n = 8;
+            const render = () => { track.innerHTML = buildOnce(n) + buildOnce(n); };
+            render();
+            const ensureWide = () => {
+                if (track.scrollWidth / 2 < window.innerWidth + 120 && n < 80) {
+                    n += 6; render(); requestAnimationFrame(ensureWide);
+                }
+            };
+            const probe = new Image();
+            probe.onload = () => requestAnimationFrame(ensureWide);
+            probe.onerror = () => requestAnimationFrame(ensureWide);
+            probe.src = src;
+            window.addEventListener("resize", () => requestAnimationFrame(ensureWide));
+        })();
+
+        // Mở / đóng modal đăng nhập
+        const overlay = document.getElementById("login-overlay");
+        document.getElementById("btnOpenLogin").onclick = () => {
+            overlay.classList.add("open");
+            document.getElementById("username").focus();
+        };
+        document.getElementById("btnCloseLogin").onclick = () => overlay.classList.remove("open");
+        overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove("open"); };
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") overlay.classList.remove("open");
+            if (e.key === "Enter" && overlay.classList.contains("open")) document.getElementById("btnLogin").click();
+        });
 
         document.getElementById("btnLogin").onclick = async () => {
             const user = document.getElementById("username").value;

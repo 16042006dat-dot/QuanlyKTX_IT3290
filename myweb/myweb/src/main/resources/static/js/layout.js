@@ -469,6 +469,8 @@ window.toggleDarkMode = () => {
     const isDark = !document.body.classList.contains('dark-mode');
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
     applyTheme(isDark);
+    // Báo cho các thành phần vẽ trên canvas (vd biểu đồ Chart.js) cập nhật màu theo theme
+    window.dispatchEvent(new CustomEvent('themechange', { detail: { dark: isDark } }));
 };
 
 export { checkAuth, logout, isAdmin, isThuNgan, isQuanLy, isCskh, isPhuHuynh, isBaove, isBaoDuong, getRole, getUsername };
