@@ -1,6 +1,7 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
 import { checkAuth, renderLayout } from "../layout.js";
+import { makeSearchable } from "../common/searchable-select.js";
 
 let feedbacks = [];
 
@@ -79,10 +80,12 @@ function render() {
     tbody.querySelectorAll(".cskh-status-select").forEach(sel =>
         sel.onchange = () => updateStatus(sel.dataset.id, sel.value));
 
-    // Lazy-load nhân viên đủ điều kiện khi CSKH mở dropdown
+    // Combobox có tìm kiếm + lazy-load nhân viên đủ điều kiện khi mở dropdown
     tbody.querySelectorAll(".cskh-staff-select").forEach(sel => {
-        sel.addEventListener("focus", () => loadEligibleStaff(sel));
-        sel.addEventListener("mousedown", () => loadEligibleStaff(sel));
+        makeSearchable(sel, {
+            placeholder: "-- Tìm / chọn NV --",
+            onOpen: () => loadEligibleStaff(sel)
+        });
     });
 
     // Giao việc
@@ -135,9 +138,11 @@ async function loadEligibleStaff(sel) {
                 hint.style.color = "#27ae60";
             }
         }
+        if (sel._ssRefresh) sel._ssRefresh();
     } catch (err) {
         sel.innerHTML = '<option value="">Lỗi tải danh sách</option>';
         sel.dataset.loaded = "false"; // cho phép thử lại
+        if (sel._ssRefresh) sel._ssRefresh();
     }
 }
 

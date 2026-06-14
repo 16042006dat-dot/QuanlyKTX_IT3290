@@ -275,7 +275,7 @@ public class HopDongService {
         perm.require("CONTRACT_APPROVE");
         HopDong hd = repo.findById(id)
                 .orElseThrow(() -> new AppException("Không tìm thấy hợp đồng"));
-        hd.setStatus("Đã duyệt");
+        hd.setStatus("Hiệu lực");
         Student s = hd.getStudent();
         Room room = hd.getRoom();
         if (s != null && room != null && s.getRoom() == null) {
