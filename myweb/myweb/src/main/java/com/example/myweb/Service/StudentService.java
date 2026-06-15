@@ -18,6 +18,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,7 @@ public class StudentService {
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
     @Autowired private PermissionService perm;
+    @Autowired @Lazy private NhanVienService nhanVienService;
 
     public StudentService(StudentRepository studentRepository,
                           AccountRepository accountRepository,
@@ -73,18 +75,26 @@ public class StudentService {
     }
 
     public Page<StudentSummaryDTO> searchAndFilter(StudentFilterDTO filterDTO) {
+        Specification<Student> spec = StudentSpecification.filter(filterDTO);
+
         if (!isAdmin()) {
-            String currentUsername = getCurrentUsername();
-            Student currentStudent = studentRepository.findByAccount_Username(currentUsername)
-                    .orElse(null);
-            if (currentStudent != null) {
-                filterDTO.setSearchStudentId(currentStudent.getStudentId());
+            if (isQuanLy()) {
+                // Quản lý tòa: chỉ thấy sinh viên thuộc các tòa mình quản lý
+                List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
+                spec = spec.and(StudentSpecification.inBuildings(buildingIds));
             } else {
-                return Page.empty();
+                // Sinh viên: chỉ thấy chính mình
+                String currentUsername = getCurrentUsername();
+                Student currentStudent = studentRepository.findByAccount_Username(currentUsername)
+                        .orElse(null);
+                if (currentStudent != null) {
+                    filterDTO.setSearchStudentId(currentStudent.getStudentId());
+                    spec = StudentSpecification.filter(filterDTO);
+                } else {
+                    return Page.empty();
+                }
             }
         }
-
-        Specification<Student> spec = StudentSpecification.filter(filterDTO);
 
         String sortBy = mapSortField(filterDTO.getSortBy());
 
@@ -111,12 +121,8 @@ public class StudentService {
         Student student = studentRepository.findById(studentId)
             .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
 
-        if (!isAdmin()) {
-            String currentUser = getCurrentUsername();
-            Account account = student.getAccount();
-            if (account == null || !account.getUsername().equals(currentUser)) {
-                throw new AppException("Bạn không có quyền xem thông tin sinh viên khác");
-            }
+        if (!canManage(student)) {
+            throw new AppException("Bạn không có quyền xem thông tin sinh viên này");
         }
         return studentMapper.toDetailDTO(student);
     }
@@ -125,6 +131,28 @@ public class StudentService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return false;
         return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    private boolean isQuanLy() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_QUANLY"));
+    }
+
+    // Người đang đăng nhập có quyền xem/sửa sinh viên này không:
+    // Admin, hoặc chính chủ tài khoản, hoặc Quản lý của tòa mà sinh viên đang ở.
+    private boolean canManage(Student student) {
+        if (isAdmin()) return true;
+
+        String currentUser = getCurrentUsername();
+        Account account = student.getAccount();
+        if (account != null && account.getUsername().equals(currentUser)) return true;
+
+        if (isQuanLy() && student.getRoom() != null && student.getRoom().getBuilding() != null) {
+            List<Integer> buildingIds = nhanVienService.getStaffBuildingIds();
+            return buildingIds.contains(student.getRoom().getBuilding().getBuildingId());
+        }
+        return false;
     }
 
     private String getCurrentUsername() {
@@ -138,12 +166,8 @@ public class StudentService {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
 
-        if (!isAdmin()) {
-            String currentUsername = getCurrentUsername();
-            Account account = student.getAccount();
-            if (account == null || !account.getUsername().equals(currentUsername)) {
-                throw new AppException("Bạn không có quyền sửa thông tin sinh viên khác");
-            }
+        if (!canManage(student)) {
+            throw new AppException("Bạn không có quyền sửa thông tin sinh viên này");
         }
 
         if (updateDTO.getEmail() != null) {
@@ -169,6 +193,34 @@ public class StudentService {
         student.setAddress(updateDTO.getAddress());
         student.setPhone(updateDTO.getPhone());
         student.setEmail(updateDTO.getEmail());
+
+        // Thông tin cá nhân bổ sung
+        student.setIdCard(updateDTO.getIdCard());
+        student.setEthnicity(updateDTO.getEthnicity());
+        student.setPriorityGroup(updateDTO.getPriorityGroup());
+
+        // Lớp học / ngành trúng tuyển
+        student.setMajor(updateDTO.getMajor());
+        student.setMajorCode(updateDTO.getMajorCode());
+        student.setCourse(updateDTO.getCourse());
+
+        // Hộ khẩu
+        student.setProvince(updateDTO.getProvince());
+        student.setDistrict(updateDTO.getDistrict());
+        student.setWard(updateDTO.getWard());
+        student.setContactInfo(updateDTO.getContactInfo());
+
+        // Nhân thân - Bố
+        student.setFatherName(updateDTO.getFatherName());
+        student.setFatherBirthYear(updateDTO.getFatherBirthYear());
+        student.setFatherPhone(updateDTO.getFatherPhone());
+        student.setFatherAddress(updateDTO.getFatherAddress());
+
+        // Nhân thân - Mẹ
+        student.setMotherName(updateDTO.getMotherName());
+        student.setMotherBirthYear(updateDTO.getMotherBirthYear());
+        student.setMotherPhone(updateDTO.getMotherPhone());
+        student.setMotherAddress(updateDTO.getMotherAddress());
 
         student = studentRepository.save(student);
         return studentMapper.toDetailDTO(student);
@@ -198,13 +250,6 @@ public class StudentService {
     public List<StudentSummaryDTO> getAvailableRooms() {
         return studentRepository.findAll().stream()
             .filter(student -> student.getRoom() == null)
-            .map(studentMapper::toSummaryDTO)
-            .collect(Collectors.toList());
-    }
-
-    public List<StudentSummaryDTO> getAvailablePhuHuynh() {
-        return studentRepository.findAll().stream()
-            .filter(student -> student.getParent() == null)
             .map(studentMapper::toSummaryDTO)
             .collect(Collectors.toList());
     }

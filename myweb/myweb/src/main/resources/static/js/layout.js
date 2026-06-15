@@ -1,4 +1,4 @@
-import { checkAuth, logout, getRole, getRoleLabel, isAdmin, isQuanLy, isThuNgan, isFeedbackStaff, isCskh, isPhuHuynh, isBaove, isBaoDuong, getUsername } from "./common/auth.js";
+import { checkAuth, logout, getRole, getRoleLabel, isAdmin, isQuanLy, isThuNgan, isFeedbackStaff, isCskh, isBaove, isBaoDuong, getUsername } from "./common/auth.js";
 
 // Tạo 1 mục menu (chỉ hiện icon, tooltip khi hover)
 const navItem = (href, icon, label) => `
@@ -25,12 +25,12 @@ const buildMenu = (role) => {
                 + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên")
                 + navItem("/admin_pages/toanha/toanha.html", "🏢", "Tòa nhà")
                 + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị")
-                + navItem("/admin_pages/phuhuynh/phuhuynh.html", "👪", "Phụ huynh")
                 + navItem("/admin_pages/phanhoi/phanhoi.html", "📢", "Phản hồi")
                 + navItem("/admin_pages/taikhoan/taikhoan.html", "🔑", "Tài khoản");
 
         case "QUANLY":
             return home
+                + navItem("/admin_pages/student/student.html", "👨‍🎓", "Sinh viên")
                 + navItem("/admin_pages/room/room.html", "🚪", "Phòng của tòa")
                 + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
                 + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
@@ -59,10 +59,6 @@ const buildMenu = (role) => {
         case "CSKH":
             return home
                 + navItem("/staff_pages/cskh/cskh.html", "🎧", "Phản hồi CSKH");
-
-        case "PHUHUYNH":
-            return home
-                + navItem("/phuhuynh_pages/portal.html", "👪", "Thông tin con");
 
         case "USER":
         default:
@@ -480,7 +476,7 @@ window.toggleDarkMode = () => {
     window.dispatchEvent(new CustomEvent('themechange', { detail: { dark: isDark } }));
 };
 
-export { checkAuth, logout, isAdmin, isThuNgan, isQuanLy, isCskh, isPhuHuynh, isBaove, isBaoDuong, getRole, getUsername };
+export { checkAuth, logout, isAdmin, isThuNgan, isQuanLy, isCskh, isBaove, isBaoDuong, getRole, getUsername };
 
 window.handleLogout = logout;
 window.checkAuth = checkAuth;

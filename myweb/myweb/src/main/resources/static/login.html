@@ -648,9 +648,8 @@
                     localStorage.setItem("username", data.username || username);
                     const role = (data.role || "").replace(/^ROLE_/, "").toUpperCase();
                     let dest = "/index.html";
-                    if (["BAOVE", "VESINH", "BAODUONG", "QUANLY"].includes(role)) dest = "/staff_pages/phanhoi/phanhoi_staff.html";
+                    if (["BAOVE", "VESINH", "BAODUONG"].includes(role)) dest = "/staff_pages/phanhoi/phanhoi_staff.html";
                     else if (role === "CSKH") dest = "/staff_pages/cskh/cskh.html";
-                    else if (role === "PHUHUYNH") dest = "/phuhuynh_pages/portal.html";
                     window.location.replace(dest);
                 }
             } catch (err) {

@@ -73,11 +73,6 @@ public class StudentController {
         return studentService.getAvailableRooms();
     }
 
-    @GetMapping("/availablePhuHuynh/list")
-    public List<StudentSummaryDTO> getAvailablePhuHuynh() {
-        return studentService.getAvailablePhuHuynh();
-    }
-
     @PutMapping("/{studentId}/reset-password")
     public Map<String, String> resetPassword(@PathVariable String studentId, @RequestBody Map<String, String> request) {
         String newPassword = request.get("password");

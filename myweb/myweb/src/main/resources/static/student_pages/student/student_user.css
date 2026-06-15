@@ -1,257 +1,221 @@
-/* ==================== MY INFO PAGE STYLES ==================== */
+/* ==================== TRANG THÔNG TIN TÀI KHOẢN SINH VIÊN ==================== */
 
 .myinfo-container {
-    max-width: 700px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 20px;
 }
 
-/* Header */
-.myinfo-header {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-.myinfo-header h2 {
-    color: #2c3e50;
-    font-size: 28px;
-    border-bottom: 3px solid #b80f14;
-    display: inline-block;
-    padding-bottom: 10px;
-}
-
-/* ===== Panel dạng thẻ ===== */
-.detail-panel {
+/* ===== Thẻ lớn (card trắng bao toàn trang) ===== */
+.info-card {
     background: #fff;
-    border-radius: 18px;
+    border-radius: 16px;
     box-shadow: 0 6px 26px rgba(0, 0, 0, 0.07);
-    overflow: hidden;
+    padding: 26px 30px;
 }
 
-.detail-header {
+.info-card-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 24px;
-    border-bottom: 1px solid #eef2f6;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f0f0f0;
 }
 
-.detail-header h3 {
+.info-card-head h2 {
     margin: 0;
-    color: #2c3e50;
-    font-size: 18px;
+    color: #b80f14;
+    font-size: 22px;
+    font-weight: 700;
 }
 
-/* ===== Hero hồ sơ ===== */
-.profile-hero {
+.info-card-actions {
     display: flex;
-    align-items: center;
-    gap: 22px;
-    padding: 30px 28px;
-    background: linear-gradient(135deg, #d4151b 0%, #8a0c10 100%);
-    color: #fff;
+    gap: 10px;
+}
+
+/* ===== Khối trên: thẻ avatar + 2 mục bên phải ===== */
+.profile-top {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    margin-bottom: 6px;
+}
+
+.profile-card {
+    flex: 0 0 240px;
+    background: #f7f9fc;
+    border: 1px solid #eef2f6;
+    border-radius: 14px;
+    padding: 22px 18px;
+    text-align: center;
 }
 
 .profile-avatar {
-    width: 88px;
-    height: 88px;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 14px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.18);
-    border: 3px solid rgba(255, 255, 255, 0.55);
+    background: linear-gradient(135deg, #d4151b, #8a0c10);
+    color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 34px;
+    font-size: 36px;
     font-weight: 700;
-    flex-shrink: 0;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 14px rgba(184, 15, 20, 0.25);
 }
+
+.profile-card-body { text-align: left; }
 
 .profile-name {
-    margin: 0 0 12px;
-    font-size: 25px;
+    text-align: center;
+    font-size: 18px;
     font-weight: 700;
-    color: #fff;
+    color: #2c3e50;
+    margin-bottom: 14px;
 }
 
-.profile-chips {
+.profile-side {
+    flex: 1;
+    min-width: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: column;
+    gap: 20px;
 }
 
-.profile-chip {
-    background: rgba(255, 255, 255, 0.22);
-    padding: 6px 13px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    backdrop-filter: blur(4px);
+/* ===== Mục thông tin ===== */
+.info-section { margin-top: 22px; }
+.profile-side .info-section { margin-top: 0; }
+
+.section-title {
+    margin: 0 0 14px;
+    color: #b80f14;
+    font-size: 16px;
+    font-weight: 700;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f0e3e3;
 }
 
-.profile-chip.chip-room { background: rgba(46, 204, 113, 0.95); }
-.profile-chip.chip-muted { background: rgba(0, 0, 0, 0.22); }
-
-/* ===== Lưới thông tin ===== */
-.profile-grid {
+.info-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-    padding: 22px 22px 26px;
+    gap: 8px 28px;
 }
 
-.profile-item {
+.info-row {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px;
-    border-radius: 14px;
-    transition: background 0.2s ease;
+    gap: 8px;
+    padding: 7px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    border-bottom: 1px dashed #f1f1f1;
 }
 
-.profile-item:hover { background: #f4f8fd; }
-.profile-item.full { grid-column: 1 / -1; }
-
-.pi-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: #eef3fb;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 19px;
-    flex-shrink: 0;
+.info-label {
+    flex: 0 0 150px;
+    color: #7a8694;
+    font-weight: 600;
 }
 
-.pi-text { min-width: 0; }
-
-.pi-label {
-    font-size: 11px;
-    color: #94a3b8;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-}
-
-.pi-value {
-    font-size: 15px;
+.info-value {
     color: #1e293b;
     font-weight: 600;
-    margin-top: 2px;
     word-break: break-word;
 }
 
-/* ===== Hàng nút thao tác ===== */
-.detail-actions {
-    display: flex;
-    gap: 15px;
-    padding: 0 24px 26px;
+.info-value .muted { color: #b0b8c1; font-style: normal; }
+
+/* ===== Nhân thân (Bố / Mẹ) ===== */
+.kin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
 }
 
-/* ===== Dark mode cho hồ sơ ===== */
-body.dark-mode .pi-icon { background: #3a4658; }
-body.dark-mode .pi-value { color: #e2e8f0 !important; }
-body.dark-mode .pi-label { color: #94a3b8 !important; }
-body.dark-mode .profile-item:hover { background: #323c4d; }
-body.dark-mode .detail-header { border-bottom-color: #3a4556; }
-
-.btn-edit-info {
-    flex: 1;
-    background: #b80f14;
-    color: white;
-    border: none;
-    padding: 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 14px;
+.kin-box {
+    background: #f7f9fc;
+    border: 1px solid #eef2f6;
+    border-radius: 12px;
+    padding: 14px 18px;
 }
 
-.btn-edit-info:hover {
-    background: #8a0c10;
-    transform: translateY(-2px);
-}
-
-.btn-change-pwd {
-    flex: 1;
-    background: #f39c12;
-    color: white;
-    border: none;
-    padding: 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 14px;
-}
-
-.btn-change-pwd:hover {
-    background: #e67e22;
-    transform: translateY(-2px);
-}
-
-/* Edit Form Panel */
-.edit-panel, .change-pwd-panel {
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    padding: 24px;
-}
-
-.panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 2px solid #ecf0f1;
-}
-
-.panel-header h3 {
-    margin: 0;
+.kin-title {
+    margin: 0 0 8px;
+    font-size: 15px;
     color: #2c3e50;
 }
 
-.btn-back {
-    background: #95a5a6;
-    color: white;
+/* ===== Chip phòng ===== */
+.profile-chip {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+}
+.profile-chip.chip-room { background: #27ae60; }
+.profile-chip.chip-muted { background: #95a5a6; }
+
+/* ===== Nút ===== */
+.btn-edit-info, .btn-change-pwd, .btn-back, .btn-save, .btn-cancel {
     border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
     cursor: pointer;
-    font-weight: bold;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
+}
+.btn-edit-info { background: #b80f14; color: #fff; }
+.btn-edit-info:hover { background: #8a0c10; transform: translateY(-1px); }
+.btn-change-pwd { background: #f39c12; color: #fff; }
+.btn-change-pwd:hover { background: #e67e22; transform: translateY(-1px); }
+.btn-back, .btn-cancel { background: #95a5a6; color: #fff; }
+.btn-back:hover, .btn-cancel:hover { background: #7f8c8d; }
+.btn-save { background: #2ecc71; color: #fff; }
+.btn-save:hover { background: #27ae60; transform: translateY(-1px); }
+
+/* ===== Form sửa ===== */
+.form-section-title {
+    margin: 22px 0 12px;
+    color: #b80f14;
+    font-size: 15px;
+    font-weight: 700;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #f0e3e3;
+}
+.form-section-title:first-child { margin-top: 0; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 22px;
 }
 
-.btn-back:hover {
-    background: #7f8c8d;
-}
-
-/* Form Groups */
-.form-group {
-    margin-bottom: 18px;
-}
+.form-group { display: flex; flex-direction: column; }
+.form-group.form-full { grid-column: 1 / -1; }
 
 .form-group label {
-    display: block;
     font-weight: 600;
     margin-bottom: 6px;
     color: #2c3e50;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
-    width: 100%;
     padding: 10px 12px;
     border: 1px solid #ddd;
     border-radius: 8px;
     font-size: 14px;
-    transition: all 0.3s ease;
     font-family: inherit;
+    transition: all 0.2s ease;
 }
 
 .form-group input:focus,
@@ -262,52 +226,33 @@ body.dark-mode .detail-header { border-bottom-color: #3a4556; }
     box-shadow: 0 0 0 3px rgba(184, 15, 20, 0.1);
 }
 
-.form-group textarea {
-    resize: vertical;
-    min-height: 80px;
+.form-group textarea { resize: vertical; min-height: 60px; }
+
+.kin-cols {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
 }
+.kin-col {
+    background: #f7f9fc;
+    border: 1px solid #eef2f6;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.kin-col .kin-title { margin: 0 0 4px; }
 
 .form-actions {
     display: flex;
+    justify-content: flex-end;
     gap: 12px;
     margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #f0f0f0;
 }
 
-.btn-save {
-    flex: 1;
-    background: #2ecc71;
-    color: white;
-    border: none;
-    padding: 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.btn-save:hover {
-    background: #27ae60;
-    transform: translateY(-1px);
-}
-
-.btn-cancel {
-    flex: 1;
-    background: #95a5a6;
-    color: white;
-    border: none;
-    padding: 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.btn-cancel:hover {
-    background: #7f8c8d;
-    transform: translateY(-1px);
-}
-
-/* Change Password specific */
 small {
     display: block;
     color: #7f8c8d;
@@ -315,27 +260,41 @@ small {
     margin-top: 5px;
 }
 
-/* Responsive */
-@media (max-width: 600px) {
-    .myinfo-container {
-        padding: 15px;
-    }
-    
-    .info-row {
-        flex-direction: column;
-        gap: 5px;
-    }
-    
-    .info-label {
-        width: 100%;
-    }
-    
-    .action-buttons {
-        flex-direction: column;
-        gap: 10px;
-    }
-    
-    .form-actions {
-        flex-direction: column;
-    }
+/* ===== Responsive ===== */
+@media (max-width: 760px) {
+    .profile-top { flex-direction: column; }
+    .profile-card { flex-basis: auto; width: 100%; }
+    .info-grid, .kin-grid, .form-grid, .kin-cols { grid-template-columns: 1fr; }
+    .info-label { flex-basis: 130px; }
 }
+
+/* ==================== DARK MODE ==================== */
+body.dark-mode .info-card {
+    background: #2d3748 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+}
+body.dark-mode .info-card-head { border-bottom-color: #3a4556 !important; }
+body.dark-mode .info-card-head h2,
+body.dark-mode .section-title,
+body.dark-mode .form-section-title { color: #f0a8ab !important; border-bottom-color: #3a4556 !important; }
+body.dark-mode .profile-card,
+body.dark-mode .kin-box,
+body.dark-mode .kin-col {
+    background: #232b38 !important;
+    border-color: #3a4556 !important;
+}
+body.dark-mode .profile-name,
+body.dark-mode .kin-title { color: #e2e8f0 !important; }
+body.dark-mode .info-row { border-bottom-color: #3a4556 !important; }
+body.dark-mode .info-label { color: #94a3b8 !important; }
+body.dark-mode .info-value { color: #e2e8f0 !important; }
+body.dark-mode .info-value .muted { color: #6b7686 !important; }
+body.dark-mode .form-group label { color: #e2e8f0 !important; }
+body.dark-mode .form-group input,
+body.dark-mode .form-group select,
+body.dark-mode .form-group textarea {
+    background: #1f2733 !important;
+    color: #e2e8f0 !important;
+    border-color: #3a4556 !important;
+}
+body.dark-mode .form-actions { border-top-color: #3a4556 !important; }

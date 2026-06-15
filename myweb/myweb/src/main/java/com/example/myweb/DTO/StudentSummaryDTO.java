@@ -13,6 +13,4 @@ public class StudentSummaryDTO {
     private String className;
     private Integer roomId;
     private String roomName;
-    private Integer parentId;
-    private String parentName;
 }

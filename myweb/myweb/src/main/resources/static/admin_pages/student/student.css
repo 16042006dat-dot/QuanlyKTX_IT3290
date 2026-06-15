@@ -267,6 +267,17 @@
     border-bottom: 1px solid #eee;
 }
 
+.detail-section-title {
+    margin: 18px 0 8px;
+    color: #b80f14;
+    font-size: 15px;
+    font-weight: 700;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #f0e3e3;
+}
+.detail-section-title:first-child { margin-top: 0; }
+body.dark-mode .detail-section-title { color: #f0a8ab !important; border-bottom-color: #3a4556 !important; }
+
 /* Form edit & change password */
 .edit-form, .change-pwd-form {
     margin-top: 15px;

@@ -5,7 +5,19 @@ import com.example.myweb.DTO.StudentFilterDTO;
 import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.criteria.*;
 
+import java.util.List;
+
 public class StudentSpecification {
+
+    // Lọc sinh viên thuộc các tòa cho trước (qua room.building). Danh sách rỗng -> không khớp gì.
+    public static Specification<Student> inBuildings(List<Integer> buildingIds) {
+        return (root, query, cb) -> {
+            if (buildingIds == null || buildingIds.isEmpty()) {
+                return cb.disjunction();
+            }
+            return root.get("room").get("building").get("buildingId").in(buildingIds);
+        };
+    }
 
     public static Specification<Student> filter(StudentFilterDTO filterDTO) {
         return (root, query, cb) -> {

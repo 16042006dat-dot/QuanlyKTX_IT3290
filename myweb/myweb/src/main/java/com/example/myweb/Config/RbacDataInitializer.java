@@ -85,7 +85,6 @@ public class RbacDataInitializer implements CommandLineRunner {
             row("ADMIN", "RECEIPT_DELETE"),
             row("ADMIN", "RECEIPT_PAY"),
             row("ADMIN", "RECEIPT_CONFIRM"),
-            row("ADMIN", "PARENT_MANAGE"),
             row("ADMIN", "FEEDBACK_MANAGE"),
             row("ADMIN", "FEEDBACK_ASSIGN"),
             row("ADMIN", "FEEDBACK_STATUS_UPDATE"),

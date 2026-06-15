@@ -14,7 +14,7 @@ async function init() {
     const cachedHTML = template.innerHTML;
 
     checkAuth();
-    renderLayout("Thông tin của tôi");
+    renderLayout("Thông tin tài khoản");
 
     const container = document.getElementById("app-content");
     if (container) {
@@ -41,6 +41,7 @@ async function loadMyInfo() {
         showLoading();
         currentStudent = await api.get(`/students/${currentUsername}`);
         renderInfo();
+        fillEditForm();
     } catch (err) {
         showError("Lỗi tải thông tin: " + err.message);
     } finally {
@@ -48,55 +49,126 @@ async function loadMyInfo() {
     }
 }
 
+// Một dòng nhãn - giá trị
+const row = (label, value) => `
+    <div class="info-row">
+        <span class="info-label">${label}:</span>
+        <span class="info-value">${value == null || value === '' ? '<i class="muted">—</i>' : escapeHtml(String(value))}</span>
+    </div>`;
+
 function renderInfo() {
     const s = currentStudent;
 
-    // Lấy chữ cái đầu của 2 từ cuối trong họ tên làm avatar
     const initials = (s.fullName || '?').trim().split(/\s+/).slice(-2)
         .map(w => w[0] || '').join('').toUpperCase() || '👤';
 
-    const item = (icon, label, value, full) => `
-        <div class="profile-item${full ? ' full' : ''}">
-            <span class="pi-icon">${icon}</span>
-            <div class="pi-text">
-                <div class="pi-label">${label}</div>
-                <div class="pi-value">${value}</div>
-            </div>
-        </div>`;
-
     const roomChip = s.roomId
-        ? `<span class="profile-chip chip-room">🏠 Phòng ${escapeHtml(s.roomId)}</span>`
+        ? `<span class="profile-chip chip-room">🏠 Phòng ${escapeHtml(String(s.roomId))}</span>`
         : `<span class="profile-chip chip-muted">🏠 Chưa xếp phòng</span>`;
 
-    const infoContent = document.getElementById("infoContent");
-    infoContent.innerHTML = `
-        <div class="profile-hero">
-            <div class="profile-avatar">${escapeHtml(initials)}</div>
-            <div class="profile-hero-info">
-                <h2 class="profile-name">${escapeHtml(s.fullName || '')}</h2>
-                <div class="profile-chips">
-                    <span class="profile-chip">🆔 ${escapeHtml(s.studentId || '')}</span>
-                    <span class="profile-chip">🎓 ${escapeHtml(s.className || 'N/A')}</span>
-                    ${roomChip}
+    document.getElementById("infoContent").innerHTML = `
+        <div class="profile-top">
+            <div class="profile-card">
+                <div class="profile-avatar">${escapeHtml(initials)}</div>
+                <div class="profile-card-body">
+                    <div class="profile-name">${escapeHtml(s.fullName || '')}</div>
+                    ${row('MSSV', s.studentId)}
+                    ${row('Điện thoại', s.phone)}
+                    <div style="margin-top:8px">${roomChip}</div>
                 </div>
             </div>
-        </div>
-        <div class="profile-grid">
-            ${item('🎂', 'Ngày sinh', s.birthDate || 'N/A')}
-            ${item('⚧️', 'Giới tính', escapeHtml(s.gender || 'N/A'))}
-            ${item('📱', 'Số điện thoại', escapeHtml(s.phone || 'N/A'))}
-            ${item('✉️', 'Email', escapeHtml(s.email || 'N/A'))}
-            ${item('📍', 'Địa chỉ', escapeHtml(s.address || 'N/A'), true)}
-        </div>
-    `;
 
-    document.getElementById("editName").value = currentStudent.fullName || "";
-    document.getElementById("editClass").value = currentStudent.className || "";
-    document.getElementById("editBirth").value = currentStudent.birthDate || "";
-    document.getElementById("editGender").value = currentStudent.gender || "";
-    document.getElementById("editAddress").value = currentStudent.address || "";
-    document.getElementById("editPhone").value = currentStudent.phone || "";
-    document.getElementById("editEmail").value = currentStudent.email || "";
+            <div class="profile-side">
+                <section class="info-section">
+                    <h3 class="section-title">Thông tin cá nhân</h3>
+                    <div class="info-grid">
+                        ${row('Ngày sinh', s.birthDate)}
+                        ${row('CMND/CCCD', s.idCard)}
+                        ${row('Giới tính', s.gender)}
+                        ${row('Dân tộc', s.ethnicity)}
+                        ${row('Đối tượng ưu tiên', s.priorityGroup)}
+                        ${row('Email cá nhân', s.email)}
+                    </div>
+                </section>
+
+                <section class="info-section">
+                    <h3 class="section-title">Lớp học</h3>
+                    <div class="info-grid">
+                        ${row('Lớp', s.className)}
+                        ${row('Khóa', s.course)}
+                        ${row('Tên ngành trúng tuyển', s.major)}
+                        ${row('Mã ngành trúng tuyển', s.majorCode)}
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <section class="info-section">
+            <h3 class="section-title">Hộ khẩu</h3>
+            <div class="info-grid">
+                ${row('Tỉnh/Thành phố', s.province)}
+                ${row('Quận/Huyện', s.district)}
+                ${row('Xã/Phường/Thị trấn', s.ward)}
+                ${row('Thông tin liên lạc', s.contactInfo)}
+                ${row('Địa chỉ thường trú', s.address)}
+            </div>
+        </section>
+
+        <section class="info-section">
+            <h3 class="section-title">Thông tin nhân thân</h3>
+            <div class="kin-grid">
+                <div class="kin-box">
+                    <h4 class="kin-title">👨 Bố</h4>
+                    ${row('Họ tên', s.fatherName)}
+                    ${row('Năm sinh', s.fatherBirthYear)}
+                    ${row('Điện thoại', s.fatherPhone)}
+                    ${row('Địa chỉ', s.fatherAddress)}
+                </div>
+                <div class="kin-box">
+                    <h4 class="kin-title">👩 Mẹ</h4>
+                    ${row('Họ tên', s.motherName)}
+                    ${row('Năm sinh', s.motherBirthYear)}
+                    ${row('Điện thoại', s.motherPhone)}
+                    ${row('Địa chỉ', s.motherAddress)}
+                </div>
+            </div>
+        </section>
+    `;
+}
+
+function fillEditForm() {
+    const s = currentStudent;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? "" : v; };
+
+    set("editName", s.fullName);
+    set("editPhone", s.phone);
+    set("editBirth", s.birthDate);
+    set("editIdCard", s.idCard);
+    set("editGender", s.gender);
+    set("editEthnicity", s.ethnicity);
+    set("editPriority", s.priorityGroup);
+    set("editEmail", s.email);
+
+    set("editClass", s.className);
+    set("editCourse", s.course);
+    set("editMajor", s.major);
+    set("editMajorCode", s.majorCode);
+
+    set("editProvince", s.province);
+    set("editDistrict", s.district);
+    set("editWard", s.ward);
+    set("editContactInfo", s.contactInfo);
+    set("editAddress", s.address);
+
+    set("editFatherName", s.fatherName);
+    set("editFatherBirthYear", s.fatherBirthYear);
+    set("editFatherPhone", s.fatherPhone);
+    set("editFatherAddress", s.fatherAddress);
+
+    set("editMotherName", s.motherName);
+    set("editMotherBirthYear", s.motherBirthYear);
+    set("editMotherPhone", s.motherPhone);
+    set("editMotherAddress", s.motherAddress);
 }
 
 function showInfoPanel() {
@@ -120,18 +192,52 @@ function showChangePwdPanel() {
 
 async function saveEditInfo(e) {
     e.preventDefault();
+
+    const val = id => {
+        const el = document.getElementById(id);
+        const v = el ? el.value.trim() : "";
+        return v === "" ? null : v;
+    };
+    const intVal = id => {
+        const v = val(id);
+        return v == null ? null : parseInt(v, 10);
+    };
+
     const formData = {
-        fullName: document.getElementById("editName").value,
-        className: document.getElementById("editClass").value,
-        birthDate: document.getElementById("editBirth").value || null,
-        gender: document.getElementById("editGender").value || null,
-        address: document.getElementById("editAddress").value || null,
-        phone: document.getElementById("editPhone").value || null,
-        email: document.getElementById("editEmail").value || null
+        fullName: val("editName"),
+        className: val("editClass"),
+        birthDate: val("editBirth"),
+        gender: val("editGender"),
+        address: val("editAddress"),
+        phone: val("editPhone"),
+        email: val("editEmail"),
+
+        idCard: val("editIdCard"),
+        ethnicity: val("editEthnicity"),
+        priorityGroup: val("editPriority"),
+
+        major: val("editMajor"),
+        majorCode: val("editMajorCode"),
+        course: val("editCourse"),
+
+        province: val("editProvince"),
+        district: val("editDistrict"),
+        ward: val("editWard"),
+        contactInfo: val("editContactInfo"),
+
+        fatherName: val("editFatherName"),
+        fatherBirthYear: intVal("editFatherBirthYear"),
+        fatherPhone: val("editFatherPhone"),
+        fatherAddress: val("editFatherAddress"),
+
+        motherName: val("editMotherName"),
+        motherBirthYear: intVal("editMotherBirthYear"),
+        motherPhone: val("editMotherPhone"),
+        motherAddress: val("editMotherAddress")
     };
 
     if (!formData.fullName || !formData.className) {
-        showError("Vui lòng điền đầy đủ thông tin");
+        showError("Vui lòng nhập Họ tên và Lớp");
         return;
     }
 
@@ -178,7 +284,7 @@ async function handleChangePassword(e) {
 }
 
 function escapeHtml(text) {
-    if (!text) return '';
+    if (text == null) return '';
     return String(text).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m]);
 }
 

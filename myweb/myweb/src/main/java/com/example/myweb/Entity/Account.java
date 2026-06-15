@@ -28,16 +28,11 @@ public class Account {
     @JsonIgnoreProperties("account")
     private Student student;
 
-    // Một tài khoản gắn HOẶC với sinh viên (USER) HOẶC với nhân viên HOẶC với phụ huynh
+    // Một tài khoản gắn HOẶC với sinh viên (USER) HOẶC với nhân viên
     @OneToOne
     @JoinColumn(name = "staff_id", referencedColumnName = "staff_id", unique = true)
     @JsonIgnoreProperties({"subordinates", "supervisor", "buildings", "phoneNumbers"})
     private NhanVien staff;
-
-    @OneToOne
-    @JoinColumn(name = "parent_id", referencedColumnName = "parent_id", unique = true)
-    @JsonIgnoreProperties({"students", "phoneNumbers", "account"})
-    private PhuHuynh parent;
 
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
@@ -53,9 +48,6 @@ public class Account {
 
     public NhanVien getStaff() { return staff; }
     public void setStaff(NhanVien staff) { this.staff = staff; }
-
-    public PhuHuynh getParent() { return parent; }
-    public void setParent(PhuHuynh parent) { this.parent = parent; }
 
     public int getTokenVersion() { return tokenVersion; }
     public void setTokenVersion(int tokenVersion) { this.tokenVersion = tokenVersion; }

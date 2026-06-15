@@ -1,8 +1,9 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
-import { checkAuth, renderLayout, isAdmin } from "../layout.js";
+import { checkAuth, renderLayout, isAdmin, isQuanLy } from "../layout.js";
 
 const isUserAdmin = isAdmin();
+const isUserQuanLy = isQuanLy();
 let currentPage = 0;
 let pageSize = 10;
 let totalPages = 0;
@@ -37,7 +38,11 @@ async function init() {
 
 function initEvents() {
     const btnAdd = document.getElementById("btnOpenAdd");
-    if (btnAdd) btnAdd.onclick = openAddPanel;
+    if (btnAdd) {
+        // Chỉ Admin được tạo sinh viên mới; Quản lý chỉ xem/sửa SV trong tòa
+        if (isUserAdmin) btnAdd.onclick = openAddPanel;
+        else btnAdd.style.display = "none";
+    }
 
     const searchBtn = document.getElementById("btnSearch");
     if (searchBtn) searchBtn.onclick = performSearch;
@@ -84,16 +89,37 @@ function closeAddPanel() {
 
 async function saveNewStudent(e) {
     e.preventDefault();
+    const v = id => { const el = document.getElementById(id); const t = el ? el.value.trim() : ""; return t === "" ? null : t; };
+    const iv = id => { const t = v(id); return t == null ? null : parseInt(t, 10); };
     const studentData = {
         studentId: document.getElementById("addStudentId").value,
         fullName: document.getElementById("addName").value,
         className: document.getElementById("addClassName").value,
-        birthDate: document.getElementById("addBirthDate").value || null,
-        gender: document.getElementById("addGender").value || null,
-        address: document.getElementById("addAddress").value || null,
-        phone: document.getElementById("addPhone").value || null,
-        email: document.getElementById("addEmail").value || null,
-        password: document.getElementById("addPassword").value || null,
+        birthDate: v("addBirthDate"),
+        gender: v("addGender"),
+        address: v("addAddress"),
+        phone: v("addPhone"),
+        email: v("addEmail"),
+        password: v("addPassword"),
+
+        idCard: v("addIdCard"),
+        ethnicity: v("addEthnicity"),
+        priorityGroup: v("addPriority"),
+        major: v("addMajor"),
+        majorCode: v("addMajorCode"),
+        course: v("addCourse"),
+        province: v("addProvince"),
+        district: v("addDistrict"),
+        ward: v("addWard"),
+        contactInfo: v("addContactInfo"),
+        fatherName: v("addFatherName"),
+        fatherBirthYear: iv("addFatherBirthYear"),
+        fatherPhone: v("addFatherPhone"),
+        fatherAddress: v("addFatherAddress"),
+        motherName: v("addMotherName"),
+        motherBirthYear: iv("addMotherBirthYear"),
+        motherPhone: v("addMotherPhone"),
+        motherAddress: v("addMotherAddress"),
     };
     if (!studentData.studentId || !studentData.fullName || !studentData.className) {
         showError("Vui lòng điền đầy đủ thông tin bắt buộc");
@@ -154,8 +180,10 @@ async function loadStudents() {
             const btnView = row.querySelector(".btn-view");
             btnView.onclick = () => window.viewStudentDetail(student.studentId);
             const btnDelete = row.querySelector(".btn-delete");
-            btnDelete.style.display = "inline-block";
-            btnDelete.onclick = () => window.deleteStudent(student.studentId);
+            if (isUserAdmin) {
+                btnDelete.style.display = "inline-block";
+                btnDelete.onclick = () => window.deleteStudent(student.studentId);
+            }
             tbody.appendChild(row);
         });
 
@@ -202,89 +230,52 @@ function renderViewMode() {
     detailPanel.innerHTML = '';
     detailPanel.appendChild(clone);
 
-    detailPanel.querySelector('.view-studentid').textContent = escapeHtml(currentStudent.studentId);
-    detailPanel.querySelector('.view-name').textContent = escapeHtml(currentStudent.fullName);
-    detailPanel.querySelector('.view-class').textContent = escapeHtml(currentStudent.className);
-    detailPanel.querySelector('.view-birth').textContent = currentStudent.birthDate || 'N/A';
-    detailPanel.querySelector('.view-gender').textContent = escapeHtml(currentStudent.gender || 'N/A');
-    detailPanel.querySelector('.view-address').textContent = escapeHtml(currentStudent.address || 'N/A');
-    detailPanel.querySelector('.view-phone').textContent = escapeHtml(currentStudent.phone || 'N/A');
-    detailPanel.querySelector('.view-email').textContent = escapeHtml(currentStudent.email || 'N/A');
-    detailPanel.querySelector('.view-room').textContent = currentStudent.roomId ? escapeHtml(currentStudent.roomId) : 'Chưa xếp';
+    const setText = (sel, val) => {
+        const el = detailPanel.querySelector(sel);
+        if (el) el.textContent = (val == null || val === '') ? 'N/A' : escapeHtml(String(val));
+    };
+
+    setText('.view-studentid', currentStudent.studentId);
+    setText('.view-name', currentStudent.fullName);
+    setText('.view-birth', currentStudent.birthDate);
+    setText('.view-idcard', currentStudent.idCard);
+    setText('.view-gender', currentStudent.gender);
+    setText('.view-ethnicity', currentStudent.ethnicity);
+    setText('.view-priority', currentStudent.priorityGroup);
+    setText('.view-phone', currentStudent.phone);
+    setText('.view-email', currentStudent.email);
+
+    setText('.view-class', currentStudent.className);
+    setText('.view-course', currentStudent.course);
+    setText('.view-major', currentStudent.major);
+    setText('.view-majorcode', currentStudent.majorCode);
+    setText('.view-room', currentStudent.roomId ? `Phòng ${currentStudent.roomId}` : 'Chưa xếp');
+
+    setText('.view-province', currentStudent.province);
+    setText('.view-district', currentStudent.district);
+    setText('.view-ward', currentStudent.ward);
+    setText('.view-contactinfo', currentStudent.contactInfo);
+    setText('.view-address', currentStudent.address);
+
+    setText('.view-fathername', currentStudent.fatherName);
+    setText('.view-fatherbirthyear', currentStudent.fatherBirthYear);
+    setText('.view-fatherphone', currentStudent.fatherPhone);
+    setText('.view-fatheraddress', currentStudent.fatherAddress);
+    setText('.view-mothername', currentStudent.motherName);
+    setText('.view-motherbirthyear', currentStudent.motherBirthYear);
+    setText('.view-motherphone', currentStudent.motherPhone);
+    setText('.view-motheraddress', currentStudent.motherAddress);
+
+    // Đổi mật khẩu chỉ áp dụng cho tài khoản đang đăng nhập -> ẩn ở trang quản trị
+    const btnPwd = detailPanel.querySelector('.btn-show-changepwd');
+    if (btnPwd) btnPwd.style.display = 'none';
 
     detailPanel.querySelector('.btn-show-edit').onclick = () => renderEditMode();
-    detailPanel.querySelector('.btn-show-changepwd').onclick = () => renderChangePwdMode();
     detailPanel.querySelector('.btn-close-detail').onclick = () => {
         document.getElementById('detailPanel').style.display = 'none';
         currentStudent = null;
     };
-    loadParentsForStudent(currentStudent.studentId);
 }
-
-async function loadParentsForStudent(studentId) {
-    try {
-        showLoading();
-        const res = await api.getWithParams('/phu-huynh/search', { studentId: studentId, page: 0, size: 100 });
-        const parents = res.content || [];
-        const parentsList = document.getElementById('parentsList');
-        const addControls = document.getElementById('addParentControls');
-        const select = document.getElementById('selectParentToAdd');
-
-        if (!parentsList) return;
-
-        if (parents.length === 0) {
-            parentsList.innerHTML = '<p>Chưa có phụ huynh liên kết</p>';
-        } else {
-            parentsList.innerHTML = `<ul style="padding-left:16px;">
-                    ${parents.map(p => `<li style="margin-bottom:6px">${escapeHtml(p.fullName)} (Mã: ${p.parentId}) ${isUserAdmin ? `<button onclick="window.removeParentFromStudent(${p.parentId}, '${studentId}')" style="margin-left:8px; color:#e74c3c; background:none; border:none; cursor:pointer">❌ Gỡ</button>` : ''}</li>`).join('')}
-            </ul>`;
-        }
-
-        if (isUserAdmin && select && addControls) {
-            const all = await api.getWithParams('/phu-huynh', { page: 0, size: 200 });
-            const allParents = all.content || [];
-            const linkedIds = new Set(parents.map(p => p.parentId));
-            select.innerHTML = `<option value="">-- Chọn phụ huynh để thêm --</option>` + allParents.filter(p => !linkedIds.has(p.parentId)).map(p => `<option value="${p.parentId}">${escapeHtml(p.fullName)} (Mã ${p.parentId})</option>`).join('');
-            addControls.style.display = allParents.length ? 'flex' : 'none';
-            const btn = document.getElementById('btnAddParent');
-            if (btn) btn.onclick = () => addParentToStudent(studentId);
-        }
-    } catch (err) {
-        showError('Lỗi tải phụ huynh: ' + err.message);
-    } finally {
-        hideLoading();
-    }
-}
-
-window.addParentToStudent = async function(studentId) {
-    return addParentToStudent(studentId);
-};
-
-async function addParentToStudent(studentId) {
-    const select = document.getElementById('selectParentToAdd');
-    const parentId = select?.value;
-    if (!parentId) return showError('Chọn phụ huynh để thêm');
-    try {
-        showLoading();
-        await api.post(`/phu-huynh/${parentId}/add-student/${studentId}`);
-        showSuccess('Đã thêm phụ huynh cho sinh viên');
-        await loadParentsForStudent(studentId);
-    } catch (err) {
-        showError('Lỗi khi thêm phụ huynh: ' + err.message);
-    } finally { hideLoading(); }
-}
-
-window.removeParentFromStudent = async function(parentId, studentId) {
-    if (!confirm('Gỡ phụ huynh này khỏi sinh viên?')) return;
-    try {
-        showLoading();
-        await api.delete(`/phu-huynh/${parentId}/remove-student/${studentId}`);
-        showSuccess('Đã gỡ phụ huynh');
-        await loadParentsForStudent(studentId);
-    } catch (err) {
-        showError('Lỗi khi gỡ phụ huynh: ' + err.message);
-    } finally { hideLoading(); }
-};
 
 function renderEditMode() {
     const detailPanel = document.getElementById('detailPanel');
@@ -294,14 +285,33 @@ function renderEditMode() {
     detailPanel.innerHTML = '';
     detailPanel.appendChild(clone);
 
-    detailPanel.querySelector('.edit-studentid').value = currentStudent.studentId;
-    detailPanel.querySelector('.edit-name').value = currentStudent.fullName || '';
-    detailPanel.querySelector('.edit-class').value = currentStudent.className || '';
-    detailPanel.querySelector('.edit-birth').value = currentStudent.birthDate || '';
-    detailPanel.querySelector('.edit-gender').value = currentStudent.gender || '';
-    detailPanel.querySelector('.edit-address').value = currentStudent.address || '';
-    detailPanel.querySelector('.edit-phone').value = currentStudent.phone || '';
-    detailPanel.querySelector('.edit-email').value = currentStudent.email || '';
+    const setVal = (sel, val) => { const el = detailPanel.querySelector(sel); if (el) el.value = (val == null) ? '' : val; };
+    setVal('.edit-studentid', currentStudent.studentId);
+    setVal('.edit-name', currentStudent.fullName);
+    setVal('.edit-class', currentStudent.className);
+    setVal('.edit-birth', currentStudent.birthDate);
+    setVal('.edit-gender', currentStudent.gender);
+    setVal('.edit-address', currentStudent.address);
+    setVal('.edit-phone', currentStudent.phone);
+    setVal('.edit-email', currentStudent.email);
+    setVal('.edit-idcard', currentStudent.idCard);
+    setVal('.edit-ethnicity', currentStudent.ethnicity);
+    setVal('.edit-priority', currentStudent.priorityGroup);
+    setVal('.edit-course', currentStudent.course);
+    setVal('.edit-major', currentStudent.major);
+    setVal('.edit-majorcode', currentStudent.majorCode);
+    setVal('.edit-province', currentStudent.province);
+    setVal('.edit-district', currentStudent.district);
+    setVal('.edit-ward', currentStudent.ward);
+    setVal('.edit-contactinfo', currentStudent.contactInfo);
+    setVal('.edit-fathername', currentStudent.fatherName);
+    setVal('.edit-fatherbirthyear', currentStudent.fatherBirthYear);
+    setVal('.edit-fatherphone', currentStudent.fatherPhone);
+    setVal('.edit-fatheraddress', currentStudent.fatherAddress);
+    setVal('.edit-mothername', currentStudent.motherName);
+    setVal('.edit-motherbirthyear', currentStudent.motherBirthYear);
+    setVal('.edit-motherphone', currentStudent.motherPhone);
+    setVal('.edit-motheraddress', currentStudent.motherAddress);
 
     const form = detailPanel.querySelector('#editInfoForm');
     form.onsubmit = saveEditInfo;
@@ -328,14 +338,35 @@ function renderChangePwdMode() {
 async function saveEditInfo(e) {
     e.preventDefault();
     const form = e.target;
+    const v = sel => { const el = form.querySelector(sel); const t = el ? el.value.trim() : ""; return t === "" ? null : t; };
+    const iv = sel => { const t = v(sel); return t == null ? null : parseInt(t, 10); };
     const formData = {
         fullName: form.querySelector('.edit-name').value,
         className: form.querySelector('.edit-class').value,
-        birthDate: form.querySelector('.edit-birth').value || null,
-        gender: form.querySelector('.edit-gender').value || null,
-        address: form.querySelector('.edit-address').value || null,
-        phone: form.querySelector('.edit-phone').value || null,
-        email: form.querySelector('.edit-email').value || null
+        birthDate: v('.edit-birth'),
+        gender: v('.edit-gender'),
+        address: v('.edit-address'),
+        phone: v('.edit-phone'),
+        email: v('.edit-email'),
+
+        idCard: v('.edit-idcard'),
+        ethnicity: v('.edit-ethnicity'),
+        priorityGroup: v('.edit-priority'),
+        major: v('.edit-major'),
+        majorCode: v('.edit-majorcode'),
+        course: v('.edit-course'),
+        province: v('.edit-province'),
+        district: v('.edit-district'),
+        ward: v('.edit-ward'),
+        contactInfo: v('.edit-contactinfo'),
+        fatherName: v('.edit-fathername'),
+        fatherBirthYear: iv('.edit-fatherbirthyear'),
+        fatherPhone: v('.edit-fatherphone'),
+        fatherAddress: v('.edit-fatheraddress'),
+        motherName: v('.edit-mothername'),
+        motherBirthYear: iv('.edit-motherbirthyear'),
+        motherPhone: v('.edit-motherphone'),
+        motherAddress: v('.edit-motheraddress')
     };
 
     if (!formData.fullName || !formData.className) {
