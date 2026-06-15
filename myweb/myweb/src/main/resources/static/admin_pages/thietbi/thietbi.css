@@ -44,6 +44,6 @@
 .btn-save, .btn-cancel, .btn-primary { border-radius: 6px; padding: 10px 16px; border: none; cursor: pointer; }
 .btn-save { background: #2ecc71; color: white; }
 .btn-cancel { background: #f1f3f5; color: #333; }
-.btn-primary { background: #3498db; color: white; }
+.btn-primary { background: #b80f14; color: white; }
 .btn-save:hover, .btn-primary:hover { opacity: 0.95; }
 .btn-cancel:hover { background: #e9ecef; }

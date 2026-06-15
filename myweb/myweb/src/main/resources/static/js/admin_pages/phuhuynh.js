@@ -236,7 +236,7 @@ window.viewDetail = async (id) => {
         if (!document.getElementById('tab-style')) {
             const style = document.createElement('style');
             style.id = 'tab-style';
-            style.textContent = `.tab-btn.active { border-bottom: 2px solid #3498db; color: #3498db; }`;
+            style.textContent = `.tab-btn.active { border-bottom: 2px solid #b80f14; color: #b80f14; }`;
             document.head.appendChild(style);
         }
 

@@ -86,7 +86,7 @@ export const renderLayout = (title) => {
             <div class="sidebar" style="width: 90px; background: white; padding: 20px 0; flex-shrink: 0; box-shadow: 2px 0 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center;">
                 <div style="font-size: 32px; margin-bottom: 10px;">🏢</div>
                 <p style="font-size: 0.65em; text-align:center; color: #7f8c8d; margin-bottom: 20px;">
-                    <span style="color: #3498db; font-weight: bold;">${getRoleLabel()}</span>
+                    <span style="color: #b80f14; font-weight: bold;">${getRoleLabel()}</span>
                 </p>
                 <hr style="border: 0; border-top: 1px solid #e0e0e0; margin-bottom: 20px; width: 50px;">
                 
@@ -103,7 +103,7 @@ export const renderLayout = (title) => {
                     </div>
                     <div class="user-info" style="display: flex; align-items: center; gap: 15px;">
                         <span style="color: #7f8c8d;">Xin chào,</span>
-                        <b style="color: #2980b9; background: #e1f0fa; padding: 5px 12px; border-radius: 20px;">${username}</b>
+                        <b style="color: #8a0c10; background: #fbe3e4; padding: 5px 12px; border-radius: 20px;">${username}</b>
                         <button onclick="window.handleLogout()" class="header-logout-btn">
                             <span class="logout-icon">↪️</span>
                             <span>Đăng xuất</span>
@@ -213,8 +213,8 @@ export const renderLayout = (title) => {
             .nav-link:hover .nav-icon-wrapper {
                 transform: scale(1.28);
                 background: #ffffff;
-                border-color: #3498db;
-                box-shadow: 0 10px 26px rgba(52,152,219,0.4);
+                border-color: #b80f14;
+                box-shadow: 0 10px 26px rgba(184,15,20,0.4);
             }
 
             .nav-link:hover .nav-icon {
@@ -222,8 +222,8 @@ export const renderLayout = (title) => {
             }
             
             .nav-link.active .nav-icon-wrapper {
-                background: #3498db;
-                border-color: #3498db;
+                background: #b80f14;
+                border-color: #b80f14;
             }
             
             .nav-link.active .nav-icon {
@@ -271,7 +271,7 @@ export const renderLayout = (title) => {
             }
             
             .sidebar nav::-webkit-scrollbar-thumb {
-                background: #3498db;
+                background: #b80f14;
                 border-radius: 10px;
             }
 
@@ -282,7 +282,7 @@ export const renderLayout = (title) => {
                 border: 1px solid #cbd5e0; border-radius: 8px; font-size: 13px;
                 background: #fff; cursor: pointer;
             }
-            .ss-input:focus { outline: none; border-color: #4a6cf7; box-shadow: 0 0 0 3px rgba(74,108,247,0.12); }
+            .ss-input:focus { outline: none; border-color: #b80f14; box-shadow: 0 0 0 3px rgba(184,15,20,0.12); }
             .ss-panel {
                 position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 99999;
                 background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
@@ -292,7 +292,7 @@ export const renderLayout = (title) => {
                 padding: 8px 12px; border-radius: 7px; font-size: 13px; cursor: pointer; color: #1e293b;
             }
             .ss-item:hover { background: #eef2fb; }
-            .ss-item.ss-active { background: #4a6cf7; color: #fff; }
+            .ss-item.ss-active { background: #b80f14; color: #fff; }
             .ss-empty { padding: 10px 12px; font-size: 13px; color: #94a3b8; text-align: center; }
 
             /* Dark mode */
@@ -300,7 +300,7 @@ export const renderLayout = (title) => {
             body.dark-mode .ss-panel { background: #2d3748; border-color: #3a4556; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
             body.dark-mode .ss-item { color: #e2e8f0; }
             body.dark-mode .ss-item:hover { background: #374357; }
-            body.dark-mode .ss-item.ss-active { background: #4a6cf7; color: #fff; }
+            body.dark-mode .ss-item.ss-active { background: #b80f14; color: #fff; }
         `;
         document.head.appendChild(style);
     }
@@ -319,9 +319,16 @@ export const renderLayout = (title) => {
 
 // CSS dark mode - dùng !important + selector bắt cả inline-style để phủ toàn bộ trang
 const DARK_MODE_CSS = `
+    /* ===== Light mode: header bảng đồng bộ tông đỏ HUST (chỉ khi KHÔNG dark mode) ===== */
+    body:not(.dark-mode) thead,
+    body:not(.dark-mode) thead tr,
+    body:not(.dark-mode) thead th {
+        background: #b80f14 !important; color: #fff !important; border-color: #a00d12 !important;
+    }
+
     /* Nút chuyển theme */
     .theme-toggle-btn {
-        background: #34495e; color: #fff; border: none; padding: 6px 14px;
+        background: #b80f14; color: #fff; border: none; padding: 6px 14px;
         border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 500;
         display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s;
     }
@@ -355,8 +362,8 @@ const DARK_MODE_CSS = `
     body.dark-mode [style*="color: #495057"],
     body.dark-mode [style*="color: #6c7a91"],
     body.dark-mode [style*="color: #7f8c8d"] { color: #e2e8f0 !important; }
-    /* badge username (xanh nhạt) -> xanh đậm */
-    body.dark-mode [style*="background: #e1f0fa"] { background-color: #2c3e50 !important; color: #7ec8f0 !important; }
+    /* badge username (đỏ nhạt) -> đỏ đậm tông HUST */
+    body.dark-mode [style*="background: #fbe3e4"] { background-color: #4a1416 !important; color: #f0a8ab !important; }
 
     /* ----- Cấu trúc layout ----- */
     body.dark-mode .main-content { background: #1a202c !important; }
@@ -366,10 +373,10 @@ const DARK_MODE_CSS = `
     body.dark-mode .nav-icon-wrapper { background: #323e50 !important; border-color: #45526b !important; box-shadow: 0 1px 4px rgba(0,0,0,0.4) !important; }
     body.dark-mode .nav-link:hover .nav-icon-wrapper {
         background: #3d4d63 !important;
-        border-color: #5dade2 !important;
-        box-shadow: 0 10px 28px rgba(93,173,226,0.55) !important;
+        border-color: #d4151b !important;
+        box-shadow: 0 10px 28px rgba(184,15,20,0.55) !important;
     }
-    body.dark-mode .nav-link.active .nav-icon-wrapper { background: #2980b9 !important; border-color: #5dade2 !important; }
+    body.dark-mode .nav-link.active .nav-icon-wrapper { background: #8a0c10 !important; border-color: #d4151b !important; }
 
     /* =========================================================
        GENERIC: nhắm theo ELEMENT trong vùng nội dung -> phủ MỌI trang
@@ -452,9 +459,9 @@ const DARK_MODE_CSS = `
     body.dark-mode .tk-card label { color: #e2e8f0 !important; }
 
     /* Bắt thêm các màu chữ tối inline khác (xanh đậm tiêu đề, v.v.) */
-    body.dark-mode [style*="color:#2E5C8A"],
-    body.dark-mode [style*="color: #2E5C8A"],
-    body.dark-mode [style*="color: #2980b9"],
+    body.dark-mode [style*="color:#b80f14"],
+    body.dark-mode [style*="color: #b80f14"],
+    body.dark-mode [style*="color: #8a0c10"],
     body.dark-mode [style*="color: #2c3e50"] { color: #f1f5f9 !important; }
 `;
 

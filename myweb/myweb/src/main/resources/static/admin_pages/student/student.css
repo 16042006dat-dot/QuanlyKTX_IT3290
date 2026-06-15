@@ -70,12 +70,12 @@
 }
 
 .btn-search {
-    background: #3498db;
+    background: #b80f14;
     color: white;
 }
 
 .btn-search:hover {
-    background: #2980b9;
+    background: #8a0c10;
 }
 
 .btn-clear {
@@ -153,7 +153,7 @@
 }
 
 .btn-view {
-    color: #3498db;
+    color: #b80f14;
 }
 
 .btn-view:hover {
@@ -188,9 +188,9 @@
 }
 
 .page-btn:hover {
-    background: #3498db;
+    background: #b80f14;
     color: white;
-    border-color: #3498db;
+    border-color: #b80f14;
 }
 
 .page-info {
@@ -235,12 +235,12 @@
 }
 
 .btn-edit-info {
-    background: #3498db;
+    background: #b80f14;
     color: white;
 }
 
 .btn-edit-info:hover {
-    background: #2980b9;
+    background: #8a0c10;
 }
 
 .btn-change-pwd {
