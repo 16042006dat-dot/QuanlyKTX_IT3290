@@ -245,10 +245,13 @@
             backdrop-filter: blur(6px);
         }
         .modal-overlay.open { display: flex; }
+        #registerView input { margin-bottom: 12px; }
         .modal-login-form {
             background: white;
             padding: 40px 32px;
             border-radius: 28px;
+            max-height: 92vh;
+            overflow-y: auto;
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
             width: 100%;
             max-width: 420px;
@@ -360,11 +363,29 @@
     <div id="login-overlay" class="modal-overlay">
         <div class="modal-login-form">
             <button id="btnCloseLogin" class="modal-close" title="Đóng">✕</button>
-            <h2>🔐 Đăng Nhập</h2>
-            <input id="username" type="text" placeholder="Tên đăng nhập" autocomplete="off">
-            <input id="password" type="password" placeholder="Mật khẩu">
-            <button type="button" id="btnLogin">Đăng nhập</button>
-            <div class="signup-link">Chưa có tài khoản? <a href="/signup.html">Đăng ký ngay</a></div>
+
+            <!-- VIEW ĐĂNG NHẬP -->
+            <div id="loginView">
+                <h2>🔐 Đăng Nhập</h2>
+                <input id="username" type="text" placeholder="Tên đăng nhập" autocomplete="off">
+                <input id="password" type="password" placeholder="Mật khẩu">
+                <button type="button" id="btnLogin">Đăng nhập</button>
+                <div class="signup-link">Chưa có tài khoản? <a href="#" id="toRegister">Đăng ký ngay</a></div>
+            </div>
+
+            <!-- VIEW ĐĂNG KÝ -->
+            <div id="registerView" style="display:none;">
+                <h2>📝 Đăng Ký</h2>
+                <input id="reg-studentId" type="text" placeholder="Mã số sinh viên (VD: 21DTA001)">
+                <input id="reg-fullName" type="text" placeholder="Họ và tên">
+                <input id="reg-className" type="text" placeholder="Lớp">
+                <input id="reg-phone" type="tel" placeholder="Số điện thoại">
+                <input id="reg-email" type="email" placeholder="Email">
+                <input id="reg-password" type="password" placeholder="Mật khẩu">
+                <input id="reg-confirm" type="password" placeholder="Nhập lại mật khẩu">
+                <button type="button" id="btnRegister">Đăng ký</button>
+                <div class="signup-link">Đã có tài khoản? <a href="#" id="toLogin">Đăng nhập</a></div>
+            </div>
         </div>
     </div>
 
@@ -543,7 +564,10 @@
         overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove("open"); };
         document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") overlay.classList.remove("open");
-            if (e.key === "Enter" && overlay.classList.contains("open")) document.getElementById("btnLogin").click();
+            if (e.key === "Enter" && overlay.classList.contains("open")) {
+                const regOpen = document.getElementById("registerView").style.display !== "none";
+                document.getElementById(regOpen ? "btnRegister" : "btnLogin").click();
+            }
         });
 
         const handleLogin = async (username, password) => {
@@ -568,6 +592,44 @@
         document.getElementById("btnLogin").onclick = () => {
             handleLogin(document.getElementById("username").value, document.getElementById("password").value);
         };
+
+        // ===== Chuyển qua lại giữa Đăng nhập / Đăng ký trong cùng modal =====
+        const loginView = document.getElementById("loginView");
+        const registerView = document.getElementById("registerView");
+        document.getElementById("toRegister").onclick = (e) => {
+            e.preventDefault(); loginView.style.display = "none"; registerView.style.display = "block";
+            document.getElementById("reg-studentId").focus();
+        };
+        document.getElementById("toLogin").onclick = (e) => {
+            e.preventDefault(); registerView.style.display = "none"; loginView.style.display = "block";
+            document.getElementById("username").focus();
+        };
+
+        const handleRegister = async () => {
+            const v = (id) => document.getElementById(id).value.trim();
+            const studentId = v("reg-studentId"), fullName = v("reg-fullName"), className = v("reg-className");
+            const phone = v("reg-phone"), email = v("reg-email");
+            const password = document.getElementById("reg-password").value;
+            const confirm = document.getElementById("reg-confirm").value;
+            if (!studentId || !fullName || !className || !phone || !email || !password)
+                return alert("Vui lòng nhập đủ thông tin bắt buộc");
+            if (password.length < 6) return alert("Mật khẩu phải có ít nhất 6 ký tự");
+            if (password !== confirm) return alert("Mật khẩu xác nhận không khớp");
+            try {
+                await api.post("/auth/signup", {
+                    studentId, fullName, className, phone, email,
+                    birthDate: null, gender: null, address: null,
+                    username: studentId, password, role: "USER"
+                });
+                alert("Đăng ký thành công! Vui lòng đăng nhập.");
+                registerView.style.display = "none"; loginView.style.display = "block";
+                document.getElementById("username").value = studentId;
+                document.getElementById("password").focus();
+            } catch (err) {
+                alert("Lỗi đăng ký: " + err.message);
+            }
+        };
+        document.getElementById("btnRegister").onclick = handleRegister;
     </script>
 </body>
 </html>
