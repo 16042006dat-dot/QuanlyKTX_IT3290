@@ -24,4 +24,32 @@ public class StudentUpdateDTO {
 
     @Email(message = "Email không đúng định dạng")
     private String email;
+
+    // Thông tin cá nhân bổ sung
+    private String idCard;
+    private String ethnicity;
+    private String priorityGroup;
+
+    // Lớp học / ngành trúng tuyển
+    private String major;
+    private String majorCode;
+    private String course;
+
+    // Hộ khẩu
+    private String province;
+    private String district;
+    private String ward;
+    private String contactInfo;
+
+    // Nhân thân - Bố
+    private String fatherName;
+    private Integer fatherBirthYear;
+    private String fatherPhone;
+    private String fatherAddress;
+
+    // Nhân thân - Mẹ
+    private String motherName;
+    private Integer motherBirthYear;
+    private String motherPhone;
+    private String motherAddress;
 }

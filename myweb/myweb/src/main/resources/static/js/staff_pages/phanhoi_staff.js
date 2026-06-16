@@ -57,7 +57,7 @@ function render() {
     tbody.innerHTML = feedbacks.map(it => `
         <tr>
             <td>${escapeHtml(it.studentName || "")}<br><small style="color:#95a5a6">${escapeHtml(it.studentId || "")}</small></td>
-            <td><span style="font-size:12px;background:#e1f0fa;color:#2980b9;padding:3px 8px;border-radius:12px;">${escapeHtml(it.category || "")}</span></td>
+            <td><span style="font-size:12px;background:#fbe3e4;color:#8a0c10;padding:3px 8px;border-radius:12px;">${escapeHtml(it.category || "")}</span></td>
             <td class="ph-content">${escapeHtml(it.content)}</td>
             <td style="font-size:13px;">${it.assignedStaffName ? escapeHtml(it.assignedStaffName) : '<span style="color:#bdc3c7">Chưa giao</span>'}</td>
             <td class="ph-time">${formatDateTime(it.createdAt)}</td>

@@ -151,7 +151,7 @@
 }
 
 .search-btn {
-    background: #007bff;
+    background: #b80f14;
     color: white;
     border: none;
     padding: 6px 16px;
@@ -181,9 +181,9 @@
 }
 
 .pagination .page-btn:hover {
-    background: #3498db;
+    background: #b80f14;
     color: white;
-    border-color: #3498db;
+    border-color: #b80f14;
 }
 
 .page-info {
@@ -206,7 +206,7 @@
 }
 
 .btn-view {
-    color: #3498db;
+    color: #b80f14;
     background: none;
     border: none;
     cursor: pointer;
@@ -317,7 +317,7 @@ button {
     border-radius: 4px;
 }
 
-.btn-view { color: #3498db; }
+.btn-view { color: #b80f14; }
 .btn-view:hover { background: #eaf2f8; }
 .btn-pay { color: #28a745; }
 .btn-pay:hover { background: #e8f5e9; }

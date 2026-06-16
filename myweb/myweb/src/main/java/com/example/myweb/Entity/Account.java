@@ -1,7 +1,11 @@
 package com.example.myweb.Entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "account")
@@ -28,16 +32,21 @@ public class Account {
     @JsonIgnoreProperties("account")
     private Student student;
 
-    // Một tài khoản gắn HOẶC với sinh viên (USER) HOẶC với nhân viên HOẶC với phụ huynh
+    // Một tài khoản gắn HOẶC với sinh viên (USER) HOẶC với nhân viên
     @OneToOne
     @JoinColumn(name = "staff_id", referencedColumnName = "staff_id", unique = true)
     @JsonIgnoreProperties({"subordinates", "supervisor", "buildings", "phoneNumbers"})
     private NhanVien staff;
 
-    @OneToOne
-    @JoinColumn(name = "parent_id", referencedColumnName = "parent_id", unique = true)
-    @JsonIgnoreProperties({"students", "phoneNumbers", "account"})
-    private PhuHuynh parent;
+    // RBAC: một tài khoản có 1 hoặc nhiều Role (bổ sung, không thay cột role String ở trên)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "account_roles",
+        joinColumns = @JoinColumn(name = "username"),
+        inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    @JsonIgnore
+    private Set<Role> roles = new HashSet<>();
 
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
@@ -54,12 +63,12 @@ public class Account {
     public NhanVien getStaff() { return staff; }
     public void setStaff(NhanVien staff) { this.staff = staff; }
 
-    public PhuHuynh getParent() { return parent; }
-    public void setParent(PhuHuynh parent) { this.parent = parent; }
-
     public int getTokenVersion() { return tokenVersion; }
     public void setTokenVersion(int tokenVersion) { this.tokenVersion = tokenVersion; }
 
     public boolean isDeleted() { return deleted; }
     public void setDeleted(boolean deleted) { this.deleted = deleted; }
+
+    public Set<Role> getRoles() { return roles; }
+    public void setRoles(Set<Role> roles) { this.roles = roles; }
 }

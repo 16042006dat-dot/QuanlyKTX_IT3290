@@ -77,9 +77,27 @@
                 <div class="form-group"><label>Giới tính</label>
                     <select id="addGender"><option value="">-- Chọn --</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select>
                 </div>
-                <div class="form-group"><label>Địa chỉ</label><textarea id="addAddress" rows="2"></textarea></div>
                 <div class="form-group"><label>Số điện thoại</label><input type="tel" id="addPhone" placeholder="0123456789"></div>
                 <div class="form-group"><label>Email</label><input type="email" id="addEmail" placeholder="user@gmail.com"></div>
+                <div class="form-group"><label>CMND/CCCD</label><input type="text" id="addIdCard"></div>
+                <div class="form-group"><label>Dân tộc</label><input type="text" id="addEthnicity"></div>
+                <div class="form-group"><label>Đối tượng ưu tiên</label><input type="text" id="addPriority"></div>
+                <div class="form-group"><label>Khóa</label><input type="text" id="addCourse" placeholder="K70"></div>
+                <div class="form-group"><label>Tên ngành trúng tuyển</label><input type="text" id="addMajor"></div>
+                <div class="form-group"><label>Mã ngành trúng tuyển</label><input type="text" id="addMajorCode"></div>
+                <div class="form-group"><label>Tỉnh/Thành phố</label><input type="text" id="addProvince"></div>
+                <div class="form-group"><label>Quận/Huyện</label><input type="text" id="addDistrict"></div>
+                <div class="form-group"><label>Xã/Phường/Thị trấn</label><input type="text" id="addWard"></div>
+                <div class="form-group"><label>Thông tin liên lạc</label><input type="text" id="addContactInfo"></div>
+                <div class="form-group"><label>Địa chỉ thường trú</label><textarea id="addAddress" rows="2"></textarea></div>
+                <div class="form-group"><label>Họ tên bố</label><input type="text" id="addFatherName"></div>
+                <div class="form-group"><label>Năm sinh bố</label><input type="number" id="addFatherBirthYear" min="1900" max="2100"></div>
+                <div class="form-group"><label>Điện thoại bố</label><input type="tel" id="addFatherPhone"></div>
+                <div class="form-group"><label>Địa chỉ bố</label><input type="text" id="addFatherAddress"></div>
+                <div class="form-group"><label>Họ tên mẹ</label><input type="text" id="addMotherName"></div>
+                <div class="form-group"><label>Năm sinh mẹ</label><input type="number" id="addMotherBirthYear" min="1900" max="2100"></div>
+                <div class="form-group"><label>Điện thoại mẹ</label><input type="tel" id="addMotherPhone"></div>
+                <div class="form-group"><label>Địa chỉ mẹ</label><input type="text" id="addMotherAddress"></div>
                 <div class="form-group">
                     <label>Mật khẩu (để trống = 123456)</label>
                     <input type="password" id="addPassword" placeholder="Nhập mật khẩu (tùy chọn)">
@@ -117,23 +135,40 @@
                 </div>
             </div>
             <div class="detail-info">
+                <h4 class="detail-section-title">Thông tin cá nhân</h4>
                 <p><strong>Mã số sinh viên:</strong> <span class="view-studentid"></span></p>
                 <p><strong>Họ tên:</strong> <span class="view-name"></span></p>
-                <p><strong>Lớp:</strong> <span class="view-class"></span></p>
                 <p><strong>Ngày sinh:</strong> <span class="view-birth"></span></p>
+                <p><strong>CMND/CCCD:</strong> <span class="view-idcard"></span></p>
                 <p><strong>Giới tính:</strong> <span class="view-gender"></span></p>
-                <p><strong>Địa chỉ:</strong> <span class="view-address"></span></p>
+                <p><strong>Dân tộc:</strong> <span class="view-ethnicity"></span></p>
+                <p><strong>Đối tượng ưu tiên:</strong> <span class="view-priority"></span></p>
                 <p><strong>Số điện thoại:</strong> <span class="view-phone"></span></p>
                 <p><strong>Email:</strong> <span class="view-email"></span></p>
+
+                <h4 class="detail-section-title">Lớp học</h4>
+                <p><strong>Lớp:</strong> <span class="view-class"></span></p>
+                <p><strong>Khóa:</strong> <span class="view-course"></span></p>
+                <p><strong>Tên ngành trúng tuyển:</strong> <span class="view-major"></span></p>
+                <p><strong>Mã ngành trúng tuyển:</strong> <span class="view-majorcode"></span></p>
                 <p><strong>Phòng:</strong> <span class="view-room"></span></p>
-                <div class="parents-section">
-                    <h4>👪 Phụ huynh</h4>
-                    <div id="parentsList">Đang tải...</div>
-                    <div id="addParentControls" style="margin-top:10px; display:none; gap:8px;">
-                        <select id="selectParentToAdd" style="padding:8px; border:1px solid #ddd; border-radius:4px;"></select>
-                        <button id="btnAddParent" class="btn-primary">➕ Thêm phụ huynh</button>
-                    </div>
-                </div>
+
+                <h4 class="detail-section-title">Hộ khẩu</h4>
+                <p><strong>Tỉnh/Thành phố:</strong> <span class="view-province"></span></p>
+                <p><strong>Quận/Huyện:</strong> <span class="view-district"></span></p>
+                <p><strong>Xã/Phường/Thị trấn:</strong> <span class="view-ward"></span></p>
+                <p><strong>Thông tin liên lạc:</strong> <span class="view-contactinfo"></span></p>
+                <p><strong>Địa chỉ thường trú:</strong> <span class="view-address"></span></p>
+
+                <h4 class="detail-section-title">Thông tin nhân thân</h4>
+                <p><strong>Họ tên bố:</strong> <span class="view-fathername"></span></p>
+                <p><strong>Năm sinh bố:</strong> <span class="view-fatherbirthyear"></span></p>
+                <p><strong>Điện thoại bố:</strong> <span class="view-fatherphone"></span></p>
+                <p><strong>Địa chỉ bố:</strong> <span class="view-fatheraddress"></span></p>
+                <p><strong>Họ tên mẹ:</strong> <span class="view-mothername"></span></p>
+                <p><strong>Năm sinh mẹ:</strong> <span class="view-motherbirthyear"></span></p>
+                <p><strong>Điện thoại mẹ:</strong> <span class="view-motherphone"></span></p>
+                <p><strong>Địa chỉ mẹ:</strong> <span class="view-motheraddress"></span></p>
             </div>
         </template>
 
@@ -154,9 +189,27 @@
                         <option value="Nữ">Nữ</option>
                     </select>
                 </div>
-                <div class="form-group"><label>Địa chỉ</label><textarea class="edit-address" rows="2"></textarea></div>
                 <div class="form-group"><label>Số điện thoại</label><input type="tel" class="edit-phone" placeholder="0123456789"></div>
                 <div class="form-group"><label>Email</label><input type="email" class="edit-email" placeholder="user@gmail.com"></div>
+                <div class="form-group"><label>CMND/CCCD</label><input type="text" class="edit-idcard"></div>
+                <div class="form-group"><label>Dân tộc</label><input type="text" class="edit-ethnicity"></div>
+                <div class="form-group"><label>Đối tượng ưu tiên</label><input type="text" class="edit-priority"></div>
+                <div class="form-group"><label>Khóa</label><input type="text" class="edit-course" placeholder="K70"></div>
+                <div class="form-group"><label>Tên ngành trúng tuyển</label><input type="text" class="edit-major"></div>
+                <div class="form-group"><label>Mã ngành trúng tuyển</label><input type="text" class="edit-majorcode"></div>
+                <div class="form-group"><label>Tỉnh/Thành phố</label><input type="text" class="edit-province"></div>
+                <div class="form-group"><label>Quận/Huyện</label><input type="text" class="edit-district"></div>
+                <div class="form-group"><label>Xã/Phường/Thị trấn</label><input type="text" class="edit-ward"></div>
+                <div class="form-group"><label>Thông tin liên lạc</label><input type="text" class="edit-contactinfo"></div>
+                <div class="form-group"><label>Địa chỉ thường trú</label><textarea class="edit-address" rows="2"></textarea></div>
+                <div class="form-group"><label>Họ tên bố</label><input type="text" class="edit-fathername"></div>
+                <div class="form-group"><label>Năm sinh bố</label><input type="number" class="edit-fatherbirthyear" min="1900" max="2100"></div>
+                <div class="form-group"><label>Điện thoại bố</label><input type="tel" class="edit-fatherphone"></div>
+                <div class="form-group"><label>Địa chỉ bố</label><input type="text" class="edit-fatheraddress"></div>
+                <div class="form-group"><label>Họ tên mẹ</label><input type="text" class="edit-mothername"></div>
+                <div class="form-group"><label>Năm sinh mẹ</label><input type="number" class="edit-motherbirthyear" min="1900" max="2100"></div>
+                <div class="form-group"><label>Điện thoại mẹ</label><input type="tel" class="edit-motherphone"></div>
+                <div class="form-group"><label>Địa chỉ mẹ</label><input type="text" class="edit-motheraddress"></div>
                 <div class="form-actions"><button type="button" class="btn-cancel-edit btn-cancel">Hủy</button><button type="submit" class="btn-save">Lưu thay đổi</button></div>
             </form>
         </template>

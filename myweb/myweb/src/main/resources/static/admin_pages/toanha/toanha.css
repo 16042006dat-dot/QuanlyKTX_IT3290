@@ -43,7 +43,7 @@
 }
 
 .search-btn {
-    background: #007bff;
+    background: #b80f14;
     color: white;
     border: none;
     padding: 6px 16px;
@@ -131,9 +131,9 @@
 }
 
 .page-btn:hover {
-    background: #3498db;
+    background: #b80f14;
     color: white;
-    border-color: #3498db;
+    border-color: #b80f14;
 }
 
 .page-info {
@@ -224,7 +224,7 @@
     cursor: pointer;
     padding: 4px 8px;
     border-radius: 4px;
-    color: #3498db;
+    color: #b80f14;
 }
 
 .btn-view:hover {

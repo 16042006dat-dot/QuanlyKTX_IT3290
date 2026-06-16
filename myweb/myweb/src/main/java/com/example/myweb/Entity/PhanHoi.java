@@ -21,7 +21,7 @@ public class PhanHoi {
 
     @ManyToOne
     @JoinColumn(name = "student_id")
-    @JsonIgnoreProperties({"contracts", "account", "receipts", "phoneNumbers", "parent", "room"})
+    @JsonIgnoreProperties({"contracts", "account", "receipts", "phoneNumbers", "room"})
     private Student student;
 
     // Loại phản hồi: "Vệ sinh" / "CSVC" / "An ninh"

@@ -4,6 +4,7 @@ import com.example.myweb.DTO.PhanHoiCreateDTO;
 import com.example.myweb.DTO.PhanHoiDTO;
 import com.example.myweb.Service.PhanHoiService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -47,18 +48,21 @@ public class PhanHoiController {
 
     // Duyệt / cập nhật trạng thái: admin hoặc nhân viên đúng loại
     @PutMapping("/{feedbackId}/status")
+    @PreAuthorize("hasAuthority('FEEDBACK_STATUS_UPDATE')")
     public PhanHoiDTO updateStatus(@PathVariable Integer feedbackId, @RequestBody Map<String, String> request) {
         return phanHoiService.updateStatus(feedbackId, request.get("status"));
     }
 
     // CSKH lấy danh sách nhân viên phù hợp để giao việc (lọc theo tòa của sinh viên)
     @GetMapping("/{feedbackId}/eligible-staff")
+    @PreAuthorize("hasAuthority('FEEDBACK_ASSIGN')")
     public Map<String, Object> getEligibleStaff(@PathVariable Integer feedbackId) {
         return phanHoiService.getEligibleStaff(feedbackId);
     }
 
     // CSKH giao phản hồi cho nhân viên xử lý
     @PutMapping("/{feedbackId}/assign/{staffId}")
+    @PreAuthorize("hasAuthority('FEEDBACK_ASSIGN')")
     public PhanHoiDTO assign(@PathVariable Integer feedbackId, @PathVariable Integer staffId) {
         return phanHoiService.assignStaff(feedbackId, staffId);
     }

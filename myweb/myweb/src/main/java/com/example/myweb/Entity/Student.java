@@ -41,6 +41,70 @@ public class Student {
     @Column(name = "email")
     private String email;
 
+    // Ảnh đại diện lưu dưới dạng data URL base64
+    @Lob
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+
+    // ===== Thông tin cá nhân bổ sung =====
+    @Column(name = "id_card")
+    private String idCard;            // CMND/CCCD
+
+    @Column(name = "ethnicity")
+    private String ethnicity;         // Dân tộc
+
+    @Column(name = "priority_group")
+    private String priorityGroup;     // Đối tượng ưu tiên
+
+    // ===== Lớp học / ngành trúng tuyển =====
+    @Column(name = "major")
+    private String major;             // Tên ngành trúng tuyển
+
+    @Column(name = "major_code")
+    private String majorCode;         // Mã ngành trúng tuyển
+
+    @Column(name = "course")
+    private String course;            // Khóa (vd K70)
+
+    // ===== Hộ khẩu =====
+    @Column(name = "province")
+    private String province;          // Tỉnh/Thành phố
+
+    @Column(name = "district")
+    private String district;          // Quận/Huyện
+
+    @Column(name = "ward")
+    private String ward;              // Xã/Phường/Thị trấn
+
+    @Column(name = "contact_info")
+    private String contactInfo;       // Thông tin liên lạc
+
+    // ===== Thông tin nhân thân - Bố =====
+    @Column(name = "father_name")
+    private String fatherName;
+
+    @Column(name = "father_birth_year")
+    private Integer fatherBirthYear;
+
+    @Column(name = "father_phone")
+    private String fatherPhone;
+
+    @Column(name = "father_address")
+    private String fatherAddress;
+
+    // ===== Thông tin nhân thân - Mẹ =====
+    @Column(name = "mother_name")
+    private String motherName;
+
+    @Column(name = "mother_birth_year")
+    private Integer motherBirthYear;
+
+    @Column(name = "mother_phone")
+    private String motherPhone;
+
+    @Column(name = "mother_address")
+    private String motherAddress;
+
     @ManyToOne
     @JoinColumn(name = "room_id")
     @JsonIgnoreProperties("students")
@@ -61,11 +125,6 @@ public class Student {
     @CollectionTable(name = "student_phone", joinColumns = @JoinColumn(name = "student_id"))
     @Column(name = "phone")
     private List<String> phoneNumbers = new ArrayList<>();
-
-    @ManyToOne
-    @JoinColumn(name = "parent_id")
-    @JsonIgnoreProperties("students")
-    private PhuHuynh parent;
 
     // Helper method đồng bộ 2 chiều với Room
     public void setRoom(Room newRoom) {

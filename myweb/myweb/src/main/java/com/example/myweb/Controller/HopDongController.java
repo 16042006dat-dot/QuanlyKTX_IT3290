@@ -4,6 +4,7 @@ import com.example.myweb.DTO.*;
 import com.example.myweb.Service.HopDongService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
@@ -60,27 +61,32 @@ public class HopDongController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('CONTRACT_CREATE')")
     public HopDongDetailDTO create(@Valid @RequestBody HopDongCreateDTO createDTO) {
         return service.create(createDTO);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('CONTRACT_UPDATE')")
     public HopDongDetailDTO update(@PathVariable Integer id,
                                    @Valid @RequestBody HopDongCreateDTO updateDTO) {
         return service.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('CONTRACT_DELETE')")
     public void delete(@PathVariable Integer id) {
         service.delete(id);
     }
 
     @PutMapping("/{id}/approve")
+    @PreAuthorize("hasAuthority('CONTRACT_APPROVE')")
     public HopDongDetailDTO approve(@PathVariable Integer id) {
         return service.approveContract(id);
     }
 
     @PutMapping("/{id}/cancel")
+    @PreAuthorize("hasAuthority('CONTRACT_CANCEL')")
     public HopDongDetailDTO cancel(@PathVariable Integer id) {
         return service.cancelContract(id);
     }
@@ -93,6 +99,7 @@ public class HopDongController {
 
     // Sinh viên yêu cầu hợp đồng mới
     @PostMapping("/request")
+    @PreAuthorize("hasAuthority('CONTRACT_REQUEST')")
     public HopDongDetailDTO requestContract(@Valid @RequestBody HopDongRequestDTO dto) {
         return service.requestContract(dto);
     }

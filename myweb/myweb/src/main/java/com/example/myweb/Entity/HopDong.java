@@ -33,7 +33,7 @@ public class HopDong {
 
     @ManyToOne
     @JoinColumn(name = "student_id")
-    @JsonIgnoreProperties({"room", "contracts", "account", "receipts", "phoneNumbers", "parent"})
+    @JsonIgnoreProperties({"room", "contracts", "account", "receipts", "phoneNumbers"})
     private Student student;
 
     @ManyToOne

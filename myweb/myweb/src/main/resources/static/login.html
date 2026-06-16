@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Đại học Bách Khoa Hà Nội</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/base.css">
     <style>
         * {
@@ -158,38 +159,45 @@
             width: 180px;
             height: 240px;
             cursor: pointer;
-            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.6s ease, filter 0.6s ease;
             border-radius: 12px;
             overflow: hidden;
             box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
             transform-style: preserve-3d;
             will-change: transform, opacity, filter;
         }
-        .carousel-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+        .carousel-card img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            transition: transform 0.3s ease;
+            filter: saturate(1.22) contrast(1.1) brightness(1.03);
+            image-rendering: -webkit-optimize-contrast;
+        }
         .carousel-card:hover img { transform: scale(1.05); }
         .nav-btn {
             position: absolute;
             top: 50%;
             transform: translateY(-50%);
-            width: 36px;
-            height: 36px;
-            background: rgba(184, 15, 20, 0.85);
-            backdrop-filter: blur(4px);
+            width: 50px;
+            height: 50px;
+            background: #fff;
             border: none;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            z-index: 30;
-            transition: all 0.3s ease;
-            color: white;
-            font-size: 20px;
+            z-index: 40;
+            transition: all 0.25s ease;
+            color: #b80f14;
+            font-size: 28px;
             font-weight: bold;
+            line-height: 1;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
         }
-        .nav-btn:hover { background: #b80f14; transform: translateY(-50%) scale(1.1); }
-        .nav-prev { left: 0px; }
-        .nav-next { right: 0px; }
+        .nav-btn:hover { background: #b80f14; color: #fff; transform: translateY(-50%) scale(1.12); box-shadow: 0 8px 22px rgba(184, 15, 20, 0.45); }
+        .nav-btn:active { transform: translateY(-50%) scale(0.96); }
+        .nav-prev { left: 4px; }
+        .nav-next { right: 4px; }
 
         .back-to-top {
             position: fixed;
@@ -245,10 +253,13 @@
             backdrop-filter: blur(6px);
         }
         .modal-overlay.open { display: flex; }
+        #registerView input { margin-bottom: 12px; }
         .modal-login-form {
             background: white;
             padding: 40px 32px;
             border-radius: 28px;
+            max-height: 92vh;
+            overflow-y: auto;
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
             width: 100%;
             max-width: 420px;
@@ -283,6 +294,32 @@
         }
         .marquee-track img { height: 56px; width: auto; display: block; margin-right: 72px; }
         @keyframes marquee-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* ===== Giới thiệu Ký túc xá ===== */
+        .ktx-info { background: #eef0f3; padding: 54px 20px 64px; }
+        .ktx-info-inner { max-width: 1100px; margin: 0 auto; }
+        .ktx-info h2 {
+            text-align: center; color: #b80f14; font-size: 28px; font-weight: 800; margin-bottom: 8px;
+        }
+        .ktx-info .ktx-sub { text-align: center; color: #5a6874; font-size: 15px; margin-bottom: 36px; }
+        .ktx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+        .ktx-card {
+            background: #fff; border-radius: 16px; padding: 26px 28px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06); border-top: 4px solid #b80f14;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .ktx-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1); }
+        .ktx-card h3 {
+            color: #b80f14; font-size: 19px; font-weight: 700; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .ktx-card p { color: #374151; font-size: 14.5px; line-height: 1.7; margin-bottom: 12px; }
+        .ktx-card p:last-child { margin-bottom: 0; }
+        .ktx-card.full { grid-column: 1 / -1; }
+        @media (max-width: 760px) {
+            .ktx-grid { grid-template-columns: 1fr; }
+            .ktx-info h2 { font-size: 22px; }
+        }
 
         .site-footer {
             width: 100%;
@@ -331,16 +368,59 @@
     </div>
 
     <div class="main-content">
+        
+        <!-- ===== PHẦN GIỚI THIỆU ===== -->
+        <section class="intro-section" style="background: #fff; padding: 50px 20px 150px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; min-height: 60vh;">
+            <h1 style="color: #b80f14; font-size: 42px; font-weight: 800; margin-bottom: 24px; text-transform: uppercase;">Giới thiệu</h1>
+            
+            <div style="max-width: 960px; margin: 0 auto; padding: 70px 20px; border-top: 4px solid #b80f14; border-bottom: 4px solid #b80f14;">
+                <p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-style: normal; color: #333; font-size: 22px; line-height: 1.8; margin: 0; text-align: justify; padding: 0 15px;">
+                    Ký túc xá Đại học Bách khoa Hà Nội (HUST) tự hào là ngôi nhà chung ấm áp của hàng ngàn sinh viên từ mọi miền Tổ quốc. Với bề dày lịch sử và không ngừng đổi mới, KTX mang đến một môi trường sống an toàn, hiện đại và tràn đầy sức trẻ. Nơi đây không chỉ chắp cánh cho những ước mơ học tập mà còn là nơi lưu giữ những kỷ niệm thanh xuân rực rỡ, gắn kết tình bạn tuyệt vời của thời sinh viên Bách khoa.
+                </p>
+            </div>
+        </section>
+
         <div class="coverflow-wrapper">
             <div class="carousel-container">
-                <div class="nav-btn nav-prev" id="prevBtn">‹</div>
+                <div class="nav-btn nav-prev" id="prevBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"></polyline></svg></div>
                 <div class="carousel-track-3d" id="carouselTrack3D"></div>
-                <div class="nav-btn nav-next" id="nextBtn">›</div>
+                <div class="nav-btn nav-next" id="nextBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg></div>
             </div>
         </div>
         <div class="bottom-marquee">
             <div class="marquee-track" id="marqueeTrack"></div>
         </div>
+
+        <section class="ktx-info">
+            <div class="ktx-info-inner">
+                <h2>🎉 Những điều cần biết về Ký túc xá Sinh viên ĐH Bách khoa Hà Nội</h2>
+                <p class="ktx-sub">Môi trường sống an toàn, hiện đại và đầy đủ tiện ích cho sinh viên nội trú</p>
+                <div class="ktx-grid">
+                    <div class="ktx-card">
+                        <h3>🏣 Cơ sở vật chất</h3>
+                        <p>Trường ĐHBK Hà Nội đặc biệt quan tâm đến đời sống sinh viên nội trú. Ký túc xá hiện nay là một trong những khu được đầu tư đồng bộ và hiện đại.</p>
+                        <p>Gồm 10 dãy nhà (8 dãy 4–5 tầng, 2 dãy 1 tầng) với tổng 435 phòng, bố trí 8–12 người/phòng, đón nhận tới 4.200 sinh viên, trong đó có sinh viên diện chính sách và hoàn cảnh khó khăn.</p>
+                    </div>
+                    <div class="ktx-card">
+                        <h3>🔐 An ninh, vệ sinh</h3>
+                        <p>Ban quản lý KTX hợp đồng với lực lượng bảo vệ và công ty vệ sinh chuyên nghiệp, duy trì an ninh trật tự cùng vệ sinh khuôn viên và phòng ở.</p>
+                        <p>Tạo ra môi trường sống an toàn, lành mạnh cho sinh viên nội trú.</p>
+                    </div>
+                    <div class="ktx-card full">
+                        <h3>🎢 Đời sống sinh viên</h3>
+                        <p>💻 Tiệm giặt là Friendly Laundry (Nhà hồng xanh) tại B6 — phục vụ giặt sấy với mức giá rất rẻ.</p>
+                        <p>📚 Không gian học tập sáng tạo CoStudying tại tầng 5 KTX B10 (100m²): điều hoà, máy in, tivi 55 inch... lý tưởng cho học tập và sinh hoạt nhóm.</p>
+                        <p>🏣 Quầy trao đổi, mua bán sách giáo trình cũ; 4 phòng tự học (mỗi phòng 100m², phục vụ 80–100 sinh viên); phòng hội thảo 100m² có máy chiếu, chứa 60–80 người.</p>
+                        <p>🎻 Câu lạc bộ 400m², 350 chỗ ngồi, sân khấu và âm thanh hiện đại phục vụ văn hoá văn nghệ: thi hát, karaoke, kỹ năng mềm miễn phí. Hệ thống loa báo thức 5h45 và phát thông tin 16h30–18h hàng ngày.</p>
+                    </div>
+                    <div class="ktx-card full">
+                        <h3>🏀 Thể thao</h3>
+                        <p>Hệ thống sân tập đa dạng: sân bóng B9 (xà đơn, xà kép); sân bóng chuyền, bóng rổ B7; các sân B5, B13, B3, B10 cho đá cầu và cầu lông — phục vụ sinh viên rèn luyện sau giờ học.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <footer class="site-footer">
             <div class="footer-container">
                 <img src="./img/Home/banner_down.jpg" alt="Footer Đại học Bách Khoa Hà Nội">
@@ -360,11 +440,29 @@
     <div id="login-overlay" class="modal-overlay">
         <div class="modal-login-form">
             <button id="btnCloseLogin" class="modal-close" title="Đóng">✕</button>
-            <h2>🔐 Đăng Nhập</h2>
-            <input id="username" type="text" placeholder="Tên đăng nhập" autocomplete="off">
-            <input id="password" type="password" placeholder="Mật khẩu">
-            <button type="button" id="btnLogin">Đăng nhập</button>
-            <div class="signup-link">Chưa có tài khoản? <a href="/signup.html">Đăng ký ngay</a></div>
+
+            <!-- VIEW ĐĂNG NHẬP -->
+            <div id="loginView">
+                <h2>🔐 Đăng Nhập</h2>
+                <input id="username" type="text" placeholder="Tên đăng nhập" autocomplete="off">
+                <input id="password" type="password" placeholder="Mật khẩu">
+                <button type="button" id="btnLogin">Đăng nhập</button>
+                <div class="signup-link">Chưa có tài khoản? <a href="#" id="toRegister">Đăng ký ngay</a></div>
+            </div>
+
+            <!-- VIEW ĐĂNG KÝ -->
+            <div id="registerView" style="display:none;">
+                <h2>📝 Đăng Ký</h2>
+                <input id="reg-studentId" type="text" placeholder="Mã số sinh viên (VD: 21DTA001)">
+                <input id="reg-fullName" type="text" placeholder="Họ và tên">
+                <input id="reg-className" type="text" placeholder="Lớp">
+                <input id="reg-phone" type="tel" placeholder="Số điện thoại">
+                <input id="reg-email" type="email" placeholder="Email">
+                <input id="reg-password" type="password" placeholder="Mật khẩu">
+                <input id="reg-confirm" type="password" placeholder="Nhập lại mật khẩu">
+                <button type="button" id="btnRegister">Đăng ký</button>
+                <div class="signup-link">Đã có tài khoản? <a href="#" id="toLogin">Đăng nhập</a></div>
+            </div>
         </div>
     </div>
 
@@ -390,62 +488,54 @@
             { src: "./img/Ktx/B7.jpg" }, { src: "./img/Ktx/B10.jpg" }, { src: "./img/Ktx/room.jpg" }
         ];
 
-        let currentIndex = 1, isAnimating = false;
+        let currentIndex = 1;
+        const cfTrack = document.getElementById('carouselTrack3D');
+        const cfTotal = images.length;
 
-        // CAROUSEL 3D - CHỈ HIỆN 3 ẢNH (giữa và 2 bên cạnh)
-        function renderCarousel() {
-        const track = document.getElementById('carouselTrack3D');
-        if (!track) return;
-        
-        track.innerHTML = '';
-        const total = images.length;
-        const centerIndex = currentIndex;
-        
-        const offsets = [-1, 0, 1];
-        
-        for (let offset of offsets) {
-            let idx = (centerIndex + offset + total) % total;
-            const isCenter = offset === 0;
-            
+        // Tạo card MỘT LẦN (giữ DOM cố định) -> chỉ đổi transform để CSS transition chạy mượt
+        const cfCards = images.map((im, i) => {
             const card = document.createElement('div');
             card.className = 'carousel-card';
-            
             const img = document.createElement('img');
-            img.src = images[idx].src;
-            img.loading = 'lazy';
+            img.src = im.src; img.loading = 'lazy';
             card.appendChild(img);
-            
-            let translateX = 0, scale = 1, opacity = 1, zIndex = 10, rotateY = 0, blur = 0;
-            
-            if (isCenter) {
-                translateX = 0; scale = 1; opacity = 1; zIndex = 100; rotateY = 0; blur = 0;
-            } else {
-                translateX = offset * 130; scale = 0.7; opacity = 0.5; zIndex = 1; rotateY = offset * 15; blur = 1;
-            }
-            
-            // translateZ = 0 cho ảnh bên cạnh để không đè lên ảnh giữa
-            card.style.transform = `translateX(${translateX}px) translateZ(${isCenter ? 40 : 0}px) scale(${scale}) rotateY(${rotateY}deg)`;
-            card.style.opacity = opacity;
-            card.style.zIndex = zIndex;
-            card.style.filter = `blur(${blur}px)`;
-            card.style.transition = isAnimating ? 'all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none';
-            
             card.addEventListener('click', () => {
-                const modal = document.getElementById('lightboxModal');
-                document.getElementById('lightboxImg').src = images[idx].src;
-                modal.classList.add('active');
+                if (cfOffset(i) === 0) {
+                    const modal = document.getElementById('lightboxModal');
+                    document.getElementById('lightboxImg').src = im.src;
+                    modal.classList.add('active');
+                } else { currentIndex = i; updateCarousel(); }
             });
-            
-            track.appendChild(card);
+            cfTrack.appendChild(card);
+            return card;
+        });
+
+        function cfOffset(i) {
+            let off = i - currentIndex;
+            if (off > cfTotal / 2) off -= cfTotal;
+            if (off < -cfTotal / 2) off += cfTotal;
+            return off;
         }
-        
-        if (isAnimating) setTimeout(() => { isAnimating = false; }, 550);
-    }
-        
-        function nextSlide() { if (isAnimating) return; isAnimating = true; currentIndex = (currentIndex + 1) % images.length; renderCarousel(); }
-        function prevSlide() { if (isAnimating) return; isAnimating = true; currentIndex = (currentIndex - 1 + images.length) % images.length; renderCarousel(); }
-        
-        renderCarousel();
+
+        function updateCarousel() {
+            cfCards.forEach((card, i) => {
+                const off = cfOffset(i), abs = Math.abs(off);
+                let tx, scale, opacity, z, ry, blur;
+                if (off === 0)      { tx = 0;         scale = 1;    opacity = 1;   z = 100; ry = 0;         blur = 0; }
+                else if (abs === 1) { tx = off * 200; scale = 0.78; opacity = 0.7; z = 50;  ry = -off * 32; blur = 0.4; }
+                else                { tx = off * 340; scale = 0.5;  opacity = 0;   z = 1;   ry = -off * 40; blur = 2; }
+                card.style.transform = `translateX(${tx}px) scale(${scale}) rotateY(${ry}deg)`;
+                card.style.opacity = opacity;
+                card.style.zIndex = z;
+                card.style.filter = `blur(${blur}px)`;
+                card.style.pointerEvents = opacity === 0 ? 'none' : 'auto';
+            });
+        }
+
+        function nextSlide() { currentIndex = (currentIndex + 1) % cfTotal; updateCarousel(); }
+        function prevSlide() { currentIndex = (currentIndex - 1 + cfTotal) % cfTotal; updateCarousel(); }
+
+        updateCarousel();
         document.getElementById('prevBtn')?.addEventListener('click', prevSlide);
         document.getElementById('nextBtn')?.addEventListener('click', nextSlide);
         
@@ -543,7 +633,10 @@
         overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove("open"); };
         document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") overlay.classList.remove("open");
-            if (e.key === "Enter" && overlay.classList.contains("open")) document.getElementById("btnLogin").click();
+            if (e.key === "Enter" && overlay.classList.contains("open")) {
+                const regOpen = document.getElementById("registerView").style.display !== "none";
+                document.getElementById(regOpen ? "btnRegister" : "btnLogin").click();
+            }
         });
 
         const handleLogin = async (username, password) => {
@@ -553,11 +646,11 @@
                 if (data && (data.token || data.accessToken)) {
                     api.setToken(data.token || data.accessToken, data.role);
                     localStorage.setItem("username", data.username || username);
+                    localStorage.setItem("fullName", data.fullName || data.username || username);
                     const role = (data.role || "").replace(/^ROLE_/, "").toUpperCase();
                     let dest = "/index.html";
-                    if (["BAOVE", "VESINH", "BAODUONG", "QUANLY"].includes(role)) dest = "/staff_pages/phanhoi/phanhoi_staff.html";
+                    if (["BAOVE", "VESINH", "BAODUONG"].includes(role)) dest = "/staff_pages/phanhoi/phanhoi_staff.html";
                     else if (role === "CSKH") dest = "/staff_pages/cskh/cskh.html";
-                    else if (role === "PHUHUYNH") dest = "/phuhuynh_pages/portal.html";
                     window.location.replace(dest);
                 }
             } catch (err) {
@@ -568,6 +661,44 @@
         document.getElementById("btnLogin").onclick = () => {
             handleLogin(document.getElementById("username").value, document.getElementById("password").value);
         };
+
+        // ===== Chuyển qua lại giữa Đăng nhập / Đăng ký trong cùng modal =====
+        const loginView = document.getElementById("loginView");
+        const registerView = document.getElementById("registerView");
+        document.getElementById("toRegister").onclick = (e) => {
+            e.preventDefault(); loginView.style.display = "none"; registerView.style.display = "block";
+            document.getElementById("reg-studentId").focus();
+        };
+        document.getElementById("toLogin").onclick = (e) => {
+            e.preventDefault(); registerView.style.display = "none"; loginView.style.display = "block";
+            document.getElementById("username").focus();
+        };
+
+        const handleRegister = async () => {
+            const v = (id) => document.getElementById(id).value.trim();
+            const studentId = v("reg-studentId"), fullName = v("reg-fullName"), className = v("reg-className");
+            const phone = v("reg-phone"), email = v("reg-email");
+            const password = document.getElementById("reg-password").value;
+            const confirm = document.getElementById("reg-confirm").value;
+            if (!studentId || !fullName || !className || !phone || !email || !password)
+                return alert("Vui lòng nhập đủ thông tin bắt buộc");
+            if (password.length < 6) return alert("Mật khẩu phải có ít nhất 6 ký tự");
+            if (password !== confirm) return alert("Mật khẩu xác nhận không khớp");
+            try {
+                await api.post("/auth/signup", {
+                    studentId, fullName, className, phone, email,
+                    birthDate: null, gender: null, address: null,
+                    username: studentId, password, role: "USER"
+                });
+                alert("Đăng ký thành công! Vui lòng đăng nhập.");
+                registerView.style.display = "none"; loginView.style.display = "block";
+                document.getElementById("username").value = studentId;
+                document.getElementById("password").focus();
+            } catch (err) {
+                alert("Lỗi đăng ký: " + err.message);
+            }
+        };
+        document.getElementById("btnRegister").onclick = handleRegister;
     </script>
 </body>
 </html>

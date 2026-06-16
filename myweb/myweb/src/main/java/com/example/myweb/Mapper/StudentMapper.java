@@ -12,8 +12,6 @@ public interface StudentMapper {
 
     @Mapping(target = "roomId", source = "room.roomId")
     @Mapping(target = "roomName", source = "room.roomName")
-    @Mapping(target = "parentId", source = "parent.parentId")
-    @Mapping(target = "parentName", source = "parent.fullName")
     StudentSummaryDTO toSummaryDTO(Student student);
 
     @Mapping(target = "roomId", source = "room.roomId")

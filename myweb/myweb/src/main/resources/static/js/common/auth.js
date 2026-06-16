@@ -26,7 +26,6 @@ export const isThuNgan = () => getRole() === "THUNGAN";
 export const isBaove = () => getRole() === "BAOVE";
 export const isBaoDuong = () => getRole() === "BAODUONG";
 export const isCskh = () => getRole() === "CSKH";
-export const isPhuHuynh = () => getRole() === "PHUHUYNH";
 
 // 3 vai trò nhân viên xử lý phản hồi
 const FEEDBACK_ROLES = ["BAOVE", "VESINH", "BAODUONG"];
@@ -41,11 +40,14 @@ const ROLE_LABELS = {
     BAOVE: "Bảo vệ",
     VESINH: "Vệ sinh",
     BAODUONG: "Bảo dưỡng",
-    CSKH: "Chăm sóc KH",
-    PHUHUYNH: "Phụ huynh"
+    CSKH: "Chăm sóc KH"
 };
 export const getRoleLabel = () => ROLE_LABELS[getRole()] || getRole() || "Người dùng";
 
 export const getUsername = () => {
     return localStorage.getItem("username") || "Người dùng";
+};
+
+export const getFullName = () => {
+    return localStorage.getItem("fullName") || getUsername();
 };

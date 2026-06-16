@@ -38,6 +38,12 @@ public class AuthService {
         Account acc = accountRepository.findByUsername(username)
                 .orElseThrow(() -> new AppException("Sai tên đăng nhập hoặc mật khẩu"));
 
+        // SQL Server collation mặc định không phân biệt hoa/thường nên "ADMIN" vẫn khớp "admin".
+        // Bắt buộc tên đăng nhập trùng đúng chữ hoa/thường cho mọi tài khoản.
+        if (!acc.getUsername().equals(username)) {
+            throw new AppException("Sai tên đăng nhập hoặc mật khẩu");
+        }
+
         if (!passwordEncoder.matches(password, acc.getPassword())) {
             throw new AppException("Sai tên đăng nhập hoặc mật khẩu");
         }
@@ -48,10 +54,19 @@ public class AuthService {
 
         String roleWithPrefix = "ROLE_" + acc.getRole().toUpperCase();
         String token = jwt.generateToken(acc.getUsername(), acc.getTokenVersion());
+        
+        String fullName = acc.getUsername();
+        if (acc.getStudent() != null && acc.getStudent().getFullName() != null) {
+            fullName = acc.getStudent().getFullName();
+        } else if (acc.getStaff() != null && acc.getStaff().getFullName() != null) {
+            fullName = acc.getStaff().getFullName();
+        }
+
         return Map.of(
                 "token", token,
                 "role", roleWithPrefix,
-                "username", acc.getUsername()
+                "username", acc.getUsername(),
+                "fullName", fullName
         );
     }
 

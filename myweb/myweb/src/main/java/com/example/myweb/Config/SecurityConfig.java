@@ -4,6 +4,7 @@ import com.example.myweb.Security.JwtFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -17,6 +18,7 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity   // bật @PreAuthorize("hasAuthority('...')") ở Controller
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
@@ -35,8 +37,7 @@ public class SecurityConfig {
                 .requestMatchers("/auth/login", "/auth/signup").permitAll()
                 .requestMatchers("/", "/login.html", "/index.html", "/signup.html").permitAll()
                 .requestMatchers("/js/**", "/css/**", "/img/**", "/favicon.ico").permitAll()
-                .requestMatchers("/admin_pages/**", "/student_pages/**", "/staff_pages/**",
-                                 "/phuhuynh_pages/**").permitAll()
+                .requestMatchers("/admin_pages/**", "/student_pages/**", "/staff_pages/**").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

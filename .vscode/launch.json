@@ -1,0 +1,16 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "MywebApplication",
+            "request": "launch",
+            "mainClass": "com.example.myweb.MywebApplication",
+            "projectName": "myweb"
+        },
+        "name",
+        "type",
+        "request",
+        "program",
+        "console"
+    ]
+}

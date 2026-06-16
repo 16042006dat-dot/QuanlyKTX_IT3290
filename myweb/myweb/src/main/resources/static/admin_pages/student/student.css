@@ -70,12 +70,12 @@
 }
 
 .btn-search {
-    background: #3498db;
+    background: #b80f14;
     color: white;
 }
 
 .btn-search:hover {
-    background: #2980b9;
+    background: #8a0c10;
 }
 
 .btn-clear {
@@ -153,7 +153,7 @@
 }
 
 .btn-view {
-    color: #3498db;
+    color: #b80f14;
 }
 
 .btn-view:hover {
@@ -188,9 +188,9 @@
 }
 
 .page-btn:hover {
-    background: #3498db;
+    background: #b80f14;
     color: white;
-    border-color: #3498db;
+    border-color: #b80f14;
 }
 
 .page-info {
@@ -235,12 +235,12 @@
 }
 
 .btn-edit-info {
-    background: #3498db;
+    background: #b80f14;
     color: white;
 }
 
 .btn-edit-info:hover {
-    background: #2980b9;
+    background: #8a0c10;
 }
 
 .btn-change-pwd {
@@ -266,6 +266,17 @@
     padding: 4px 0;
     border-bottom: 1px solid #eee;
 }
+
+.detail-section-title {
+    margin: 18px 0 8px;
+    color: #b80f14;
+    font-size: 15px;
+    font-weight: 700;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #f0e3e3;
+}
+.detail-section-title:first-child { margin-top: 0; }
+body.dark-mode .detail-section-title { color: #f0a8ab !important; border-bottom-color: #3a4556 !important; }
 
 /* Form edit & change password */
 .edit-form, .change-pwd-form {

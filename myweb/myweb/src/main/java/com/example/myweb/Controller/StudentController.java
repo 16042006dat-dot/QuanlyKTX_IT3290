@@ -6,6 +6,7 @@ import com.example.myweb.Service.NhanVienService;
 import com.example.myweb.Service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -54,6 +55,7 @@ public class StudentController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('STUDENT_CREATE')")
     public StudentDetailDTO create(@Valid @RequestBody StudentCreateDTO createDTO) {
         return studentService.create(createDTO);
     }
@@ -64,6 +66,7 @@ public class StudentController {
     }
 
     @DeleteMapping("/{studentId}")
+    @PreAuthorize("hasAuthority('STUDENT_DELETE')")
     public void delete(@PathVariable String studentId) {
         studentService.delete(studentId);
     }
@@ -73,12 +76,8 @@ public class StudentController {
         return studentService.getAvailableRooms();
     }
 
-    @GetMapping("/availablePhuHuynh/list")
-    public List<StudentSummaryDTO> getAvailablePhuHuynh() {
-        return studentService.getAvailablePhuHuynh();
-    }
-
     @PutMapping("/{studentId}/reset-password")
+    @PreAuthorize("hasAuthority('ACCOUNT_MANAGE')")
     public Map<String, String> resetPassword(@PathVariable String studentId, @RequestBody Map<String, String> request) {
         String newPassword = request.get("password");
         if (newPassword == null || newPassword.length() < 6) {
@@ -99,6 +98,12 @@ public class StudentController {
 
         studentService.changePassword(oldPassword, newPassword);
         return Map.of("message", "Đổi mật khẩu thành công");
+    }
+
+    // Cập nhật ảnh đại diện (sinh viên tự đổi, hoặc admin/quản lý)
+    @PutMapping("/{studentId}/avatar")
+    public StudentDetailDTO updateAvatar(@PathVariable String studentId, @RequestBody Map<String, String> request) {
+        return studentService.updateAvatar(studentId, request.get("avatar"));
     }
 
     // USER xem thông tin phòng của mình

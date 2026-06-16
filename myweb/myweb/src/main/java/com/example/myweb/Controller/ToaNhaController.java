@@ -4,6 +4,7 @@ import com.example.myweb.DTO.*;
 import com.example.myweb.Service.ToaNhaService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -61,16 +62,19 @@ public class ToaNhaController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('BUILDING_MANAGE')")
     public ToaNhaDetailDTO create(@Valid @RequestBody ToaNhaCreateDTO createDTO) {
         return toaNhaService.create(createDTO);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('BUILDING_MANAGE')")
     public ToaNhaDetailDTO update(@PathVariable Integer id, @Valid @RequestBody ToaNhaCreateDTO updateDTO) {
         return toaNhaService.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('BUILDING_MANAGE')")
     public void delete(@PathVariable Integer id) {
         toaNhaService.delete(id);
     }

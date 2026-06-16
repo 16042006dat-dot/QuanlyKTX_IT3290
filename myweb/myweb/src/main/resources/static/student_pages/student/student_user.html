@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Thông tin của tôi</title>
+    <title>Thông tin tài khoản</title>
     <link rel="stylesheet" href="../../css/base.css">
     <link rel="stylesheet" href="../../css/layout.css">
     <link rel="stylesheet" href="student_user.css">
@@ -10,87 +10,98 @@
 <body>
     <template id="myinfo-template">
         <div class="myinfo-container">
-            <div class="myinfo-header">
-                <h2>👤 Thông tin sinh viên</h2>
+            <!-- ===== Panel hiển thị thông tin ===== -->
+            <div id="infoPanel" class="info-card">
+                <div class="info-card-head">
+                    <h2>Thông tin tài khoản</h2>
+                    <div class="info-card-actions">
+                        <button id="btnEditInfo" class="btn-edit-info">✏️ Sửa thông tin</button>
+                        <button id="btnChangePwd" class="btn-change-pwd">🔑 Đổi mật khẩu</button>
+                    </div>
+                </div>
+                <div id="infoContent"></div>
             </div>
-            
-            <!-- Panel hiển thị thông tin -->
-            <div id="infoPanel" class="detail-panel">
-                <div class="detail-header">
-                    <h3>📋 Thông tin cá nhân</h3>
+
+            <!-- ===== Panel sửa thông tin (ẩn ban đầu) ===== -->
+            <div id="editPanel" class="info-card" style="display:none;">
+                <div class="info-card-head">
+                    <h2>Sửa thông tin</h2>
+                    <button id="btnBackToView" class="btn-back">← Quay lại</button>
                 </div>
-                <div id="infoContent" class="detail-info"></div>
-                <div class="detail-actions">
-                    <button id="btnEditInfo" class="btn-edit-info">✏️ Sửa thông tin</button>
-                    <button id="btnChangePwd" class="btn-change-pwd">🔑 Đổi mật khẩu</button>
-                </div>
-            </div>
-            
-            <!-- Panel sửa thông tin (ẩn ban đầu) -->
-            <div id="editPanel" class="detail-panel" style="display: none;">
-                <div class="detail-header">
-                    <h3>✏️ Sửa thông tin</h3>
-                    <button id="btnBackToView" class="btn-close-detail">← Quay lại</button>
-                </div>
-                <form id="editForm" class="edit-form">
-                    <div class="form-group">
-                        <label>Họ tên</label>
-                        <input type="text" id="editName" required>
+                <form id="editForm">
+                    <h3 class="form-section-title">Thông tin cá nhân</h3>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Họ và tên</label><input type="text" id="editName" required></div>
+                        <div class="form-group"><label>Số điện thoại</label><input type="tel" id="editPhone" placeholder="0123456789"></div>
+                        <div class="form-group"><label>Ngày sinh</label><input type="date" id="editBirth"></div>
+                        <div class="form-group"><label>CMND/CCCD</label><input type="text" id="editIdCard"></div>
+                        <div class="form-group"><label>Giới tính</label>
+                            <select id="editGender">
+                                <option value="">-- Chọn --</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Dân tộc</label><input type="text" id="editEthnicity"></div>
+                        <div class="form-group"><label>Đối tượng ưu tiên</label><input type="text" id="editPriority"></div>
+                        <div class="form-group"><label>Email cá nhân</label><input type="email" id="editEmail" placeholder="user@gmail.com"></div>
                     </div>
-                    <div class="form-group">
-                        <label>Lớp</label>
-                        <input type="text" id="editClass" required>
+
+                    <h3 class="form-section-title">Lớp học</h3>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Lớp</label><input type="text" id="editClass" required></div>
+                        <div class="form-group"><label>Khóa</label><input type="text" id="editCourse" placeholder="K70"></div>
+                        <div class="form-group"><label>Tên ngành trúng tuyển</label><input type="text" id="editMajor"></div>
+                        <div class="form-group"><label>Mã ngành trúng tuyển</label><input type="text" id="editMajorCode"></div>
                     </div>
-                    <div class="form-group">
-                        <label>Ngày sinh</label>
-                        <input type="date" id="editBirth">
+
+                    <h3 class="form-section-title">Hộ khẩu</h3>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Tỉnh/Thành phố</label><input type="text" id="editProvince"></div>
+                        <div class="form-group"><label>Quận/Huyện</label><input type="text" id="editDistrict"></div>
+                        <div class="form-group"><label>Xã/Phường/Thị trấn</label><input type="text" id="editWard"></div>
+                        <div class="form-group"><label>Thông tin liên lạc</label><input type="text" id="editContactInfo"></div>
+                        <div class="form-group form-full"><label>Địa chỉ thường trú</label><textarea id="editAddress" rows="2"></textarea></div>
                     </div>
-                    <div class="form-group">
-                        <label>Giới tính</label>
-                        <select id="editGender">
-                            <option value="">-- Chọn --</option>
-                            <option value="Nam">Nam</option>
-                            <option value="Nữ">Nữ</option>
-                        </select>
+
+                    <h3 class="form-section-title">Thông tin nhân thân</h3>
+                    <div class="kin-cols">
+                        <div class="kin-col">
+                            <h4 class="kin-title">👨 Bố</h4>
+                            <div class="form-group"><label>Họ tên bố</label><input type="text" id="editFatherName"></div>
+                            <div class="form-group"><label>Năm sinh</label><input type="number" id="editFatherBirthYear" min="1900" max="2100"></div>
+                            <div class="form-group"><label>Điện thoại</label><input type="tel" id="editFatherPhone"></div>
+                            <div class="form-group"><label>Địa chỉ</label><input type="text" id="editFatherAddress"></div>
+                        </div>
+                        <div class="kin-col">
+                            <h4 class="kin-title">👩 Mẹ</h4>
+                            <div class="form-group"><label>Họ tên mẹ</label><input type="text" id="editMotherName"></div>
+                            <div class="form-group"><label>Năm sinh</label><input type="number" id="editMotherBirthYear" min="1900" max="2100"></div>
+                            <div class="form-group"><label>Điện thoại</label><input type="tel" id="editMotherPhone"></div>
+                            <div class="form-group"><label>Địa chỉ</label><input type="text" id="editMotherAddress"></div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Địa chỉ</label>
-                        <textarea id="editAddress" rows="2"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Số điện thoại</label>
-                        <input type="tel" id="editPhone" placeholder="0123456789">
-                    </div>
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" id="editEmail" placeholder="user@gmail.com">
-                    </div>
+
                     <div class="form-actions">
                         <button type="button" id="btnCancelEdit" class="btn-cancel">Hủy</button>
                         <button type="submit" class="btn-save">Lưu thay đổi</button>
                     </div>
                 </form>
             </div>
-            
-            <!-- Panel đổi mật khẩu (ẩn ban đầu) -->
-            <div id="changePwdPanel" class="detail-panel" style="display: none;">
-                <div class="detail-header">
-                    <h3>🔑 Đổi mật khẩu</h3>
-                    <button id="btnBackToViewFromPwd" class="btn-close-detail">← Quay lại</button>
+
+            <!-- ===== Panel đổi mật khẩu (ẩn ban đầu) ===== -->
+            <div id="changePwdPanel" class="info-card" style="display:none;">
+                <div class="info-card-head">
+                    <h2>Đổi mật khẩu</h2>
+                    <button id="btnBackToViewFromPwd" class="btn-back">← Quay lại</button>
                 </div>
-                <form id="changePwdForm" class="change-pwd-form">
-                    <div class="form-group">
-                        <label>Mật khẩu hiện tại</label>
-                        <input type="password" id="currentPassword" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Mật khẩu mới</label>
-                        <input type="password" id="newPassword" required>
-                        <small>Mật khẩu phải có ít nhất 6 ký tự</small>
-                    </div>
-                    <div class="form-group">
-                        <label>Xác nhận mật khẩu mới</label>
-                        <input type="password" id="confirmPassword" required>
+                <form id="changePwdForm">
+                    <div class="form-grid">
+                        <div class="form-group form-full"><label>Mật khẩu hiện tại</label><input type="password" id="currentPassword" required></div>
+                        <div class="form-group"><label>Mật khẩu mới</label><input type="password" id="newPassword" required>
+                            <small>Mật khẩu phải có ít nhất 6 ký tự</small>
+                        </div>
+                        <div class="form-group"><label>Xác nhận mật khẩu mới</label><input type="password" id="confirmPassword" required></div>
                     </div>
                     <div class="form-actions">
                         <button type="button" id="btnCancelPwd" class="btn-cancel">Hủy</button>
