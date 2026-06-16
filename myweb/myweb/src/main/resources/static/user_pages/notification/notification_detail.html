@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết thông báo - KTX</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <style>
+        body.dark-mode #notif-detail-container { background: #2d3748 !important; color: #e2e8f0 !important; box-shadow: none !important; border: 1px solid #4a5568 !important; }
+        body.dark-mode #notif-detail-container h2 { color: #f8fafc !important; }
+        body.dark-mode #notif-detail-container div[style*="color: #334155"] { color: #cbd5e1 !important; }
+        body.dark-mode .page-header button { background: #2d3748 !important; border-color: #4a5568 !important; color: #f8fafc !important; }
+    </style>
+</head>
+<body>
+    <script type="module">
+        import { checkAuth, renderLayout, logout } from "../../js/layout.js?v=5";
+        import { initNotificationDetail } from "./notification_detail.js?v=5";
+
+        window.handleLogout = logout;
+        checkAuth();
+        renderLayout("Chi tiết thông báo");
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const appContent = document.getElementById("app-content");
+            appContent.innerHTML = `
+                <div class="page-header" style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+                    <button onclick="window.history.back()" style="background: white; border: 1px solid #e2e8f0; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; color: #64748b; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: all 0.2s;">
+                        ⬅
+                    </button>
+                    <h1 class="page-title" style="margin: 0; font-size: 24px; font-weight: 600;">Nội dung thông báo</h1>
+                </div>
+
+                <div id="notif-detail-container" style="background: white; border-radius: 16px; padding: 40px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); max-width: 900px; margin: 0 auto;">
+                    <div style="text-align: center; color: #94a3b8; font-size: 16px; padding: 40px;">Đang tải nội dung...</div>
+                </div>
+            `;
+            initNotificationDetail();
+        });
+    </script>
+</body>
+</html>

@@ -30,6 +30,22 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.getAllNotifications());
     }
 
+    // Lấy chi tiết một thông báo
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getNotificationById(@PathVariable Long id) {
+        try {
+            Notification notification = notificationService.getNotificationById(id);
+            if (notification != null) {
+                return ResponseEntity.ok(notification);
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Không tìm thấy thông báo");
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Lỗi: " + e.getMessage());
+        }
+    }
+
     // Tạo thông báo mới (chỉ dành cho ADMIN)
     @PostMapping
     public ResponseEntity<?> createNotification(

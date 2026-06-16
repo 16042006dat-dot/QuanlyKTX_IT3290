@@ -58,7 +58,7 @@ export function initNotification() {
                     : `<div class="notif-img">📄</div>`;
                 
                 return `
-                    <div class="notif-card" style="position: relative;">
+                    <div class="notif-card" style="position: relative; cursor: pointer;" onclick="window.location.href='/user_pages/notification/notification_detail.html?id=${n.id}'">
                         ${imgHtml}
                         <div class="notif-content">
                             <h3 class="notif-title">${n.title}</h3>
@@ -73,6 +73,7 @@ export function initNotification() {
             // Gán sự kiện xóa
             document.querySelectorAll('.btn-delete-notif').forEach(btn => {
                 btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
                     if (!confirm('Bạn có chắc chắn muốn xóa thông báo này?')) return;
                     const id = e.target.getAttribute('data-id');
                     try {

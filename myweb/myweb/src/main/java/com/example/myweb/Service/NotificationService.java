@@ -17,6 +17,10 @@ public class NotificationService {
         return notificationRepository.findAllByOrderByCreatedAtDesc();
     }
 
+    public Notification getNotificationById(Long id) {
+        return notificationRepository.findById(id).orElse(null);
+    }
+
     public Notification createNotification(Notification notification) {
         return notificationRepository.save(notification);
     }

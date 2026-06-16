@@ -491,7 +491,7 @@ window.loadNotifications = async () => {
                 : `<div style="width: 52px; height: 52px; border-radius: 50%; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">📧</div>`;
 
             return `
-                <div class="notif-item-hover" style="padding: 16px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 16px; cursor: pointer; transition: background 0.2s;">
+                <div class="notif-item-hover" onclick="window.location.href='/user_pages/notification/notification_detail.html?id=${n.id}'" style="padding: 16px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 16px; cursor: pointer; transition: background 0.2s;">
                     <div style="flex-shrink: 0; padding-top: 4px;">
                         ${imgHtml}
                     </div>
