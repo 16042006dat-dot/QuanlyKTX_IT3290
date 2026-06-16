@@ -6,7 +6,7 @@ const navItem = (href, icon, label) => `
             <div class="nav-icon-wrapper">
                 <span class="nav-icon">${icon}</span>
             </div>
-            <span class="tooltip-bubble">${label}</span>
+            <span class="nav-label">${label}</span>
         </a>
 `;
 
@@ -84,13 +84,13 @@ export const renderLayout = (title) => {
 
     const layoutHTML = `
         <div class="app-container" style="display: flex; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-            <div class="sidebar" style="width: 90px; background: white; padding: 20px 0; flex-shrink: 0; box-shadow: 2px 0 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center;">
-                <div style="margin-bottom: 10px;">
+            <div class="sidebar">
+                <div class="sidebar-logo-container">
                     <img src="/img/Home/logo-dhbk.png" alt="Logo ĐHBK" style="width: 50px; height: auto;" />
                 </div>
-                <hr style="border: 0; border-top: 1px solid #e0e0e0; margin-bottom: 20px; width: 50px;">
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin-bottom: 20px; width: 50px; transition: width 0.3s ease;" class="sidebar-hr">
                 
-                <nav style="display: flex; flex-direction: column; gap: 15px; align-items: center; width: 100%;">
+                <nav style="display: flex; flex-direction: column; gap: 15px; align-items: flex-start; width: 100%;">
                     ${menuItems}
                 </nav>
             </div>
@@ -122,6 +122,40 @@ export const renderLayout = (title) => {
         const style = document.createElement('style');
         style.id = 'layout-styles';
         style.innerHTML = `
+            .sidebar {
+                width: 90px;
+                background: #b80f14;
+                padding: 20px 10px;
+                flex-shrink: 0;
+                box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                transition: width 0.3s ease;
+                overflow-x: hidden;
+                overflow-y: hidden;
+                z-index: 1000;
+            }
+            .sidebar:hover {
+                width: 260px;
+                align-items: flex-start;
+                padding: 20px 20px;
+            }
+            .sidebar:hover .sidebar-hr {
+                width: 220px !important;
+            }
+            .sidebar-logo-container {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+                margin-bottom: 10px;
+                transition: all 0.3s ease;
+            }
+            .sidebar:hover .sidebar-logo-container {
+                justify-content: flex-start;
+                padding-left: 10px;
+            }
+            
             .nav-link { 
                 text-decoration: none; 
                 padding: 8px; 
@@ -129,24 +163,26 @@ export const renderLayout = (title) => {
                 transition: all 0.3s; 
                 display: flex;
                 align-items: center;
-                justify-content: center;
                 position: relative;
                 cursor: pointer;
                 background: transparent;
-                width: auto;
+                width: 100%;
+                box-sizing: border-box;
+                color: rgba(255, 255, 255, 0.7);
             }
             
             .nav-icon-wrapper {
                 width: 52px;
                 height: 52px;
-                background: #f5f7fa;
+                min-width: 52px;
+                background: rgba(255, 255, 255, 0.15);
                 border-radius: 16px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 transition: all 0.3s;
-                box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-                border: 1px solid #eef2f6;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
             }
             
             .nav-icon {
@@ -155,79 +191,51 @@ export const renderLayout = (title) => {
                 transition: transform 0.3s ease;
             }
             
-            /* ===== TOOLTIP HIỆN BÊN DƯỚI ICON ===== */
-            .tooltip-bubble {
-                position: absolute;
-                top: 100%;
-                left: 50%;
-                transform: translateX(-50%);
-                margin-top: 8px;
-                background: #1e293b;
+            .nav-label {
                 color: white;
-                font-size: 12px;
+                font-size: 15px;
                 font-weight: 500;
-                padding: 6px 12px;
-                border-radius: 8px;
                 white-space: nowrap;
                 opacity: 0;
-                visibility: hidden;
-                transition: all 0.2s ease;
-                pointer-events: none;
-                z-index: 999999;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+                width: 0;
+                overflow: hidden;
+                transition: all 0.3s ease;
+                margin-left: 0;
             }
             
-            /* Mũi tên phía trên tooltip */
-            .tooltip-bubble::before {
-                content: '';
-                position: absolute;
-                bottom: 100%;
-                left: 50%;
-                transform: translateX(-50%);
-                border-width: 6px;
-                border-style: solid;
-                border-color: transparent transparent #1e293b transparent;
-            }
-            
-            /* Hiển thị tooltip khi hover */
-            .nav-link:hover .tooltip-bubble {
+            .sidebar:hover .nav-label {
                 opacity: 1;
-                visibility: visible;
-                margin-top: 10px;
-            }
-            
-            /* ===== HIỆU ỨNG SPOTLIGHT: hover icon nào nổi lên, các icon khác mờ đi ===== */
-            /* Khi rê chuột vào vùng nav, làm mờ + xám + thu nhỏ các icon KHÔNG được hover */
-            .sidebar nav:hover .nav-link:not(:hover) {
-                opacity: 0.3;
-                transform: scale(0.88);
-                filter: grayscale(70%);
+                width: auto;
+                margin-left: 15px;
             }
 
-            /* Icon đang được hover: phóng to + nâng lên trên */
+            .sidebar nav:hover .nav-link:not(:hover) {
+                opacity: 0.5;
+                filter: grayscale(40%);
+            }
+
             .nav-link:hover {
-                transform: translateY(-3px) scale(1.05);
-                z-index: 1000;
+                background: rgba(255, 255, 255, 0.1);
             }
 
             .nav-link:hover .nav-icon-wrapper {
-                transform: scale(1.28);
-                background: #ffffff;
-                border-color: #b80f14;
-                box-shadow: 0 10px 26px rgba(184,15,20,0.4);
+                background: rgba(255, 255, 255, 0.3);
+                border-color: white;
+                transform: scale(1.05);
             }
 
             .nav-link:hover .nav-icon {
-                transform: scale(1.12);
+                transform: scale(1.1);
             }
             
             .nav-link.active .nav-icon-wrapper {
-                background: #b80f14;
-                border-color: #b80f14;
+                background: white;
+                border-color: white;
             }
             
-            .nav-link.active .nav-icon {
-                color: white;
+            .nav-link.active .nav-label {
+                font-weight: 600;
+                color: #f1c40f;
             }
             
             .theme-toggle-btn {
