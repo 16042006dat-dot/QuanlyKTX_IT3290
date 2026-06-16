@@ -98,7 +98,7 @@ export const renderLayout = (title) => {
             </div>
 
             <div class="main-content" style="margin-left: 90px; flex: 1; background: #f4f7fc; display: flex; flex-direction: column; width: calc(100% - 90px);">
-                <header style="padding: 15px 40px; background: #b80f14; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; border-bottom: none;">
+                <header style="position: relative; z-index: 9999; padding: 15px 40px; background: #b80f14; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; border-bottom: none;">
                     <div style="display: flex; align-items: center; gap: 16px;">
                         <h3 style="margin:0; color: white;">${title}</h3>
                         <button onclick="window.toggleDarkMode()" id="theme-toggle-btn" class="theme-toggle-btn" type="button">🌙 Light Mode</button>
