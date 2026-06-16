@@ -70,6 +70,7 @@ const buildMenu = (role) => {
         case "USER":
         default:
             return home
+                + navItem("/admin_pages/notification/notification.html", "📢", "Thông báo")
                 + navItem("/student_pages/student/student_user.html", "👤", "Thông tin của tôi")
                 + navItem("/student_pages/hopdong/hopdong_user.html", "📄", "Hợp đồng của tôi")
                 + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu của tôi")
@@ -544,6 +545,10 @@ window.loadNotifications = async () => {
                 ? `<img src="http://localhost:8080${n.imageUrl}" alt="" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">`
                 : `<div style="width: 52px; height: 52px; border-radius: 50%; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">📧</div>`;
 
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = n.content;
+            const plainText = tempDiv.textContent || tempDiv.innerText || "";
+
             return `
                 <div class="notif-item-hover" onclick="window.location.href='/user_pages/notification/notification_detail.html?id=${n.id}'" style="padding: 16px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 16px; cursor: pointer; transition: background 0.2s;">
                     <div style="flex-shrink: 0; padding-top: 4px;">
@@ -551,7 +556,7 @@ window.loadNotifications = async () => {
                     </div>
                     <div style="flex: 1; min-width: 0;">
                         <h5 style="margin: 0 0 6px 0; font-size: 15px; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">${n.title}</h5>
-                        <p style="margin: 0 0 8px 0; font-size: 14px; font-style: italic; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${n.content}</p>
+                        <p style="margin: 0 0 8px 0; font-size: 14px; font-style: italic; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${plainText}</p>
                         <p style="margin: 0; font-size: 12.5px; color: #94a3b8; font-weight: 500;">${dateStr}</p>
                     </div>
                 </div>

@@ -24,8 +24,9 @@ export async function initNotificationDetail() {
                </div>`
             : ``;
 
-        // Parse content mapping new lines to <br>
-        const contentHtml = notif.content.replace(/\n/g, '<br>');
+        // Check if content already contains HTML
+        const isHtml = /<[a-z][\s\S]*>/i.test(notif.content);
+        const contentHtml = isHtml ? notif.content : notif.content.replace(/\n/g, '<br>');
 
         container.innerHTML = `
             <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 24px;">
@@ -43,7 +44,11 @@ export async function initNotificationDetail() {
             
             ${imgHtml}
             
-            <div style="font-size: 16px; line-height: 1.7; color: #334155; text-align: justify; white-space: pre-wrap; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">${contentHtml}</div>
+            <div class="ql-snow">
+                <div class="ql-editor" style="padding: 0; font-size: 16px; line-height: 1.7; color: #334155; text-align: justify; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+                    ${contentHtml}
+                </div>
+            </div>
         `;
 
     } catch (error) {
