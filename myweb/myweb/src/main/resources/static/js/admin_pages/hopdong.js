@@ -360,10 +360,8 @@ async function performSearch() {
 }
 
 function clearFilter() {
-    document.getElementById("searchContractId").value = "";
     document.getElementById("searchStudentName").value = "";
     document.getElementById("searchStudentId").value = "";
-    document.getElementById("searchRoomId").value = "";
     document.getElementById("searchFromDate").value = "";
     document.getElementById("searchToDate").value = "";
     document.getElementById("filterStatus").value = "";

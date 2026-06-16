@@ -83,7 +83,6 @@ function initEvents() {
 
 function clearFilter() {
     document.getElementById("searchRoomName").value = "";
-    document.getElementById("searchRoomId").value = "";
     document.getElementById("minPrice").value = "";
     document.getElementById("maxPrice").value = "";
     document.getElementById("filterStatus").value = "";

@@ -683,6 +683,15 @@ const DARK_MODE_CSS = `
     }
     body.dark-mode input::placeholder,
     body.dark-mode textarea::placeholder { color: #8a97a8 !important; }
+    /* Icon chọn ngày/giờ (calendar picker) -> đảo sang sáng để thấy rõ trên nền tối */
+    body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator,
+    body.dark-mode input[type="time"]::-webkit-calendar-picker-indicator,
+    body.dark-mode input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+    body.dark-mode input[type="month"]::-webkit-calendar-picker-indicator,
+    body.dark-mode input[type="week"]::-webkit-calendar-picker-indicator {
+        filter: invert(1) brightness(1.6) !important;
+        cursor: pointer;
+    }
 
     /* ----- Nút trung tính sáng -> tối (giữ nguyên nút có màu: xanh/lục/đỏ/cam) ----- */
     body.dark-mode .btn-cancel,
