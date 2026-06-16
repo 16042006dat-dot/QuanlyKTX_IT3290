@@ -85,10 +85,9 @@ export const renderLayout = (title) => {
     const layoutHTML = `
         <div class="app-container" style="display: flex; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
             <div class="sidebar" style="width: 90px; background: white; padding: 20px 0; flex-shrink: 0; box-shadow: 2px 0 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center;">
-                <div style="font-size: 32px; margin-bottom: 10px;">🏢</div>
-                <p style="font-size: 0.65em; text-align:center; color: #7f8c8d; margin-bottom: 20px;">
-                    <span style="color: #b80f14; font-weight: bold;">${getRoleLabel()}</span>
-                </p>
+                <div style="margin-bottom: 10px;">
+                    <img src="/img/Home/logo-dhbk.png" alt="Logo ĐHBK" style="width: 50px; height: auto;" />
+                </div>
                 <hr style="border: 0; border-top: 1px solid #e0e0e0; margin-bottom: 20px; width: 50px;">
                 
                 <nav style="display: flex; flex-direction: column; gap: 15px; align-items: center; width: 100%;">
