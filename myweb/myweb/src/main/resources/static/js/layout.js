@@ -105,7 +105,11 @@ export const renderLayout = (title) => {
                     </div>
                     <div style="display: flex; align-items: center; gap: 20px;">
                         <!-- Notification Bell -->
-                        <div class="notification-wrapper" style="po                            <div id="notification-panel" class="notification-panel" style="display: none; position: absolute; top: 40px; right: 0; width: 420px; background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); z-index: 2000; overflow: hidden;">
+                        <div class="notification-wrapper" style="position: relative;">
+                            <button id="bell-btn" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #FFD700; padding: 0;">
+                                🔔
+                            </button>
+                            <div id="notification-panel" class="notification-panel" style="display: none; position: absolute; top: 40px; right: 0; width: 420px; background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); z-index: 2000; overflow: hidden;">
                                 <div style="padding: 16px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between;">
                                     <div style="display: flex; align-items: center; gap: 12px;">
                                         <button id="close-notif-btn" style="background:none; border:none; font-size:18px; cursor:pointer; color: #555;">✕</button>
@@ -119,8 +123,6 @@ export const renderLayout = (title) => {
                                     </span>
                                 </div>
                                 <div id="notification-list" style="max-height: 480px; overflow-y: auto; padding: 0;">
-                                    <div style="padding: 30px; text-align: center; color: #aaa;">Đang tải...</div>
-                                </div>                    <div id="notification-list" style="max-height: 420px; overflow-y: auto; padding: 0;">
                                     <div style="padding: 30px; text-align: center; color: #aaa;">Đang tải...</div>
                                 </div>
                             </div>
