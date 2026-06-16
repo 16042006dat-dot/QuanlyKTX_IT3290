@@ -95,7 +95,7 @@ export const renderLayout = (title) => {
                 </nav>
             </div>
 
-            <div class="main-content" style="flex: 1; background: #f4f7fc; display: flex; flex-direction: column;">
+            <div class="main-content" style="margin-left: 90px; flex: 1; background: #f4f7fc; display: flex; flex-direction: column; width: calc(100% - 90px);">
                 <header style="padding: 15px 40px; background: #b80f14; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; border-bottom: none;">
                     <div style="display: flex; align-items: center; gap: 16px;">
                         <h3 style="margin:0; color: white;">${title}</h3>
@@ -122,7 +122,35 @@ export const renderLayout = (title) => {
         const style = document.createElement('style');
         style.id = 'layout-styles';
         style.innerHTML = `
+            body { margin: 0; padding: 0; background-color: #f4f7fc; color: #2c3e50; }
+            
+            .main-content {
+                position: relative;
+            }
+            .main-content::before {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: url('/img/Home/toanha-c1.jpg') no-repeat bottom center;
+                background-size: cover;
+                opacity: 0.12;
+                filter: blur(2px);
+                pointer-events: none;
+                z-index: 0;
+            }
+            .main-content > header, .main-content > #app-content {
+                position: relative;
+                z-index: 1;
+            }
+            
             .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
                 width: 90px;
                 background: #b80f14;
                 padding: 20px 10px;
@@ -156,12 +184,12 @@ export const renderLayout = (title) => {
                 padding-left: 10px;
             }
             
-            .nav-link { 
+            .sidebar .nav-link { 
                 text-decoration: none; 
                 padding: 8px; 
                 border-radius: 12px; 
                 transition: all 0.3s; 
-                display: flex;
+                display: flex !important;
                 align-items: center;
                 position: relative;
                 cursor: pointer;
