@@ -329,6 +329,24 @@ public class StudentService {
         auditLogService.log("account", username, "UPDATE", "password changed", null);
     }
 
+    @Transactional
+    public StudentDetailDTO updateAvatar(String studentId, String avatarUrl) {
+        Student student = studentRepository.findById(studentId)
+                .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));
+
+        if (!canManage(student)) {
+            throw new AppException("Bạn không có quyền sửa ảnh đại diện sinh viên này");
+        }
+
+        if (avatarUrl != null && !avatarUrl.startsWith("data:image/")) {
+            throw new AppException("Ảnh không hợp lệ");
+        }
+
+        student.setAvatarUrl(avatarUrl);
+        student = studentRepository.save(student);
+        return studentMapper.toDetailDTO(student);
+    }
+
     public Student getStudentByUsername(String username) {
         return studentRepository.findByAccount_Username(username)
                 .orElseThrow(() -> new AppException("Không tìm thấy sinh viên"));

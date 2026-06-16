@@ -1,9 +1,9 @@
 /* ==================== TRANG THÔNG TIN TÀI KHOẢN SINH VIÊN ==================== */
 
 .myinfo-container {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 20px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
 }
 
 /* ===== Thẻ lớn (card trắng bao toàn trang) ===== */
@@ -46,15 +46,16 @@
 }
 
 .profile-card {
-    flex: 0 0 240px;
+    flex: 0 0 280px;
     background: #f7f9fc;
     border: 1px solid #eef2f6;
     border-radius: 14px;
-    padding: 22px 18px;
+    padding: 22px 20px;
     text-align: center;
 }
 
 .profile-avatar {
+    position: relative;
     width: 96px;
     height: 96px;
     margin: 0 auto 14px;
@@ -67,7 +68,48 @@
     font-size: 36px;
     font-weight: 700;
     box-shadow: 0 4px 14px rgba(184, 15, 20, 0.25);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.2s ease;
 }
+.profile-avatar:hover { transform: scale(1.04); }
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* Icon máy ảnh ở góc dưới */
+.avatar-edit-icon {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #b80f14;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    z-index: 2;
+}
+
+/* Lớp phủ tối khi rê chuột */
+.profile-avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0);
+    transition: background 0.2s ease;
+}
+.profile-avatar:hover::after { background: rgba(0, 0, 0, 0.18); }
 
 .profile-card-body { text-align: left; }
 
@@ -78,6 +120,32 @@
     color: #2c3e50;
     margin-bottom: 14px;
 }
+
+/* ===== MSSV / SĐT: mỗi mục nhãn + giá trị trên cùng một dòng ===== */
+.profile-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+}
+.meta-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+.meta-label {
+    flex: 0 0 52px;
+    color: #7a8694;
+    font-weight: 600;
+}
+.meta-value {
+    color: #1e293b;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.meta-value .muted { color: #b0b8c1; font-style: normal; }
 
 .profile-side {
     flex: 1;
@@ -286,7 +354,9 @@ body.dark-mode .kin-col {
 body.dark-mode .profile-name,
 body.dark-mode .kin-title { color: #e2e8f0 !important; }
 body.dark-mode .info-row { border-bottom-color: #3a4556 !important; }
-body.dark-mode .info-label { color: #94a3b8 !important; }
+body.dark-mode .info-label,
+body.dark-mode .meta-label { color: #94a3b8 !important; }
+body.dark-mode .meta-value { color: #e2e8f0 !important; }
 body.dark-mode .info-value { color: #e2e8f0 !important; }
 body.dark-mode .info-value .muted { color: #6b7686 !important; }
 body.dark-mode .form-group label { color: #e2e8f0 !important; }

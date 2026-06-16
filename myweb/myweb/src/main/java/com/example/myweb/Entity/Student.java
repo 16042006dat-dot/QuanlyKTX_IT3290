@@ -41,6 +41,11 @@ public class Student {
     @Column(name = "email")
     private String email;
 
+    // Ảnh đại diện lưu dưới dạng data URL base64
+    @Lob
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+
     // ===== Thông tin cá nhân bổ sung =====
     @Column(name = "id_card")
     private String idCard;            // CMND/CCCD

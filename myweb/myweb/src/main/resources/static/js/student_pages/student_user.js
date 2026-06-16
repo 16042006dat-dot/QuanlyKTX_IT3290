@@ -56,6 +56,13 @@ const row = (label, value) => `
         <span class="info-value">${value == null || value === '' ? '<i class="muted">—</i>' : escapeHtml(String(value))}</span>
     </div>`;
 
+// Mục nhỏ trong thẻ avatar: nhãn + giá trị trên cùng một dòng
+const metaItem = (label, value) => `
+    <div class="meta-item">
+        <span class="meta-label">${label}:</span>
+        <span class="meta-value">${value == null || value === '' ? '<i class="muted">—</i>' : escapeHtml(String(value))}</span>
+    </div>`;
+
 function renderInfo() {
     const s = currentStudent;
 
@@ -66,14 +73,24 @@ function renderInfo() {
         ? `<span class="profile-chip chip-room">🏠 Phòng ${escapeHtml(String(s.roomId))}</span>`
         : `<span class="profile-chip chip-muted">🏠 Chưa xếp phòng</span>`;
 
+    const avatarInner = s.avatarUrl
+        ? `<img src="${escapeHtml(s.avatarUrl)}" alt="Ảnh đại diện" class="avatar-img">`
+        : `<span class="avatar-initials">${escapeHtml(initials)}</span>`;
+
     document.getElementById("infoContent").innerHTML = `
         <div class="profile-top">
             <div class="profile-card">
-                <div class="profile-avatar">${escapeHtml(initials)}</div>
+                <div class="profile-avatar" id="avatarBox" title="Đổi ảnh đại diện">
+                    ${avatarInner}
+                    <span class="avatar-edit-icon">📷</span>
+                </div>
+                <input type="file" id="avatarInput" accept="image/*" hidden>
                 <div class="profile-card-body">
                     <div class="profile-name">${escapeHtml(s.fullName || '')}</div>
-                    ${row('MSSV', s.studentId)}
-                    ${row('Điện thoại', s.phone)}
+                    <div class="profile-meta">
+                        ${metaItem('MSSV', s.studentId)}
+                        ${metaItem('SĐT', s.phone)}
+                    </div>
                     <div style="margin-top:8px">${roomChip}</div>
                 </div>
             </div>
@@ -134,6 +151,68 @@ function renderInfo() {
             </div>
         </section>
     `;
+
+    // Cho phép bấm vào avatar để chọn ảnh từ thiết bị
+    const avatarBox = document.getElementById("avatarBox");
+    const avatarInput = document.getElementById("avatarInput");
+    if (avatarBox && avatarInput) {
+        avatarBox.onclick = () => avatarInput.click();
+        avatarInput.onchange = handleAvatarChange;
+    }
+}
+
+// Đọc file ảnh, thu nhỏ về tối đa 256px rồi tải lên server
+async function handleAvatarChange(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = ""; // cho phép chọn lại cùng file
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        showError("Vui lòng chọn một tệp ảnh");
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        showError("Ảnh quá lớn (tối đa 5MB)");
+        return;
+    }
+
+    try {
+        showLoading();
+        const dataUrl = await resizeImage(file, 256);
+        const updated = await api.put(`/students/${currentStudent.studentId}/avatar`, { avatar: dataUrl });
+        currentStudent = updated;
+        renderInfo();
+        showSuccess("Cập nhật ảnh đại diện thành công!");
+    } catch (err) {
+        showError("Lỗi tải ảnh: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+// Thu nhỏ ảnh về hình vuông cạnh max (giữ tỉ lệ, cắt giữa) và trả về data URL JPEG
+function resizeImage(file, max) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                const side = Math.min(img.width, img.height);
+                const sx = (img.width - side) / 2;
+                const sy = (img.height - side) / 2;
+                const canvas = document.createElement("canvas");
+                canvas.width = max;
+                canvas.height = max;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, max, max);
+                resolve(canvas.toDataURL("image/jpeg", 0.85));
+            };
+            img.onerror = () => reject(new Error("Không đọc được ảnh"));
+            img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error("Không đọc được tệp"));
+        reader.readAsDataURL(file);
+    });
 }
 
 function fillEditForm() {

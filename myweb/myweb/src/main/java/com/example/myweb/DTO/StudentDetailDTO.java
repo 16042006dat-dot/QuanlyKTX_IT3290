@@ -20,6 +20,7 @@ public class StudentDetailDTO {
     private Integer roomId;
     private String roomName;
     private String roomStatus;
+    private String avatarUrl;
 
     // Thông tin cá nhân bổ sung
     private String idCard;

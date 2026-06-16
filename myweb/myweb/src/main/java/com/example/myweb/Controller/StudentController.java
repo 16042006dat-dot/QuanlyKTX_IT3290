@@ -96,6 +96,12 @@ public class StudentController {
         return Map.of("message", "Đổi mật khẩu thành công");
     }
 
+    // Cập nhật ảnh đại diện (sinh viên tự đổi, hoặc admin/quản lý)
+    @PutMapping("/{studentId}/avatar")
+    public StudentDetailDTO updateAvatar(@PathVariable String studentId, @RequestBody Map<String, String> request) {
+        return studentService.updateAvatar(studentId, request.get("avatar"));
+    }
+
     // USER xem thông tin phòng của mình
     @GetMapping("/my-room")
     public StudentDetailDTO getMyRoom() {
