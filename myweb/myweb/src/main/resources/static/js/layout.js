@@ -223,27 +223,28 @@ export const renderLayout = (title) => {
                 background: transparent;
                 width: 100%;
                 box-sizing: border-box;
-                color: rgba(255, 255, 255, 0.7);
+                color: rgba(255, 255, 255, 0.95);
             }
-            
+
             .nav-icon-wrapper {
                 width: 52px;
                 height: 52px;
                 min-width: 52px;
-                background: rgba(255, 255, 255, 0.15);
+                background: rgba(255, 255, 255, 0.28);
                 border-radius: 16px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                transition: all 0.3s;
-                border: 1px solid rgba(255, 255, 255, 0.3);
-                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+                transition: transform 0.18s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+                border: 1px solid rgba(255, 255, 255, 0.55);
+                box-shadow: 0 2px 6px rgba(0,0,0,0.18);
             }
-            
+
             .nav-icon {
                 font-size: 1.6rem;
                 line-height: 1;
-                transition: transform 0.3s ease;
+                transition: transform 0.18s ease, filter 0.3s ease;
+                filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25));
             }
             
             .nav-label {
@@ -264,33 +265,72 @@ export const renderLayout = (title) => {
                 margin-left: 15px;
             }
 
+            /* Khi hover vào nav: các icon KHÁC mờ nhẹ đi nhưng vẫn đủ rõ */
             .sidebar nav:hover .nav-link:not(:hover) {
-                opacity: 0.5;
-                filter: grayscale(40%);
+                opacity: 0.72;
+                filter: grayscale(18%);
             }
 
             .nav-link:hover {
-                background: rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.12);
             }
 
+            /* Icon đang hover sáng bật lên, nổi bật hơn hẳn */
             .nav-link:hover .nav-icon-wrapper {
-                background: rgba(255, 255, 255, 0.3);
+                background: rgba(255, 255, 255, 0.55);
                 border-color: white;
-                transform: scale(1.05);
+                transform: scale(1.1);
+                box-shadow: 0 6px 18px rgba(0,0,0,0.28), 0 0 0 4px rgba(255,255,255,0.18);
             }
 
             .nav-link:hover .nav-icon {
-                transform: scale(1.1);
+                transform: scale(1.12);
+                filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3)) brightness(1.1);
             }
-            
+
+            /* Hiệu ứng khi click chuột vào icon */
+            .nav-link:active .nav-icon-wrapper {
+                transform: scale(0.9);
+                background: white;
+                box-shadow: 0 1px 4px rgba(0,0,0,0.25), 0 0 0 8px rgba(255,255,255,0.12);
+            }
+            .nav-link:active .nav-icon {
+                transform: scale(0.92);
+            }
+            @keyframes navClickPop {
+                0%   { transform: scale(0.88); }
+                55%  { transform: scale(1.12); }
+                100% { transform: scale(1.05); }
+            }
+            .nav-link.clicked .nav-icon-wrapper {
+                animation: navClickPop 0.35s ease;
+            }
+
             .nav-link.active .nav-icon-wrapper {
                 background: white;
                 border-color: white;
             }
-            
+
             .nav-link.active .nav-label {
                 font-weight: 600;
                 color: #f1c40f;
+            }
+
+            /* Chấm đánh dấu trang hiện tại - nằm liền với cột sidebar */
+            .nav-link.active::before {
+                content: '';
+                position: absolute;
+                left: -10px;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #f1c40f;
+                box-shadow: 0 0 8px 2px rgba(241, 196, 11, 0.55);
+            }
+            .sidebar:hover .nav-link.active::before {
+                left: -20px;
             }
             
             .theme-toggle-btn {
@@ -393,6 +433,20 @@ export const renderLayout = (title) => {
 
     // Áp dụng theme đã lưu (body.innerHTML bị thay mỗi lần render nên phải set lại)
     applyTheme(localStorage.getItem('theme') === 'dark');
+
+    // ===== Đánh dấu trang hiện tại trên sidebar =====
+    let currentPath = window.location.pathname;
+    if (currentPath === '/' || currentPath === '') currentPath = '/index.html';
+    document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+        if (link.getAttribute('href') === currentPath) {
+            link.classList.add('active');
+        }
+        // Hiệu ứng pop khi click trước khi chuyển trang
+        link.addEventListener('click', () => {
+            link.classList.add('clicked');
+            setTimeout(() => link.classList.remove('clicked'), 350);
+        });
+    });
 
     // Click outside để đóng panel thông báo
     document.addEventListener('click', (e) => {
@@ -590,15 +644,16 @@ const DARK_MODE_CSS = `
        - Hàng tiêu đề: nền SÁNG + chữ TỐI
        - Hàng dữ liệu: nền TỐI + chữ SÁNG */
     body.dark-mode table { background: transparent !important; }
+    body.dark-mode thead,
     body.dark-mode thead tr,
-    body.dark-mode thead th { background: #eef2f7 !important; color: #1a202c !important; border-color: #cbd5e0 !important; }
+    body.dark-mode thead th { background: #b80f14 !important; color: #ffffff !important; border-color: #a00d12 !important; }
     body.dark-mode tbody tr { background: transparent !important; border-color: #3a4556 !important; }
     body.dark-mode tbody tr td { color: #e2e8f0 !important; border-color: #3a4556 !important; }
     /* hover: phủ cả tr lẫn td (nhiều trang set nền hover sáng thẳng lên td -> làm mờ chữ) */
     body.dark-mode tbody tr:hover,
     body.dark-mode tbody tr:hover td { background-color: #323c4d !important; }
     body.dark-mode .pagination { background: #252d3a !important; border-color: #3a4556 !important; }
-    body.dark-mode .sortable:hover { background-color: #d6dee8 !important; }
+    body.dark-mode .sortable:hover { background-color: #a00d12 !important; }
 
     /* ----- Tiêu đề / nhãn / chữ trong nội dung (generic) ----- */
     body.dark-mode .main-content h1,
