@@ -105,16 +105,22 @@ export const renderLayout = (title) => {
                     </div>
                     <div style="display: flex; align-items: center; gap: 20px;">
                         <!-- Notification Bell -->
-                        <div class="notification-wrapper" style="position: relative;">
-                            <button id="bell-btn" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #FFD700; padding: 0;">
-                                🔔
-                            </button>
-                            <div id="notification-panel" class="notification-panel" style="display: none; position: absolute; top: 40px; right: 0; width: 380px; background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); z-index: 2000; overflow: hidden;">
-                                <div style="padding: 14px 16px; background: #f8f9fa; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
-                                    <h4 style="margin: 0; color: #333; font-size: 15px;">Thông báo</h4>
-                                    ${isAdmin() ? '<button id="add-notif-btn" style="display:flex;align-items:center;justify-content:center;background:#b80f14;color:white;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:18px;line-height:1;">+</button>' : ''}
+                        <div class="notification-wrapper" style="po                            <div id="notification-panel" class="notification-panel" style="display: none; position: absolute; top: 40px; right: 0; width: 420px; background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); z-index: 2000; overflow: hidden;">
+                                <div style="padding: 16px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <button id="close-notif-btn" style="background:none; border:none; font-size:18px; cursor:pointer; color: #555;">✕</button>
+                                        <h4 style="margin: 0; color: #111; font-size: 18px; font-weight: 700;">Thông báo</h4>
+                                    </div>
+                                    ${isAdmin() ? '<button id="add-notif-btn" style="background:none;border:none;cursor:pointer;font-size:22px;color:#b80f14;" title="Quản lý thông báo">⚙️</button>' : ''}
                                 </div>
-                                <div id="notification-list" style="max-height: 420px; overflow-y: auto; padding: 0;">
+                                <div style="padding: 12px 16px; border-bottom: 1px solid #eee; background: white;">
+                                    <span style="color: #b80f14; font-weight: 600; font-size: 15px; border-bottom: 2px solid #b80f14; padding-bottom: 12px; cursor: pointer;">
+                                        Mới <span id="notif-count-badge" style="background: #b80f14; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 6px;">0</span>
+                                    </span>
+                                </div>
+                                <div id="notification-list" style="max-height: 480px; overflow-y: auto; padding: 0;">
+                                    <div style="padding: 30px; text-align: center; color: #aaa;">Đang tải...</div>
+                                </div>                    <div id="notification-list" style="max-height: 420px; overflow-y: auto; padding: 0;">
                                     <div style="padding: 30px; text-align: center; color: #aaa;">Đang tải...</div>
                                 </div>
                             </div>
@@ -411,7 +417,17 @@ export const renderLayout = (title) => {
         });
     }
 
-    // Gán sự kiện cho nút + (tạo thông báo)
+    // Nút X (close) trong dropdown thông báo
+    const closeNotifBtn = document.getElementById('close-notif-btn');
+    if (closeNotifBtn) {
+        closeNotifBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('notification-panel').style.display = 'none';
+        });
+    }
+
+    // Gán sự kiện cho nút setting (chuyển sang trang thông báo)
     const addNotifBtn = document.getElementById('add-notif-btn');
     if (addNotifBtn) {
         addNotifBtn.addEventListener('click', (e) => {
@@ -448,18 +464,39 @@ window.loadNotifications = async () => {
             return;
         }
 
+        const badgeEl = document.getElementById('notif-count-badge');
+        if (badgeEl) {
+            badgeEl.textContent = notifs.length;
+        }
+
+        // Tạo style hover nếu chưa có
+        if (!document.getElementById('notif-hover-style')) {
+            const st = document.createElement('style');
+            st.id = 'notif-hover-style';
+            st.innerHTML = `.notif-item-hover:hover { background-color: #f8fafc; }`;
+            document.head.appendChild(st);
+        }
+
         listDiv.innerHTML = notifs.map(n => {
-            const dateStr = new Date(n.createdAt).toLocaleString('vi-VN');
-            const imgHtml = n.imageUrl ? `<img src="http://localhost:8080${n.imageUrl}" alt="img">` : `<div style="color:#ccc; font-size: 24px;">📄</div>`;
+            const d = new Date(n.createdAt);
+            const timeStr = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            // Lấy thứ
+            const dayStr = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][d.getDay()];
+            const dateStr = `${timeStr} • ${dayStr} ${d.toLocaleDateString('vi-VN')}`;
+
+            const imgHtml = n.imageUrl 
+                ? `<img src="http://localhost:8080${n.imageUrl}" alt="" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">`
+                : `<div style="width: 52px; height: 52px; border-radius: 50%; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">📧</div>`;
+
             return `
-                <div class="notification-item">
-                    <div class="notif-content-wrapper">
-                        <h5 class="notif-title" title="${n.title}">${n.title}</h5>
-                        <p class="notif-desc">${n.content}</p>
-                        <p class="notif-time">${dateStr}</p>
-                    </div>
-                    <div class="notif-image-wrapper">
+                <div class="notif-item-hover" style="padding: 16px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 16px; cursor: pointer; transition: background 0.2s;">
+                    <div style="flex-shrink: 0; padding-top: 4px;">
                         ${imgHtml}
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <h5 style="margin: 0 0 6px 0; font-size: 15px; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">${n.title}</h5>
+                        <p style="margin: 0 0 8px 0; font-size: 14px; font-style: italic; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${n.content}</p>
+                        <p style="margin: 0; font-size: 12.5px; color: #94a3b8; font-weight: 500;">${dateStr}</p>
                     </div>
                 </div>
             `;

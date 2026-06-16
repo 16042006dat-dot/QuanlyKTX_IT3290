@@ -83,4 +83,16 @@ public class NotificationController {
                     .body("Lỗi: " + e.getMessage());
         }
     }
+
+    // Xóa thông báo (chỉ dành cho ADMIN)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteNotification(@PathVariable Long id) {
+        try {
+            notificationService.deleteNotification(id);
+            return ResponseEntity.ok("Xóa thông báo thành công");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Lỗi khi xóa thông báo: " + e.getMessage());
+        }
+    }
 }

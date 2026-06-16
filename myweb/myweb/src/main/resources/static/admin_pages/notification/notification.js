@@ -58,16 +58,40 @@ export function initNotification() {
                     : `<div class="notif-img">📄</div>`;
                 
                 return `
-                    <div class="notif-card">
+                    <div class="notif-card" style="position: relative;">
                         ${imgHtml}
                         <div class="notif-content">
                             <h3 class="notif-title">${n.title}</h3>
                             <p class="notif-text">${n.content}</p>
                             <p class="notif-time">⏳ ${dateStr}</p>
                         </div>
+                        <button class="btn-delete-notif" data-id="${n.id}" style="position: absolute; top: 16px; right: 16px; background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500;">🗑 Xóa</button>
                     </div>
                 `;
             }).join('');
+
+            // Gán sự kiện xóa
+            document.querySelectorAll('.btn-delete-notif').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    if (!confirm('Bạn có chắc chắn muốn xóa thông báo này?')) return;
+                    const id = e.target.getAttribute('data-id');
+                    try {
+                        const token = localStorage.getItem("token");
+                        const res = await fetch("http://localhost:8080/api/notifications/" + id, {
+                            method: "DELETE",
+                            headers: { "Authorization": "Bearer " + token }
+                        });
+                        if (res.ok) {
+                            alert('Đã xóa thông báo thành công!');
+                            loadNotifications();
+                        } else {
+                            alert('Lỗi khi xóa: ' + await res.text());
+                        }
+                    } catch (err) {
+                        alert('Lỗi kết nối khi xóa.');
+                    }
+                });
+            });
         } catch (error) {
             console.error(error);
             document.getElementById("notification-list-container").innerHTML = 
