@@ -27,8 +27,8 @@ export const api = {
         try {
             const res = await fetch(API_BASE + url, { ...options, headers });
 
-            if (res.status === 401) {
-                alert("Phiên đăng nhập hết hạn!");
+            if (res.status === 401 || res.status === 403) {
+                alert("Phiên đăng nhập hết hạn hoặc bạn không có quyền! Vui lòng đăng nhập lại.");
                 this.logout();
                 return;
             }
