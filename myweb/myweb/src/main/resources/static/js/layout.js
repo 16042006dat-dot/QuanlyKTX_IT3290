@@ -104,13 +104,13 @@ export const renderLayout = (title) => {
                     <div style="display: flex; align-items: center; gap: 20px;">
                         <!-- Notification Bell -->
                         <div class="notification-wrapper" style="position: relative;">
-                            <button onclick="window.toggleNotificationPanel(event)" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #FFD700; padding: 0;">
+                            <button id="bell-btn" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #FFD700; padding: 0;">
                                 🔔
                             </button>
                             <div id="notification-panel" class="notification-panel" style="display: none; position: absolute; top: 40px; right: 0; width: 350px; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 2000; overflow: hidden;">
                                 <div style="padding: 15px; background: #f8f9fa; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
                                     <h4 style="margin: 0; color: #333;">Thông báo</h4>
-                                    ${isAdmin() ? '<button onclick="window.openCreateNotificationModal(event)" style="display: flex; align-items: center; justify-content: center; background: #b80f14; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-weight: bold; cursor: pointer; font-size: 20px; padding-bottom: 2px;">+</button>' : ''}
+                                    ${isAdmin() ? '<button id="add-notif-btn" style="display: flex; align-items: center; justify-content: center; background: #b80f14; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-weight: bold; cursor: pointer; font-size: 20px; padding-bottom: 2px;">+</button>' : ''}
                                 </div>
                                 <div id="notification-list" style="max-height: 400px; overflow-y: auto; padding: 0;">
                                     <div style="padding: 20px; text-align: center; color: #888;">Đang tải...</div>
@@ -418,15 +418,31 @@ export const renderLayout = (title) => {
         }
     });
 
+    // Gán sự kiện cho nút chuông
+    const bellBtn = document.getElementById('bell-btn');
+    if (bellBtn) {
+        bellBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.toggleNotificationPanel();
+        });
+    }
+
+    // Gán sự kiện cho nút +
+    const addNotifBtn = document.getElementById('add-notif-btn');
+    if (addNotifBtn) {
+        addNotifBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.openCreateNotificationModal();
+        });
+    }
+
     // Load danh sách thông báo
     window.loadNotifications();
 };
 
-window.toggleNotificationPanel = (event) => {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
+window.toggleNotificationPanel = () => {
     const panel = document.getElementById('notification-panel');
     if (panel.style.display === 'none') {
         panel.style.display = 'block';
@@ -476,15 +492,16 @@ window.loadNotifications = async () => {
     }
 };
 
-window.openCreateNotificationModal = (event) => {
+window.openCreateNotificationModal = () => {
     try {
-        if (event && typeof event.stopPropagation === 'function') {
-            event.stopPropagation();
-        }
         const modal = document.getElementById('create-notification-modal');
         const panel = document.getElementById('notification-panel');
         if (panel) panel.style.display = 'none';
-        if (modal) modal.style.display = 'flex';
+        if (modal) {
+            modal.style.display = 'flex';
+        } else {
+            alert('Lỗi: Không tìm thấy HTML của Modal');
+        }
     } catch(err) {
         console.error(err);
         alert('Lỗi mở modal: ' + err.message);
