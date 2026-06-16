@@ -17,26 +17,28 @@ const buildMenu = (role) => {
     switch (role) {
         case "ADMIN":
             return home
+                + navItem("/admin_pages/notification/notification.html", "📢", "Thông báo")
                 + navItem("/admin_pages/student/student.html", "👨‍🎓", "Sinh viên")
                 + navItem("/admin_pages/room/room.html", "🚪", "Quản lý phòng")
                 + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
                 + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
                 + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu")
-                + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên")
+                + navItem("/admin_pages/nhanvien/nhanvien.html", "👨‍💼", "Nhân viên")
                 + navItem("/admin_pages/toanha/toanha.html", "🏢", "Tòa nhà")
                 + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị")
                 + navItem("/admin_pages/phuhuynh/phuhuynh.html", "👪", "Phụ huynh")
-                + navItem("/admin_pages/phanhoi/phanhoi.html", "📢", "Phản hồi")
-                + navItem("/admin_pages/taikhoan/taikhoan.html", "🔑", "Tài khoản");
+                + navItem("/admin_pages/phanhoi/phanhoi.html", "💬", "Phản hồi")
+                + navItem("/admin_pages/taikhoan/taikhoan.html", "🔐", "Tài khoản");
 
         case "QUANLY":
             return home
+                + navItem("/admin_pages/notification/notification.html", "📢", "Thông báo")
                 + navItem("/admin_pages/student/student.html", "👨‍🎓", "Sinh viên")
                 + navItem("/admin_pages/room/room.html", "🚪", "Phòng của tòa")
                 + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
                 + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
                 + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu")
-                + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên của tôi")
+                + navItem("/admin_pages/nhanvien/nhanvien.html", "👨‍💼", "Nhân viên của tôi")
                 + navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi tòa");
 
         case "THUNGAN":
@@ -415,11 +417,7 @@ export const renderLayout = (title) => {
         addNotifBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            // Đóng panel thông báo
-            const panel = document.getElementById('notification-panel');
-            if (panel) panel.style.display = 'none';
-            // Hiện form tạo thông báo ở vùng nội dung chính
-            window.showCreateNotificationPage();
+            window.location.href = "/admin_pages/notification/notification.html";
         });
     }
 
@@ -430,54 +428,6 @@ export const renderLayout = (title) => {
 // ====================================================================
 // ===              HỆ THỐNG THÔNG BÁO (NOTIFICATION)              ===
 // ====================================================================
-
-// === Hiển thị form tạo thông báo ở vùng nội dung chính (app-content) ===
-window.showCreateNotificationPage = () => {
-    const contentDiv = document.getElementById('app-content');
-    if (!contentDiv) { alert('Lỗi: Không tìm thấy vùng nội dung'); return; }
-
-    contentDiv.innerHTML = `
-        <div style="max-width: 600px; margin: 0 auto;">
-            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
-                <button id="back-to-prev-btn" style="background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 14px; color: #555;">← Quay lại</button>
-                <h2 style="margin: 0; font-size: 22px; font-weight: 600; color: #1a1a2e;">📢 Tạo thông báo mới</h2>
-            </div>
-            <div style="background: white; border-radius: 16px; padding: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
-                <div style="margin-bottom: 18px;">
-                    <label style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: #333;">Tiêu đề</label>
-                    <input type="text" id="notif-title" placeholder="Nhập tiêu đề thông báo..." style="width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 14px; transition: border 0.2s;" onfocus="this.style.borderColor='#b80f14'" onblur="this.style.borderColor='#ddd'">
-                </div>
-                <div style="margin-bottom: 18px;">
-                    <label style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: #333;">Nội dung</label>
-                    <textarea id="notif-content" placeholder="Nhập nội dung thông báo..." rows="5" style="width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 14px; resize: vertical; transition: border 0.2s;" onfocus="this.style.borderColor='#b80f14'" onblur="this.style.borderColor='#ddd'"></textarea>
-                </div>
-                <div style="margin-bottom: 24px;">
-                    <label style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: #333;">Ảnh minh họa (không bắt buộc)</label>
-                    <input type="file" id="notif-image" accept="image/*" style="width: 100%; font-size: 13px;">
-                </div>
-                <div style="display: flex; justify-content: flex-end; gap: 12px;">
-                    <button id="notif-cancel-btn" type="button" style="padding: 10px 22px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; color: #555; font-size: 14px; font-weight: 500;">Hủy</button>
-                    <button id="notif-submit-btn" type="button" style="padding: 10px 22px; background: #b80f14; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; box-shadow: 0 2px 8px rgba(184,15,20,0.3);">📤 Đăng thông báo</button>
-                </div>
-            </div>
-        </div>
-    `;
-
-    // Gán sự kiện nút Quay lại
-    document.getElementById('back-to-prev-btn').addEventListener('click', () => {
-        location.reload(); // Reload để quay về trang trước
-    });
-
-    // Gán sự kiện nút Hủy
-    document.getElementById('notif-cancel-btn').addEventListener('click', () => {
-        location.reload();
-    });
-
-    // Gán sự kiện nút Đăng
-    document.getElementById('notif-submit-btn').addEventListener('click', () => {
-        window.submitNotification();
-    });
-};
 
 // === Load danh sách thông báo (trong dropdown panel) ===
 window.loadNotifications = async () => {
@@ -520,51 +470,7 @@ window.loadNotifications = async () => {
     }
 };
 
-// === Gửi thông báo mới ===
-window.submitNotification = async () => {
-    const titleEl = document.getElementById('notif-title');
-    const contentEl = document.getElementById('notif-content');
-    const imageEl = document.getElementById('notif-image');
 
-    if (!titleEl || !contentEl) {
-        alert('Lỗi: Không tìm thấy form nhập liệu.');
-        return;
-    }
-
-    if (!titleEl.value.trim() || !contentEl.value.trim()) {
-        alert('Vui lòng nhập đầy đủ tiêu đề và nội dung.');
-        return;
-    }
-
-    const formData = new FormData();
-    formData.append('title', titleEl.value.trim());
-    formData.append('content', contentEl.value.trim());
-    
-    if (imageEl && imageEl.files[0]) {
-        formData.append('image', imageEl.files[0]);
-    }
-
-    try {
-        const response = await fetch('http://localhost:8080/api/notifications', {
-            method: 'POST',
-            headers: {
-                'Authorization': 'Bearer ' + localStorage.getItem('token')
-            },
-            body: formData
-        });
-
-        if (response.ok) {
-            alert('Đăng thông báo thành công!');
-            location.reload(); // Quay về trang chính
-        } else {
-            const errText = await response.text();
-            alert('Lỗi: ' + errText);
-        }
-    } catch (err) {
-        console.error(err);
-        alert('Có lỗi xảy ra khi kết nối server');
-    }
-};
 
 // CSS dark mode - dùng !important + selector bắt cả inline-style để phủ toàn bộ trang
 const DARK_MODE_CSS = `
