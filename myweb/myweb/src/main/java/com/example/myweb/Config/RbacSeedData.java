@@ -32,7 +32,8 @@ public final class RbacSeedData {
             "INVOICE_CREATE", "INVOICE_UPDATE", "INVOICE_DELETE",
             "RECEIPT_CREATE", "RECEIPT_DELETE", "RECEIPT_PAY", "RECEIPT_CONFIRM",
             "FEEDBACK_MANAGE", "FEEDBACK_ASSIGN", "FEEDBACK_STATUS_UPDATE",
-            "RAVAO_CREATE", "RAVAO_DELETE"
+            "RAVAO_CREATE", "RAVAO_DELETE",
+            "REPORT_VIEW"
         ));
 
         // QUANLY: quản lý tòa
@@ -42,12 +43,14 @@ public final class RbacSeedData {
             "CONTRACT_CREATE", "CONTRACT_UPDATE", "CONTRACT_DELETE",
             "CONTRACT_APPROVE", "CONTRACT_CANCEL",
             "INVOICE_CREATE", "INVOICE_UPDATE", "RECEIPT_CONFIRM",
-            "FEEDBACK_MANAGE", "FEEDBACK_ASSIGN", "FEEDBACK_STATUS_UPDATE"
+            "FEEDBACK_MANAGE", "FEEDBACK_ASSIGN", "FEEDBACK_STATUS_UPDATE",
+            "REPORT_VIEW"
         ));
 
         // THUNGAN: thu tiền
         m.put("THUNGAN", set(
-            "INVOICE_CREATE", "INVOICE_UPDATE", "RECEIPT_CREATE", "RECEIPT_CONFIRM"
+            "INVOICE_CREATE", "INVOICE_UPDATE", "RECEIPT_CREATE", "RECEIPT_CONFIRM",
+            "REPORT_VIEW"
         ));
 
         // BAOVE: ghi nhật ký ra vào + xử lý phản hồi an ninh
