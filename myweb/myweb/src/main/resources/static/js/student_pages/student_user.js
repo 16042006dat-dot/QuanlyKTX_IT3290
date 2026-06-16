@@ -40,6 +40,14 @@ async function loadMyInfo() {
     try {
         showLoading();
         currentStudent = await api.get(`/students/${currentUsername}`);
+        
+        // Tự động cập nhật tên lên thanh Header mà không cần đăng nhập lại
+        if (currentStudent && currentStudent.fullName) {
+            localStorage.setItem("fullName", currentStudent.fullName);
+            const nameEl = document.getElementById("header-user-name");
+            if (nameEl) nameEl.textContent = currentStudent.fullName;
+        }
+
         renderInfo();
         fillEditForm();
     } catch (err) {

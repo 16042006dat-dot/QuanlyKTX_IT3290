@@ -54,10 +54,19 @@ public class AuthService {
 
         String roleWithPrefix = "ROLE_" + acc.getRole().toUpperCase();
         String token = jwt.generateToken(acc.getUsername(), acc.getTokenVersion());
+        
+        String fullName = acc.getUsername();
+        if (acc.getStudent() != null && acc.getStudent().getFullName() != null) {
+            fullName = acc.getStudent().getFullName();
+        } else if (acc.getStaff() != null && acc.getStaff().getFullName() != null) {
+            fullName = acc.getStaff().getFullName();
+        }
+
         return Map.of(
                 "token", token,
                 "role", roleWithPrefix,
-                "username", acc.getUsername()
+                "username", acc.getUsername(),
+                "fullName", fullName
         );
     }
 

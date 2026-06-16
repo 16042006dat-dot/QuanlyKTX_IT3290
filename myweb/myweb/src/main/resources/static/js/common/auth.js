@@ -47,3 +47,7 @@ export const getRoleLabel = () => ROLE_LABELS[getRole()] || getRole() || "Ngư�
 export const getUsername = () => {
     return localStorage.getItem("username") || "Người dùng";
 };
+
+export const getFullName = () => {
+    return localStorage.getItem("fullName") || getUsername();
+};

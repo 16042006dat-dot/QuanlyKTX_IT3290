@@ -370,10 +370,10 @@
     <div class="main-content">
         
         <!-- ===== PHẦN GIỚI THIỆU ===== -->
-        <section class="intro-section" style="background: #fff; padding: 50px 20px; text-align: center; display: flex; flex-direction: column; align-items: center;">
+        <section class="intro-section" style="background: #fff; padding: 50px 20px 150px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; min-height: 60vh;">
             <h1 style="color: #b80f14; font-size: 42px; font-weight: 800; margin-bottom: 24px; text-transform: uppercase;">Giới thiệu</h1>
             
-            <div style="max-width: 960px; margin: 0 auto; padding: 35px 20px; border-top: 4px solid #b80f14; border-bottom: 4px solid #b80f14;">
+            <div style="max-width: 960px; margin: 0 auto; padding: 70px 20px; border-top: 4px solid #b80f14; border-bottom: 4px solid #b80f14;">
                 <p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-style: normal; color: #333; font-size: 22px; line-height: 1.8; margin: 0; text-align: justify; padding: 0 15px;">
                     Ký túc xá Đại học Bách khoa Hà Nội (HUST) tự hào là ngôi nhà chung ấm áp của hàng ngàn sinh viên từ mọi miền Tổ quốc. Với bề dày lịch sử và không ngừng đổi mới, KTX mang đến một môi trường sống an toàn, hiện đại và tràn đầy sức trẻ. Nơi đây không chỉ chắp cánh cho những ước mơ học tập mà còn là nơi lưu giữ những kỷ niệm thanh xuân rực rỡ, gắn kết tình bạn tuyệt vời của thời sinh viên Bách khoa.
                 </p>
@@ -646,6 +646,7 @@
                 if (data && (data.token || data.accessToken)) {
                     api.setToken(data.token || data.accessToken, data.role);
                     localStorage.setItem("username", data.username || username);
+                    localStorage.setItem("fullName", data.fullName || data.username || username);
                     const role = (data.role || "").replace(/^ROLE_/, "").toUpperCase();
                     let dest = "/index.html";
                     if (["BAOVE", "VESINH", "BAODUONG"].includes(role)) dest = "/staff_pages/phanhoi/phanhoi_staff.html";

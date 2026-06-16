@@ -1,4 +1,4 @@
-import { checkAuth, logout, getRole, getRoleLabel, isAdmin, isQuanLy, isThuNgan, isFeedbackStaff, isCskh, isBaove, isBaoDuong, getUsername } from "./common/auth.js";
+import { checkAuth, logout, getRole, getRoleLabel, isAdmin, isQuanLy, isThuNgan, isFeedbackStaff, isCskh, isBaove, isBaoDuong, getUsername, getFullName } from "./common/auth.js";
 
 // Tạo 1 mục menu (chỉ hiện icon, tooltip khi hover)
 const navItem = (href, icon, label) => `
@@ -25,6 +25,7 @@ const buildMenu = (role) => {
                 + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên")
                 + navItem("/admin_pages/toanha/toanha.html", "🏢", "Tòa nhà")
                 + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị")
+                + navItem("/admin_pages/phuhuynh/phuhuynh.html", "👪", "Phụ huynh")
                 + navItem("/admin_pages/phanhoi/phanhoi.html", "📢", "Phản hồi")
                 + navItem("/admin_pages/taikhoan/taikhoan.html", "🔑", "Tài khoản");
 
@@ -60,6 +61,10 @@ const buildMenu = (role) => {
             return home
                 + navItem("/staff_pages/cskh/cskh.html", "🎧", "Phản hồi CSKH");
 
+        case "PHUHUYNH":
+            return home
+                + navItem("/phuhuynh_pages/portal.html", "👪", "Thông tin con");
+
         case "USER":
         default:
             return home
@@ -72,7 +77,7 @@ const buildMenu = (role) => {
 
 export const renderLayout = (title) => {
     const role = getRole();
-    const username = getUsername();
+    const fullName = getFullName();
 
     // XÂY DỰNG MENU - CHỈ HIỆN ICON
     let menuItems = buildMenu(role);
@@ -99,7 +104,7 @@ export const renderLayout = (title) => {
                     </div>
                     <div class="user-info" style="display: flex; align-items: center; gap: 15px;">
                         <span style="color: #7f8c8d;">Xin chào,</span>
-                        <b style="color: #8a0c10; background: #fbe3e4; padding: 5px 12px; border-radius: 20px;">${username}</b>
+                        <b id="header-user-name" style="color: #2980b9; background: #e1f0fa; padding: 5px 12px; border-radius: 20px;">${fullName}</b>
                         <button onclick="window.handleLogout()" class="header-logout-btn">
                             <span class="logout-icon">↪️</span>
                             <span>Đăng xuất</span>
