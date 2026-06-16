@@ -4,6 +4,7 @@ import com.example.myweb.DTO.*;
 import com.example.myweb.Service.HoaDonService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -69,16 +70,19 @@ public class HoaDonController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('INVOICE_CREATE')")
     public HoaDonDetailDTO create(@Valid @RequestBody HoaDonCreateDTO createDTO) {
         return hoaDonService.create(createDTO);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('INVOICE_UPDATE')")
     public HoaDonDetailDTO update(@PathVariable Integer id, @Valid @RequestBody HoaDonCreateDTO updateDTO) {
         return hoaDonService.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('INVOICE_DELETE')")
     public void delete(@PathVariable Integer id) {
         hoaDonService.delete(id);
     }

@@ -4,6 +4,7 @@ import com.example.myweb.DTO.*;
 import com.example.myweb.Service.RoomService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -56,16 +57,19 @@ public class RoomController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ROOM_CREATE')")
     public RoomDetailDTO create(@Valid @RequestBody RoomCreateDTO createDTO) {
         return roomservice.create(createDTO);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROOM_UPDATE')")
     public RoomDetailDTO update(@PathVariable Integer id, @Valid @RequestBody RoomCreateDTO updateDTO) {
         return roomservice.update(id, updateDTO);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROOM_DELETE')")
     public void delete(@PathVariable Integer id) {
         roomservice.delete(id);
     }

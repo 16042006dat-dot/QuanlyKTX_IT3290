@@ -1,7 +1,11 @@
 package com.example.myweb.Entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "account")
@@ -34,6 +38,16 @@ public class Account {
     @JsonIgnoreProperties({"subordinates", "supervisor", "buildings", "phoneNumbers"})
     private NhanVien staff;
 
+    // RBAC: một tài khoản có 1 hoặc nhiều Role (bổ sung, không thay cột role String ở trên)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "account_roles",
+        joinColumns = @JoinColumn(name = "username"),
+        inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    @JsonIgnore
+    private Set<Role> roles = new HashSet<>();
+
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
 
@@ -54,4 +68,7 @@ public class Account {
 
     public boolean isDeleted() { return deleted; }
     public void setDeleted(boolean deleted) { this.deleted = deleted; }
+
+    public Set<Role> getRoles() { return roles; }
+    public void setRoles(Set<Role> roles) { this.roles = roles; }
 }

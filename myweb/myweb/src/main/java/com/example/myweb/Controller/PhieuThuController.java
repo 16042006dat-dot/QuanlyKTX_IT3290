@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import java.time.LocalDate;
 
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -76,21 +77,25 @@ public class PhieuThuController {
     }
 
     @PostMapping("/{id}/pay")
+    @PreAuthorize("hasAuthority('RECEIPT_PAY')")
     public PhieuThuDetailDTO pay(@PathVariable Integer id) {
         return phieuThuService.pay(id);
     }
 
     @PostMapping("/{id}/confirm")
+    @PreAuthorize("hasAuthority('RECEIPT_CONFIRM')")
     public PhieuThuDetailDTO confirm(@PathVariable Integer id) {
         return phieuThuService.confirmPayment(id);
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('RECEIPT_CREATE')")
     public PhieuThuDetailDTO create(@Valid @RequestBody PhieuThuCreateDTO createDTO) {
         return phieuThuService.create(createDTO);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('RECEIPT_DELETE')")
     public void delete(@PathVariable Integer id) {
         phieuThuService.delete(id);
     }

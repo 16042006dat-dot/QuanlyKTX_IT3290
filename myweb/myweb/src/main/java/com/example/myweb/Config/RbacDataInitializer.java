@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -54,84 +53,11 @@ public class RbacDataInitializer implements CommandLineRunner {
         // theo bảng permission/role (tránh việc thiếu perm_code làm rớt quyền như CONTRACT_REQUEST).
         jdbc.execute("DELETE FROM dbo.role_permission");
 
-        List<Object[]> rows = getAllRolePermissions();
+        // Nguồn dữ liệu dùng chung với RbacEntityInitializer (RbacSeedData)
+        List<Object[]> rows = RbacSeedData.asRolePermissionRows();
         jdbc.batchUpdate(
             "INSERT INTO dbo.role_permission(role_code, perm_code) VALUES (?,?)", rows);
 
         log.info("✅ RBAC: đã nạp {} cặp role_permission.", rows.size());
-    }
-
-    private List<Object[]> getAllRolePermissions() {
-        return Arrays.asList(
-            // ADMIN: toàn quyền
-            row("ADMIN", "BUILDING_MANAGE"),
-            row("ADMIN", "STAFF_MANAGE"),
-            row("ADMIN", "STUDENT_CREATE"),
-            row("ADMIN", "STUDENT_DELETE"),
-            row("ADMIN", "ACCOUNT_MANAGE"),
-            row("ADMIN", "ROOM_CREATE"),
-            row("ADMIN", "ROOM_UPDATE"),
-            row("ADMIN", "ROOM_DELETE"),
-            row("ADMIN", "CONTRACT_CREATE"),
-            row("ADMIN", "CONTRACT_UPDATE"),
-            row("ADMIN", "CONTRACT_DELETE"),
-            row("ADMIN", "CONTRACT_REQUEST"),
-            row("ADMIN", "CONTRACT_APPROVE"),
-            row("ADMIN", "CONTRACT_CANCEL"),
-            row("ADMIN", "INVOICE_CREATE"),
-            row("ADMIN", "INVOICE_UPDATE"),
-            row("ADMIN", "INVOICE_DELETE"),
-            row("ADMIN", "RECEIPT_CREATE"),
-            row("ADMIN", "RECEIPT_DELETE"),
-            row("ADMIN", "RECEIPT_PAY"),
-            row("ADMIN", "RECEIPT_CONFIRM"),
-            row("ADMIN", "FEEDBACK_MANAGE"),
-            row("ADMIN", "FEEDBACK_ASSIGN"),
-            row("ADMIN", "FEEDBACK_STATUS_UPDATE"),
-            row("ADMIN", "RAVAO_CREATE"),
-            row("ADMIN", "RAVAO_DELETE"),
-
-            // QUANLY: quản lý tòa
-            row("QUANLY", "BUILDING_MANAGE"),
-            row("QUANLY", "STAFF_MANAGE"),
-            row("QUANLY", "ROOM_CREATE"),
-            row("QUANLY", "ROOM_UPDATE"),
-            row("QUANLY", "ROOM_DELETE"),
-            row("QUANLY", "CONTRACT_CREATE"),
-            row("QUANLY", "CONTRACT_UPDATE"),
-            row("QUANLY", "CONTRACT_DELETE"),
-            row("QUANLY", "CONTRACT_APPROVE"),
-            row("QUANLY", "CONTRACT_CANCEL"),
-            row("QUANLY", "INVOICE_CREATE"),
-            row("QUANLY", "INVOICE_UPDATE"),
-            row("QUANLY", "RECEIPT_CONFIRM"),
-            row("QUANLY", "FEEDBACK_MANAGE"),
-            row("QUANLY", "FEEDBACK_ASSIGN"),
-            row("QUANLY", "FEEDBACK_STATUS_UPDATE"),
-
-            // THUNGAN: thu tiền
-            row("THUNGAN", "INVOICE_CREATE"),
-            row("THUNGAN", "INVOICE_UPDATE"),
-            row("THUNGAN", "RECEIPT_CREATE"),
-            row("THUNGAN", "RECEIPT_CONFIRM"),
-
-            // BAOVE: bảo vệ - ghi nhật ký ra vào + xử lý phản hồi an ninh
-            row("BAOVE", "RAVAO_CREATE"),
-            row("BAOVE", "FEEDBACK_STATUS_UPDATE"),
-
-            // VESINH, BAODUONG, CSKH: xử lý phản hồi theo loại
-            row("VESINH",   "FEEDBACK_STATUS_UPDATE"),
-            row("BAODUONG", "FEEDBACK_STATUS_UPDATE"),
-            row("CSKH",     "FEEDBACK_STATUS_UPDATE"),
-            row("CSKH",     "FEEDBACK_ASSIGN"),
-
-            // USER (sinh viên)
-            row("USER", "CONTRACT_REQUEST"),
-            row("USER", "RECEIPT_PAY")
-        );
-    }
-
-    private Object[] row(String role, String perm) {
-        return new Object[]{role, perm};
     }
 }
