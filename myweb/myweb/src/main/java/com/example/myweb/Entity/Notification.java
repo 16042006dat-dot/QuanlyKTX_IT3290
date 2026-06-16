@@ -2,9 +2,15 @@ package com.example.myweb.Entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Table(name = "notifications")
+@Table(name = "ktx_notifications")
 public class Notification {
 
     @Id

@@ -477,14 +477,18 @@ window.loadNotifications = async () => {
 };
 
 window.openCreateNotificationModal = (event) => {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
+    try {
+        if (event && typeof event.stopPropagation === 'function') {
+            event.stopPropagation();
+        }
+        const modal = document.getElementById('create-notification-modal');
+        const panel = document.getElementById('notification-panel');
+        if (panel) panel.style.display = 'none';
+        if (modal) modal.style.display = 'flex';
+    } catch(err) {
+        console.error(err);
+        alert('Lỗi mở modal: ' + err.message);
     }
-    const modal = document.getElementById('create-notification-modal');
-    const panel = document.getElementById('notification-panel');
-    if (panel) panel.style.display = 'none'; // Đóng panel
-    if (modal) modal.style.display = 'flex';
 };
 
 window.closeCreateNotificationModal = () => {
