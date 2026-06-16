@@ -96,14 +96,14 @@ export const renderLayout = (title) => {
             </div>
 
             <div class="main-content" style="flex: 1; background: #f4f7fc; display: flex; flex-direction: column;">
-                <header style="padding: 15px 40px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7;">
+                <header style="padding: 15px 40px; background: #b80f14; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; border-bottom: none;">
                     <div style="display: flex; align-items: center; gap: 16px;">
-                        <h3 style="margin:0; color: #34495e;">${title}</h3>
+                        <h3 style="margin:0; color: white;">${title}</h3>
                         <button onclick="window.toggleDarkMode()" id="theme-toggle-btn" class="theme-toggle-btn" type="button">☀️ Light Mode</button>
                     </div>
                     <div class="user-info" style="display: flex; align-items: center; gap: 15px;">
-                        <span style="color: #7f8c8d;">Xin chào,</span>
-                        <b id="header-user-name" style="color: #2980b9; background: #e1f0fa; padding: 5px 12px; border-radius: 20px;">${fullName}</b>
+                        <span style="color: #fce4e4;">Xin chào,</span>
+                        <b id="header-user-name" style="color: #b80f14; background: white; padding: 5px 12px; border-radius: 20px;">${fullName}</b>
                         <button onclick="window.handleLogout()" class="header-logout-btn">
                             <span class="logout-icon">↪️</span>
                             <span>Đăng xuất</span>
@@ -230,10 +230,27 @@ export const renderLayout = (title) => {
                 color: white;
             }
             
-            .header-logout-btn {
-                background: #e74c3c;
+            .theme-toggle-btn {
+                background: rgba(255, 255, 255, 0.15);
                 color: white;
-                border: none;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                padding: 6px 14px;
+                border-radius: 20px;
+                cursor: pointer;
+                font-weight: 500;
+                font-size: 13px;
+                transition: all 0.3s;
+            }
+            
+            .theme-toggle-btn:hover {
+                background: rgba(255, 255, 255, 0.25);
+                transform: translateY(-2px);
+            }
+            
+            .header-logout-btn {
+                background: rgba(255, 255, 255, 0.15);
+                color: white;
+                border: 1px solid rgba(255, 255, 255, 0.3);
                 padding: 8px 16px;
                 border-radius: 20px;
                 cursor: pointer;
@@ -247,9 +264,8 @@ export const renderLayout = (title) => {
             }
             
             .header-logout-btn:hover {
-                background: #c0392b;
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(231,76,60,0.3);
+                background: rgba(255, 255, 255, 0.25);
+                transform: translateY(-2px);
             }
             
             .logout-icon {
@@ -327,12 +343,7 @@ const DARK_MODE_CSS = `
     }
 
     /* Nút chuyển theme */
-    .theme-toggle-btn {
-        background: #b80f14; color: #fff; border: none; padding: 6px 14px;
-        border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 500;
-        display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s;
-    }
-    .theme-toggle-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+
     body.dark-mode .theme-toggle-btn { background: #f0c674; color: #1a202c; }
 
     /* Nền & chữ gốc */
