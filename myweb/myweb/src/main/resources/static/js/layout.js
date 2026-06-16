@@ -107,13 +107,13 @@ export const renderLayout = (title) => {
                             <button id="bell-btn" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #FFD700; padding: 0;">
                                 🔔
                             </button>
-                            <div id="notification-panel" class="notification-panel" style="display: none; position: absolute; top: 40px; right: 0; width: 350px; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 2000; overflow: hidden;">
-                                <div style="padding: 15px; background: #f8f9fa; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
-                                    <h4 style="margin: 0; color: #333;">Thông báo</h4>
-                                    ${isAdmin() ? '<button id="add-notif-btn" style="display: flex; align-items: center; justify-content: center; background: #b80f14; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-weight: bold; cursor: pointer; font-size: 20px; padding-bottom: 2px;">+</button>' : ''}
+                            <div id="notification-panel" class="notification-panel" style="display: none; position: absolute; top: 40px; right: 0; width: 380px; background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); z-index: 2000; overflow: hidden;">
+                                <div style="padding: 14px 16px; background: #f8f9fa; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                                    <h4 style="margin: 0; color: #333; font-size: 15px;">Thông báo</h4>
+                                    ${isAdmin() ? '<button id="add-notif-btn" style="display:flex;align-items:center;justify-content:center;background:#b80f14;color:white;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:18px;line-height:1;">+</button>' : ''}
                                 </div>
-                                <div id="notification-list" style="max-height: 400px; overflow-y: auto; padding: 0;">
-                                    <div style="padding: 20px; text-align: center; color: #888;">Đang tải...</div>
+                                <div id="notification-list" style="max-height: 420px; overflow-y: auto; padding: 0;">
+                                    <div style="padding: 30px; text-align: center; color: #aaa;">Đang tải...</div>
                                 </div>
                             </div>
                         </div>
@@ -128,31 +128,6 @@ export const renderLayout = (title) => {
                     </div>
                 </header>
                 <div id="app-content" style="padding: 30px; flex: 1; overflow-y: auto;"></div>
-            </div>
-        </div>
-        
-        <!-- Modal tạo thông báo -->
-        <div id="create-notification-modal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 3000; align-items: center; justify-content: center;">
-            <div class="modal-content" style="background: white; padding: 25px; border-radius: 12px; width: 400px; max-width: 90%;">
-                <h3 style="margin-top: 0; margin-bottom: 20px; color: #1a1a2e;">Tạo thông báo mới</h3>
-                <form id="create-notification-form" onsubmit="window.submitNotification(event)">
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Tiêu đề</label>
-                        <input type="text" id="notif-title" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Nội dung</label>
-                        <textarea id="notif-content" required rows="4" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; resize: vertical;"></textarea>
-                    </div>
-                    <div style="margin-bottom: 20px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Ảnh minh họa</label>
-                        <input type="file" id="notif-image" accept="image/*" style="width: 100%;">
-                    </div>
-                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                        <button type="button" onclick="window.closeCreateNotificationModal()" style="padding: 8px 16px; background: #f1f5f9; border: none; border-radius: 6px; cursor: pointer; color: #333;">Hủy</button>
-                        <button type="submit" style="padding: 8px 16px; background: #b80f14; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Đăng</button>
-                    </div>
-                </form>
             </div>
         </div>
     `;
@@ -424,17 +399,23 @@ export const renderLayout = (title) => {
         bellBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            window.toggleNotificationPanel();
+            const panel = document.getElementById('notification-panel');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                window.loadNotifications();
+            } else {
+                panel.style.display = 'none';
+            }
         });
     }
 
-    // Gán sự kiện cho nút +
+    // Gán sự kiện cho nút + (tạo thông báo)
     const addNotifBtn = document.getElementById('add-notif-btn');
     if (addNotifBtn) {
         addNotifBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            window.openCreateNotificationModal();
+            window.showCreateNotificationForm();
         });
     }
 
@@ -442,16 +423,47 @@ export const renderLayout = (title) => {
     window.loadNotifications();
 };
 
-window.toggleNotificationPanel = () => {
-    const panel = document.getElementById('notification-panel');
-    if (panel.style.display === 'none') {
-        panel.style.display = 'block';
-        window.loadNotifications();
-    } else {
-        panel.style.display = 'none';
-    }
+// === Hiển thị form tạo thông báo ngay bên trong panel ===
+window.showCreateNotificationForm = () => {
+    const listDiv = document.getElementById('notification-list');
+    if (!listDiv) return;
+
+    listDiv.innerHTML = `
+        <div style="padding: 16px;">
+            <h4 style="margin: 0 0 14px 0; color: #1a1a2e; font-size: 15px;">Tạo thông báo mới</h4>
+            <div style="margin-bottom: 12px;">
+                <label style="display: block; margin-bottom: 4px; font-weight: 500; font-size: 13px; color: #555;">Tiêu đề</label>
+                <input type="text" id="notif-title" placeholder="Nhập tiêu đề..." style="width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 13px;">
+            </div>
+            <div style="margin-bottom: 12px;">
+                <label style="display: block; margin-bottom: 4px; font-weight: 500; font-size: 13px; color: #555;">Nội dung</label>
+                <textarea id="notif-content" placeholder="Nhập nội dung thông báo..." rows="3" style="width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 13px; resize: vertical;"></textarea>
+            </div>
+            <div style="margin-bottom: 14px;">
+                <label style="display: block; margin-bottom: 4px; font-weight: 500; font-size: 13px; color: #555;">Ảnh minh họa</label>
+                <input type="file" id="notif-image" accept="image/*" style="width: 100%; font-size: 12px;">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button id="notif-cancel-btn" type="button" style="padding: 7px 14px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; color: #555; font-size: 13px;">Hủy</button>
+                <button id="notif-submit-btn" type="button" style="padding: 7px 14px; background: #b80f14; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;">Đăng</button>
+            </div>
+        </div>
+    `;
+
+    // Gán sự kiện cho nút Hủy
+    document.getElementById('notif-cancel-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.loadNotifications(); // Quay lại danh sách
+    });
+
+    // Gán sự kiện cho nút Đăng
+    document.getElementById('notif-submit-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.submitNotification();
+    });
 };
 
+// === Load danh sách thông báo ===
 window.loadNotifications = async () => {
     const listDiv = document.getElementById('notification-list');
     if (!listDiv) return;
@@ -466,7 +478,7 @@ window.loadNotifications = async () => {
         const notifs = await response.json();
         
         if (notifs.length === 0) {
-            listDiv.innerHTML = '<div style="padding: 20px; text-align: center; color: #888;">Chưa có thông báo nào</div>';
+            listDiv.innerHTML = '<div style="padding: 30px; text-align: center; color: #aaa;">Chưa có thông báo nào</div>';
             return;
         }
 
@@ -488,39 +500,26 @@ window.loadNotifications = async () => {
         }).join('');
     } catch (err) {
         console.error(err);
-        listDiv.innerHTML = '<div style="padding: 20px; text-align: center; color: #e74c3c;">Lỗi tải thông báo</div>';
+        listDiv.innerHTML = '<div style="padding: 30px; text-align: center; color: #e74c3c;">Lỗi tải thông báo</div>';
     }
 };
 
-window.openCreateNotificationModal = () => {
-    try {
-        const modal = document.getElementById('create-notification-modal');
-        const panel = document.getElementById('notification-panel');
-        if (panel) panel.style.display = 'none';
-        if (modal) {
-            modal.style.display = 'flex';
-        } else {
-            alert('Lỗi: Không tìm thấy HTML của Modal');
-        }
-    } catch(err) {
-        console.error(err);
-        alert('Lỗi mở modal: ' + err.message);
+// === Gửi thông báo mới ===
+window.submitNotification = async () => {
+    const titleEl = document.getElementById('notif-title');
+    const contentEl = document.getElementById('notif-content');
+    const imageEl = document.getElementById('notif-image');
+
+    if (!titleEl.value.trim() || !contentEl.value.trim()) {
+        alert('Vui lòng nhập đầy đủ tiêu đề và nội dung.');
+        return;
     }
-};
 
-window.closeCreateNotificationModal = () => {
-    const modal = document.getElementById('create-notification-modal');
-    if (modal) modal.style.display = 'none';
-    document.getElementById('create-notification-form').reset();
-};
-
-window.submitNotification = async (e) => {
-    e.preventDefault();
     const formData = new FormData();
-    formData.append('title', document.getElementById('notif-title').value);
-    formData.append('content', document.getElementById('notif-content').value);
+    formData.append('title', titleEl.value.trim());
+    formData.append('content', contentEl.value.trim());
     
-    const imageFile = document.getElementById('notif-image').files[0];
+    const imageFile = imageEl.files[0];
     if (imageFile) {
         formData.append('image', imageFile);
     }
@@ -536,8 +535,7 @@ window.submitNotification = async (e) => {
 
         if (response.ok) {
             alert('Đăng thông báo thành công!');
-            window.closeCreateNotificationModal();
-            window.loadNotifications(); // Reload list
+            window.loadNotifications(); // Quay về danh sách
         } else {
             const errText = await response.text();
             alert('Lỗi: ' + errText);
