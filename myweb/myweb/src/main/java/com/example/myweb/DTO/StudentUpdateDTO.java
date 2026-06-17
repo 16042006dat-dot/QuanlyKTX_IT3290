@@ -43,13 +43,13 @@ public class StudentUpdateDTO {
 
     // Nhân thân - Bố
     private String fatherName;
-    private Integer fatherBirthYear;
+    private LocalDate fatherDate;
     private String fatherPhone;
     private String fatherAddress;
 
     // Nhân thân - Mẹ
     private String motherName;
-    private Integer motherBirthYear;
+    private LocalDate motherDate;
     private String motherPhone;
     private String motherAddress;
 }

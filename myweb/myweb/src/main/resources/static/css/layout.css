@@ -15,7 +15,7 @@
 /* SIDEBAR */
 .sidebar {
     width: 220px;
-    background: #2c3e50;
+    background: #b80f14;
     color: white;
     padding: 20px;
 }
@@ -34,7 +34,7 @@
 }
 
 .sidebar a:hover {
-    background: #34495e;
+    background: #8a0c10;
 }
 
 /* CONTENT */

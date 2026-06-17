@@ -57,9 +57,9 @@
 
                     <h3 class="form-section-title">Hộ khẩu</h3>
                     <div class="form-grid">
-                        <div class="form-group"><label>Tỉnh/Thành phố</label><input type="text" id="editProvince"></div>
-                        <div class="form-group"><label>Quận/Huyện</label><input type="text" id="editDistrict"></div>
-                        <div class="form-group"><label>Xã/Phường/Thị trấn</label><input type="text" id="editWard"></div>
+                        <div class="form-group"><label>Tỉnh/Thành phố</label><select id="editProvince"></select></div>
+                        <div class="form-group"><label>Phường/Thị trấn</label><select id="editDistrict"></select></div>
+                        <div class="form-group"><label>Số nhà/Thôn/Xóm/TDP</label><input type="text" id="editWard" placeholder="Số nhà, thôn/xóm/TDP..."></div>
                         <div class="form-group"><label>Thông tin liên lạc</label><input type="text" id="editContactInfo"></div>
                         <div class="form-group form-full"><label>Địa chỉ thường trú</label><textarea id="editAddress" rows="2"></textarea></div>
                     </div>
@@ -69,14 +69,14 @@
                         <div class="kin-col">
                             <h4 class="kin-title">👨 Bố</h4>
                             <div class="form-group"><label>Họ tên bố</label><input type="text" id="editFatherName"></div>
-                            <div class="form-group"><label>Năm sinh</label><input type="number" id="editFatherBirthYear" min="1900" max="2100"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" id="editFatherDate"></div>
                             <div class="form-group"><label>Điện thoại</label><input type="tel" id="editFatherPhone"></div>
                             <div class="form-group"><label>Địa chỉ</label><input type="text" id="editFatherAddress"></div>
                         </div>
                         <div class="kin-col">
                             <h4 class="kin-title">👩 Mẹ</h4>
                             <div class="form-group"><label>Họ tên mẹ</label><input type="text" id="editMotherName"></div>
-                            <div class="form-group"><label>Năm sinh</label><input type="number" id="editMotherBirthYear" min="1900" max="2100"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" id="editMotherDate"></div>
                             <div class="form-group"><label>Điện thoại</label><input type="tel" id="editMotherPhone"></div>
                             <div class="form-group"><label>Địa chỉ</label><input type="text" id="editMotherAddress"></div>
                         </div>

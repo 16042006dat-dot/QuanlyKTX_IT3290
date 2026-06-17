@@ -94,7 +94,6 @@ function closeAllPanels() {
 }
 
 function clearFilter() {
-    document.getElementById("searchStaffId").value = "";
     document.getElementById("searchName").value = "";
     document.getElementById("filterPosition").value = "";
     currentPage = 0;

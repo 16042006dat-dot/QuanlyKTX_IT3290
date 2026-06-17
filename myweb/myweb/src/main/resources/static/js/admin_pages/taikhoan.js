@@ -46,7 +46,7 @@ async function loadData() {
 }
 
 function renderTable() {
-    const staffId = document.getElementById("searchStaffId").value.trim();
+    const staffId = (document.getElementById("searchStaffId")?.value || "").trim();
     const name = document.getElementById("searchName").value.trim().toLowerCase();
     const position = document.getElementById("filterPosition").value;
     const accStatus = document.getElementById("filterAccountStatus").value;

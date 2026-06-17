@@ -83,8 +83,8 @@ public class Student {
     @Column(name = "father_name")
     private String fatherName;
 
-    @Column(name = "father_birth_year")
-    private Integer fatherBirthYear;
+    @Column(name = "father_date")
+    private LocalDate fatherDate;
 
     @Column(name = "father_phone")
     private String fatherPhone;
@@ -96,8 +96,8 @@ public class Student {
     @Column(name = "mother_name")
     private String motherName;
 
-    @Column(name = "mother_birth_year")
-    private Integer motherBirthYear;
+    @Column(name = "mother_date")
+    private LocalDate motherDate;
 
     @Column(name = "mother_phone")
     private String motherPhone;

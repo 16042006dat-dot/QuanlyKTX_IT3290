@@ -84,7 +84,6 @@ function closeAllPanels() {
 }
 
 function clearFilter() {
-    document.getElementById("searchBuildingId").value = "";
     document.getElementById("searchBuildingName").value = "";
     document.getElementById("searchManagerName").value = "";
     currentPage = 0;

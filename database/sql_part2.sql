@@ -1,16 +1,4 @@
--- ============================================================
--- SCRIPT PHAN 2: KIEN TRUC NANG CAO - QLKTX IT3290
--- Chay AFTER khi Spring Boot da khoi dong lan dau
--- (Hibernate ddl-auto=create da tao het bang)
---
--- Ten bang thuc te (theo @Table annotation trong Entity):
---   account, student, room, building, contract, invoice,
---   receipt, equipment, staff, parent, feedback, ra_vao, audit_log
---   (ElementCollection: student_phone, staff_phone, parent_phone)
--- ============================================================
 
-USE QLKTX;
-GO
 
 -- ============================================================
 -- 1. BANG ROLE / PERMISSION / ROLE_PERMISSION (RBAC)
@@ -73,7 +61,6 @@ INSERT INTO dbo.permission VALUES
   ('FEEDBACK_ASSIGN','Phan cong PH'),
   ('RAVAO_VIEW','Xem ra vao'),              ('RAVAO_CREATE','Ghi ra vao'),
   ('RAVAO_DELETE','Xoa ra vao'),
-  ('PARENT_VIEW','Xem phu huynh'),          ('PARENT_MANAGE','Quan ly phu huynh'),
   ('ACCOUNT_MANAGE','Quan ly tai khoan'),   ('ACCOUNT_DISABLE','Vo hieu tai khoan');
 
 -- role_permission: dong bo voi RbacDataInitializer.java (nguon chinh khi app chay)
@@ -87,7 +74,6 @@ INSERT INTO dbo.role_permission VALUES
 ('ADMIN','CONTRACT_REQUEST'),('ADMIN','CONTRACT_APPROVE'),('ADMIN','CONTRACT_CANCEL'),
 ('ADMIN','INVOICE_CREATE'),('ADMIN','INVOICE_UPDATE'),('ADMIN','INVOICE_DELETE'),
 ('ADMIN','RECEIPT_CREATE'),('ADMIN','RECEIPT_DELETE'),('ADMIN','RECEIPT_PAY'),('ADMIN','RECEIPT_CONFIRM'),
-('ADMIN','PARENT_MANAGE'),
 ('ADMIN','FEEDBACK_MANAGE'),('ADMIN','FEEDBACK_ASSIGN'),('ADMIN','FEEDBACK_STATUS_UPDATE'),
 ('ADMIN','RAVAO_CREATE'),('ADMIN','RAVAO_DELETE'),
 -- QUANLY: quan ly toa
@@ -147,8 +133,6 @@ IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='idx_account_deleted' AND obj
 -- student
 IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='idx_student_room' AND object_id=OBJECT_ID('student'))
     CREATE INDEX idx_student_room   ON dbo.student(room_id);
-IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='idx_student_parent' AND object_id=OBJECT_ID('student'))
-    CREATE INDEX idx_student_parent ON dbo.student(parent_id);
 
 -- room
 IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='idx_room_building' AND object_id=OBJECT_ID('room'))

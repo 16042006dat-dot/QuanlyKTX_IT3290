@@ -36,8 +36,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/login", "/auth/signup").permitAll()
                 .requestMatchers("/", "/login.html", "/index.html", "/signup.html").permitAll()
-                .requestMatchers("/js/**", "/css/**", "/img/**", "/favicon.ico").permitAll()
-                .requestMatchers("/admin_pages/**", "/student_pages/**", "/staff_pages/**").permitAll()
+                .requestMatchers("/js/**", "/css/**", "/img/**", "/favicon.ico", "/uploads/**").permitAll()
+                .requestMatchers("/admin_pages/**", "/student_pages/**", "/staff_pages/**", "/user_pages/**").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

@@ -1,6 +1,7 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
 import { checkAuth, renderLayout, isAdmin, isQuanLy } from "../layout.js";
+import { setupAddressSelect } from "../common/vn-address.js";
 
 const isUserAdmin = isAdmin();
 const isUserQuanLy = isQuanLy();
@@ -79,6 +80,7 @@ function openAddPanel() {
     document.getElementById("detailPanel").style.display = "none";
     currentStudent = null;
     document.getElementById("addStudentForm").reset();
+    setupAddressSelect(document.getElementById("addProvince"), document.getElementById("addDistrict"), {});
     document.getElementById("addPanel").style.display = "block";
     document.getElementById("addPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -113,11 +115,11 @@ async function saveNewStudent(e) {
         ward: v("addWard"),
         contactInfo: v("addContactInfo"),
         fatherName: v("addFatherName"),
-        fatherBirthYear: iv("addFatherBirthYear"),
+        fatherDate: v("addFatherDate"),
         fatherPhone: v("addFatherPhone"),
         fatherAddress: v("addFatherAddress"),
         motherName: v("addMotherName"),
-        motherBirthYear: iv("addMotherBirthYear"),
+        motherDate: v("addMotherDate"),
         motherPhone: v("addMotherPhone"),
         motherAddress: v("addMotherAddress"),
     };
@@ -166,7 +168,7 @@ async function loadStudents() {
         if (pageInfo) pageInfo.textContent = `Trang ${currentPage + 1} / ${totalPages || 1} (${result.content?.length || 0} bản ghi)`;
 
         if (!result.content || result.content.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px">Không có dữ liệu</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px">Không có dữ liệu</td></tr>`;
             return;
         }
 
@@ -184,6 +186,7 @@ async function loadStudents() {
                 btnDelete.style.display = "inline-block";
                 btnDelete.onclick = () => window.deleteStudent(student.studentId);
             }
+            renderAccStatus(row.querySelector(".student-acc-status"), student);
             tbody.appendChild(row);
         });
 
@@ -196,6 +199,45 @@ async function loadStudents() {
         showError("Lỗi tải danh sách: " + err.message);
     } finally { hideLoading(); }
 }
+
+// Hiển thị badge trạng thái tài khoản; admin có thể bấm để bật/tắt
+function renderAccStatus(cell, student) {
+    if (!cell) return;
+    const isActive = student.accountActive !== false; // null/undefined coi như đang hoạt động
+    const text = isActive ? "Đang hoạt động" : "Tạm dừng";
+    const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:middle;box-shadow:0 0 0 2px rgba(255,255,255,.6)"></span>`;
+    const bg = isActive ? "#e8f5e9" : "#fdecea";
+    const color = isActive ? "#1e7e34" : "#c0392b";
+    const border = isActive ? "#a5d6a7" : "#f1a9a0";
+    const clickable = isUserAdmin;
+    const tip = clickable ? (isActive ? "Nhấn để tạm dừng tài khoản" : "Nhấn để kích hoạt tài khoản") : "";
+    cell.innerHTML = `<span class="acc-status-badge${clickable ? " acc-clickable" : ""}" title="${tip}" style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;background:${bg};color:${color};border:1px solid ${border};transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;${clickable ? "cursor:pointer;" : ""}">${dot}${text}</span>`;
+    if (clickable) {
+        cell.querySelector(".acc-status-badge").onclick =
+            () => window.toggleStudentAccount(student.studentId, student.fullName || student.studentId, isActive);
+    }
+}
+
+window.toggleStudentAccount = async (studentId, name, isActive) => {
+    if (isActive) {
+        if (!confirm(`Tạm dừng tài khoản sinh viên "${name}"? Sinh viên sẽ bị đăng xuất ngay.`)) return;
+    } else {
+        if (!confirm(`Kích hoạt lại tài khoản sinh viên "${name}"?`)) return;
+    }
+    try {
+        showLoading();
+        const endpoint = isActive ? "disable-account" : "enable-account";
+        await api.patch(`/students/${studentId}/${endpoint}`, {});
+        showSuccess(isActive
+            ? `Đã tạm dừng tài khoản sinh viên ${name}!`
+            : `Đã kích hoạt tài khoản sinh viên ${name}!`);
+        await loadStudents();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
+    } finally {
+        hideLoading();
+    }
+};
 
 async function performSearch() { currentPage = 0; await loadStudents(); }
 
@@ -231,9 +273,19 @@ function renderViewMode() {
     detailPanel.appendChild(clone);
 
     const setText = (sel, val) => {
-        const el = detailPanel.querySelector(sel);
-        if (el) el.textContent = (val == null || val === '') ? 'N/A' : escapeHtml(String(val));
+        const display = (val == null || val === '') ? 'N/A' : String(val);
+        detailPanel.querySelectorAll(sel).forEach(el => { el.textContent = display; });
     };
+
+    // Avatar: ảnh nếu có, không thì chữ cái đầu của tên
+    const avatarBox = detailPanel.querySelector('.sv-avatar');
+    if (avatarBox) {
+        const name = (currentStudent.fullName || currentStudent.studentId || '').trim();
+        const initials = name ? name.split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase() : '?';
+        avatarBox.innerHTML = currentStudent.avatarUrl
+            ? `<img src="${escapeHtml(currentStudent.avatarUrl)}" alt="Ảnh đại diện">`
+            : `<span class="sv-avatar-initials">${escapeHtml(initials)}</span>`;
+    }
 
     setText('.view-studentid', currentStudent.studentId);
     setText('.view-name', currentStudent.fullName);
@@ -258,11 +310,11 @@ function renderViewMode() {
     setText('.view-address', currentStudent.address);
 
     setText('.view-fathername', currentStudent.fatherName);
-    setText('.view-fatherbirthyear', currentStudent.fatherBirthYear);
+    setText('.view-fatherdate', currentStudent.fatherDate);
     setText('.view-fatherphone', currentStudent.fatherPhone);
     setText('.view-fatheraddress', currentStudent.fatherAddress);
     setText('.view-mothername', currentStudent.motherName);
-    setText('.view-motherbirthyear', currentStudent.motherBirthYear);
+    setText('.view-motherdate', currentStudent.motherDate);
     setText('.view-motherphone', currentStudent.motherPhone);
     setText('.view-motheraddress', currentStudent.motherAddress);
 
@@ -300,16 +352,19 @@ function renderEditMode() {
     setVal('.edit-course', currentStudent.course);
     setVal('.edit-major', currentStudent.major);
     setVal('.edit-majorcode', currentStudent.majorCode);
-    setVal('.edit-province', currentStudent.province);
-    setVal('.edit-district', currentStudent.district);
     setVal('.edit-ward', currentStudent.ward);
+    setupAddressSelect(
+        detailPanel.querySelector('.edit-province'),
+        detailPanel.querySelector('.edit-district'),
+        { province: currentStudent.province, commune: currentStudent.district }
+    );
     setVal('.edit-contactinfo', currentStudent.contactInfo);
     setVal('.edit-fathername', currentStudent.fatherName);
-    setVal('.edit-fatherbirthyear', currentStudent.fatherBirthYear);
+    setVal('.edit-fatherdate', currentStudent.fatherDate);
     setVal('.edit-fatherphone', currentStudent.fatherPhone);
     setVal('.edit-fatheraddress', currentStudent.fatherAddress);
     setVal('.edit-mothername', currentStudent.motherName);
-    setVal('.edit-motherbirthyear', currentStudent.motherBirthYear);
+    setVal('.edit-motherdate', currentStudent.motherDate);
     setVal('.edit-motherphone', currentStudent.motherPhone);
     setVal('.edit-motheraddress', currentStudent.motherAddress);
 
@@ -360,11 +415,11 @@ async function saveEditInfo(e) {
         ward: v('.edit-ward'),
         contactInfo: v('.edit-contactinfo'),
         fatherName: v('.edit-fathername'),
-        fatherBirthYear: iv('.edit-fatherbirthyear'),
+        fatherDate: v('.edit-fatherdate'),
         fatherPhone: v('.edit-fatherphone'),
         fatherAddress: v('.edit-fatheraddress'),
         motherName: v('.edit-mothername'),
-        motherBirthYear: iv('.edit-motherbirthyear'),
+        motherDate: v('.edit-motherdate'),
         motherPhone: v('.edit-motherphone'),
         motherAddress: v('.edit-motheraddress')
     };

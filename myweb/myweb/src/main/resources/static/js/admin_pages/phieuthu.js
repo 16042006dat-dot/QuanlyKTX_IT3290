@@ -76,10 +76,8 @@ function closeDetailPanel() {
 }
 
 function clearFilter() {
-    document.getElementById("searchReceiptId").value = "";
     document.getElementById("searchStudentName").value = "";
     document.getElementById("searchStudentId").value = "";
-    document.getElementById("searchInvoiceId").value = "";
     document.getElementById("searchPaymentDate").value = "";
     document.getElementById("filterStatus").value = "";
     currentPage = 0;

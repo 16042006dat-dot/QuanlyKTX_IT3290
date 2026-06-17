@@ -24,6 +24,16 @@
         .ph-status-select { padding: 6px 10px; border: 1px solid #d7dee8; border-radius: 8px; font-size: 13px; }
         .ph-empty { text-align: center; color: #95a5a6; padding: 40px; }
         .ph-time { color: #95a5a6; font-size: 12px; white-space: nowrap; }
+        /* Dark mode: header "Quản lý Phản hồi" nền tối nhưng vẫn nổi rõ khung */
+        body.dark-mode .ph-toolbar {
+            background: #2d3748;
+            border: 1px solid #3a4556;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+        body.dark-mode .ph-toolbar strong { color: #e2e8f0 !important; }
+        /* Dark mode: thân bảng nền tối (mặc định bị ép trong suốt) */
+        body.dark-mode .ph-table { background: #2d3748 !important; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
+        body.dark-mode .ph-table td { border-bottom-color: #3a4556 !important; }
     </style>
 </head>
 <body>

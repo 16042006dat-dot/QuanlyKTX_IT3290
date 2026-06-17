@@ -87,6 +87,20 @@ public class StudentController {
         return Map.of("message", "Đã reset mật khẩu cho sinh viên " + studentId);
     }
 
+    @PatchMapping("/{studentId}/disable-account")
+    @PreAuthorize("hasAuthority('ACCOUNT_MANAGE')")
+    public Map<String, String> disableAccount(@PathVariable String studentId) {
+        studentService.disableAccount(studentId);
+        return Map.of("message", "Đã tạm dừng tài khoản sinh viên");
+    }
+
+    @PatchMapping("/{studentId}/enable-account")
+    @PreAuthorize("hasAuthority('ACCOUNT_MANAGE')")
+    public Map<String, String> enableAccount(@PathVariable String studentId) {
+        studentService.enableAccount(studentId);
+        return Map.of("message", "Đã kích hoạt tài khoản sinh viên");
+    }
+
     @PutMapping("/change-password")
     public Map<String, String> changePassword(@RequestBody Map<String, String> request) {
         String oldPassword = request.get("oldPassword");

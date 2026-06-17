@@ -26,10 +26,6 @@
                         <input type="text" id="searchName" placeholder="Nhập tên...">
                     </div>
                     <div class="filter-group">
-                        <label>🏠 Phòng:</label>
-                        <input type="number" id="searchRoomId" placeholder="Mã phòng">
-                    </div>
-                    <div class="filter-group">
                         <label>📚 Lớp:</label>
                         <input type="text" id="searchClass" placeholder="Nhập lớp...">
                     </div>
@@ -49,11 +45,12 @@
                         <th class="sortable" data-sort="fullName">Tên</th>
                         <th>Lớp</th>
                         <th>Phòng</th>
-                        <th>Hành động</th>
+                        <th style="text-align:center">Hành động</th>
+                        <th style="text-align:center">Trạng thái tài khoản</th>
                     </tr>
                 </thead>
                 <tbody id="student-list-body">
-                    <tr><td colspan="5" style="text-align:center; padding:20px">Đang tải...</td></tr>
+                    <tr><td colspan="6" style="text-align:center; padding:20px">Đang tải...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -85,20 +82,34 @@
                 <div class="form-group"><label>Khóa</label><input type="text" id="addCourse" placeholder="K70"></div>
                 <div class="form-group"><label>Tên ngành trúng tuyển</label><input type="text" id="addMajor"></div>
                 <div class="form-group"><label>Mã ngành trúng tuyển</label><input type="text" id="addMajorCode"></div>
-                <div class="form-group"><label>Tỉnh/Thành phố</label><input type="text" id="addProvince"></div>
-                <div class="form-group"><label>Quận/Huyện</label><input type="text" id="addDistrict"></div>
-                <div class="form-group"><label>Xã/Phường/Thị trấn</label><input type="text" id="addWard"></div>
+                <div class="form-group"><label>Tỉnh/Thành phố</label><select id="addProvince"></select></div>
+                <div class="form-group"><label>Phường/Thị trấn</label><select id="addDistrict"></select></div>
+                <div class="form-group"><label>Số nhà/Thôn/Xóm/TDP</label><input type="text" id="addWard" placeholder="Số nhà, thôn/xóm/TDP..."></div>
                 <div class="form-group"><label>Thông tin liên lạc</label><input type="text" id="addContactInfo"></div>
                 <div class="form-group"><label>Địa chỉ thường trú</label><textarea id="addAddress" rows="2"></textarea></div>
-                <div class="form-group"><label>Họ tên bố</label><input type="text" id="addFatherName"></div>
-                <div class="form-group"><label>Năm sinh bố</label><input type="number" id="addFatherBirthYear" min="1900" max="2100"></div>
-                <div class="form-group"><label>Điện thoại bố</label><input type="tel" id="addFatherPhone"></div>
-                <div class="form-group"><label>Địa chỉ bố</label><input type="text" id="addFatherAddress"></div>
-                <div class="form-group"><label>Họ tên mẹ</label><input type="text" id="addMotherName"></div>
-                <div class="form-group"><label>Năm sinh mẹ</label><input type="number" id="addMotherBirthYear" min="1900" max="2100"></div>
-                <div class="form-group"><label>Điện thoại mẹ</label><input type="tel" id="addMotherPhone"></div>
-                <div class="form-group"><label>Địa chỉ mẹ</label><input type="text" id="addMotherAddress"></div>
-                <div class="form-group">
+
+                <div class="form-people">
+                    <div class="form-person">
+                        <div class="form-person-title">Thông tin bố</div>
+                        <div class="form-person-grid">
+                            <div class="form-group"><label>Họ tên</label><input type="text" id="addFatherName"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" id="addFatherDate"></div>
+                            <div class="form-group"><label>Điện thoại</label><input type="tel" id="addFatherPhone"></div>
+                            <div class="form-group"><label>Địa chỉ</label><input type="text" id="addFatherAddress"></div>
+                        </div>
+                    </div>
+                    <div class="form-person">
+                        <div class="form-person-title">Thông tin mẹ</div>
+                        <div class="form-person-grid">
+                            <div class="form-group"><label>Họ tên</label><input type="text" id="addMotherName"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" id="addMotherDate"></div>
+                            <div class="form-group"><label>Điện thoại</label><input type="tel" id="addMotherPhone"></div>
+                            <div class="form-group"><label>Địa chỉ</label><input type="text" id="addMotherAddress"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group fg-full">
                     <label>Mật khẩu (để trống = 123456)</label>
                     <input type="password" id="addPassword" placeholder="Nhập mật khẩu (tùy chọn)">
                     <small>Nếu để trống, mật khẩu mặc định là 123456</small>
@@ -122,53 +133,87 @@
                     <button class="btn-view">👁️ Chi tiết</button>
                     <button class="btn-delete" style="display:none">🗑️ Xóa</button>
                 </td>
+                <td style="padding:12px; text-align:center" class="student-acc-status"></td>
              </tr>
         </template>
 
         <template id="detailViewTemplate">
             <div class="detail-header">
-                <h3>📋 Chi tiết sinh viên</h3>
+                <h3>📋 Hồ sơ sinh viên</h3>
                 <div class="detail-actions">
                     <button class="btn-show-edit btn-edit-info">✏️ Sửa thông tin</button>
                     <button class="btn-show-changepwd btn-change-pwd">🔑 Đổi mật khẩu</button>
                     <button class="btn-close-detail">✖️ Đóng</button>
                 </div>
             </div>
-            <div class="detail-info">
-                <h4 class="detail-section-title">Thông tin cá nhân</h4>
-                <p><strong>Mã số sinh viên:</strong> <span class="view-studentid"></span></p>
-                <p><strong>Họ tên:</strong> <span class="view-name"></span></p>
-                <p><strong>Ngày sinh:</strong> <span class="view-birth"></span></p>
-                <p><strong>CMND/CCCD:</strong> <span class="view-idcard"></span></p>
-                <p><strong>Giới tính:</strong> <span class="view-gender"></span></p>
-                <p><strong>Dân tộc:</strong> <span class="view-ethnicity"></span></p>
-                <p><strong>Đối tượng ưu tiên:</strong> <span class="view-priority"></span></p>
-                <p><strong>Số điện thoại:</strong> <span class="view-phone"></span></p>
-                <p><strong>Email:</strong> <span class="view-email"></span></p>
 
-                <h4 class="detail-section-title">Lớp học</h4>
-                <p><strong>Lớp:</strong> <span class="view-class"></span></p>
-                <p><strong>Khóa:</strong> <span class="view-course"></span></p>
-                <p><strong>Tên ngành trúng tuyển:</strong> <span class="view-major"></span></p>
-                <p><strong>Mã ngành trúng tuyển:</strong> <span class="view-majorcode"></span></p>
-                <p><strong>Phòng:</strong> <span class="view-room"></span></p>
+            <!-- HERO: avatar + tên + thông tin nhanh -->
+            <div class="sv-hero">
+                <div class="sv-avatar"></div>
+                <div class="sv-hero-info">
+                    <h2 class="sv-hero-name view-name"></h2>
+                    <div class="sv-hero-chips">
+                        <span class="sv-chip">🆔 MSSV: <b class="view-studentid"></b></span>
+                        <span class="sv-chip">🎓 Lớp: <b class="view-class"></b></span>
+                        <span class="sv-chip">🏠 Phòng: <b class="view-room"></b></span>
+                    </div>
+                </div>
+            </div>
 
-                <h4 class="detail-section-title">Hộ khẩu</h4>
-                <p><strong>Tỉnh/Thành phố:</strong> <span class="view-province"></span></p>
-                <p><strong>Quận/Huyện:</strong> <span class="view-district"></span></p>
-                <p><strong>Xã/Phường/Thị trấn:</strong> <span class="view-ward"></span></p>
-                <p><strong>Thông tin liên lạc:</strong> <span class="view-contactinfo"></span></p>
-                <p><strong>Địa chỉ thường trú:</strong> <span class="view-address"></span></p>
+            <div class="sv-section">
+                <h4 class="sv-section-title">👤 Thông tin cá nhân</h4>
+                <div class="sv-grid">
+                    <div class="sv-item"><span class="sv-label">Mã số sinh viên</span><span class="sv-value view-studentid"></span></div>
+                    <div class="sv-item"><span class="sv-label">Ngày sinh</span><span class="sv-value view-birth"></span></div>
+                    <div class="sv-item"><span class="sv-label">CMND/CCCD</span><span class="sv-value view-idcard"></span></div>
+                    <div class="sv-item"><span class="sv-label">Giới tính</span><span class="sv-value view-gender"></span></div>
+                    <div class="sv-item"><span class="sv-label">Dân tộc</span><span class="sv-value view-ethnicity"></span></div>
+                    <div class="sv-item"><span class="sv-label">Đối tượng ưu tiên</span><span class="sv-value view-priority"></span></div>
+                    <div class="sv-item"><span class="sv-label">Số điện thoại</span><span class="sv-value view-phone"></span></div>
+                    <div class="sv-item"><span class="sv-label">Email</span><span class="sv-value view-email"></span></div>
+                </div>
+            </div>
 
-                <h4 class="detail-section-title">Thông tin nhân thân</h4>
-                <p><strong>Họ tên bố:</strong> <span class="view-fathername"></span></p>
-                <p><strong>Năm sinh bố:</strong> <span class="view-fatherbirthyear"></span></p>
-                <p><strong>Điện thoại bố:</strong> <span class="view-fatherphone"></span></p>
-                <p><strong>Địa chỉ bố:</strong> <span class="view-fatheraddress"></span></p>
-                <p><strong>Họ tên mẹ:</strong> <span class="view-mothername"></span></p>
-                <p><strong>Năm sinh mẹ:</strong> <span class="view-motherbirthyear"></span></p>
-                <p><strong>Điện thoại mẹ:</strong> <span class="view-motherphone"></span></p>
-                <p><strong>Địa chỉ mẹ:</strong> <span class="view-motheraddress"></span></p>
+            <div class="sv-section">
+                <h4 class="sv-section-title">🎓 Lớp học &amp; Ngành</h4>
+                <div class="sv-grid">
+                    <div class="sv-item"><span class="sv-label">Lớp</span><span class="sv-value view-class"></span></div>
+                    <div class="sv-item"><span class="sv-label">Khóa</span><span class="sv-value view-course"></span></div>
+                    <div class="sv-item"><span class="sv-label">Tên ngành trúng tuyển</span><span class="sv-value view-major"></span></div>
+                    <div class="sv-item"><span class="sv-label">Mã ngành trúng tuyển</span><span class="sv-value view-majorcode"></span></div>
+                    <div class="sv-item"><span class="sv-label">Phòng</span><span class="sv-value view-room"></span></div>
+                </div>
+            </div>
+
+            <div class="sv-section">
+                <h4 class="sv-section-title">🏠 Hộ khẩu &amp; Liên hệ</h4>
+                <div class="sv-grid">
+                    <div class="sv-item"><span class="sv-label">Tỉnh/Thành phố</span><span class="sv-value view-province"></span></div>
+                    <div class="sv-item"><span class="sv-label">Phường/Thị trấn</span><span class="sv-value view-district"></span></div>
+                    <div class="sv-item sv-item-wide"><span class="sv-label">Số nhà/Thôn/Xóm/TDP</span><span class="sv-value view-ward"></span></div>
+                    <div class="sv-item"><span class="sv-label">Thông tin liên lạc</span><span class="sv-value view-contactinfo"></span></div>
+                    <div class="sv-item sv-item-wide"><span class="sv-label">Địa chỉ thường trú</span><span class="sv-value view-address"></span></div>
+                </div>
+            </div>
+
+            <div class="sv-section">
+                <h4 class="sv-section-title">👪 Thông tin nhân thân</h4>
+                <div class="sv-people">
+                    <div class="sv-person">
+                        <div class="sv-person-title">👨 Bố</div>
+                        <div class="sv-item"><span class="sv-label">Họ tên</span><span class="sv-value view-fathername"></span></div>
+                        <div class="sv-item"><span class="sv-label">Ngày sinh</span><span class="sv-value view-fatherdate"></span></div>
+                        <div class="sv-item"><span class="sv-label">Điện thoại</span><span class="sv-value view-fatherphone"></span></div>
+                        <div class="sv-item"><span class="sv-label">Địa chỉ</span><span class="sv-value view-fatheraddress"></span></div>
+                    </div>
+                    <div class="sv-person">
+                        <div class="sv-person-title">👩 Mẹ</div>
+                        <div class="sv-item"><span class="sv-label">Họ tên</span><span class="sv-value view-mothername"></span></div>
+                        <div class="sv-item"><span class="sv-label">Ngày sinh</span><span class="sv-value view-motherdate"></span></div>
+                        <div class="sv-item"><span class="sv-label">Điện thoại</span><span class="sv-value view-motherphone"></span></div>
+                        <div class="sv-item"><span class="sv-label">Địa chỉ</span><span class="sv-value view-motheraddress"></span></div>
+                    </div>
+                </div>
             </div>
         </template>
 
@@ -197,19 +242,32 @@
                 <div class="form-group"><label>Khóa</label><input type="text" class="edit-course" placeholder="K70"></div>
                 <div class="form-group"><label>Tên ngành trúng tuyển</label><input type="text" class="edit-major"></div>
                 <div class="form-group"><label>Mã ngành trúng tuyển</label><input type="text" class="edit-majorcode"></div>
-                <div class="form-group"><label>Tỉnh/Thành phố</label><input type="text" class="edit-province"></div>
-                <div class="form-group"><label>Quận/Huyện</label><input type="text" class="edit-district"></div>
-                <div class="form-group"><label>Xã/Phường/Thị trấn</label><input type="text" class="edit-ward"></div>
+                <div class="form-group"><label>Tỉnh/Thành phố</label><select class="edit-province"></select></div>
+                <div class="form-group"><label>Phường/Thị trấn</label><select class="edit-district"></select></div>
+                <div class="form-group"><label>Số nhà/Thôn/Xóm/TDP</label><input type="text" class="edit-ward" placeholder="Số nhà, thôn/xóm/TDP..."></div>
                 <div class="form-group"><label>Thông tin liên lạc</label><input type="text" class="edit-contactinfo"></div>
                 <div class="form-group"><label>Địa chỉ thường trú</label><textarea class="edit-address" rows="2"></textarea></div>
-                <div class="form-group"><label>Họ tên bố</label><input type="text" class="edit-fathername"></div>
-                <div class="form-group"><label>Năm sinh bố</label><input type="number" class="edit-fatherbirthyear" min="1900" max="2100"></div>
-                <div class="form-group"><label>Điện thoại bố</label><input type="tel" class="edit-fatherphone"></div>
-                <div class="form-group"><label>Địa chỉ bố</label><input type="text" class="edit-fatheraddress"></div>
-                <div class="form-group"><label>Họ tên mẹ</label><input type="text" class="edit-mothername"></div>
-                <div class="form-group"><label>Năm sinh mẹ</label><input type="number" class="edit-motherbirthyear" min="1900" max="2100"></div>
-                <div class="form-group"><label>Điện thoại mẹ</label><input type="tel" class="edit-motherphone"></div>
-                <div class="form-group"><label>Địa chỉ mẹ</label><input type="text" class="edit-motheraddress"></div>
+
+                <div class="form-people">
+                    <div class="form-person">
+                        <div class="form-person-title">Thông tin bố</div>
+                        <div class="form-person-grid">
+                            <div class="form-group"><label>Họ tên</label><input type="text" class="edit-fathername"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" class="edit-fatherdate"></div>
+                            <div class="form-group"><label>Điện thoại</label><input type="tel" class="edit-fatherphone"></div>
+                            <div class="form-group"><label>Địa chỉ</label><input type="text" class="edit-fatheraddress"></div>
+                        </div>
+                    </div>
+                    <div class="form-person">
+                        <div class="form-person-title">Thông tin mẹ</div>
+                        <div class="form-person-grid">
+                            <div class="form-group"><label>Họ tên</label><input type="text" class="edit-mothername"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" class="edit-motherdate"></div>
+                            <div class="form-group"><label>Điện thoại</label><input type="tel" class="edit-motherphone"></div>
+                            <div class="form-group"><label>Địa chỉ</label><input type="text" class="edit-motheraddress"></div>
+                        </div>
+                    </div>
+                </div>
                 <div class="form-actions"><button type="button" class="btn-cancel-edit btn-cancel">Hủy</button><button type="submit" class="btn-save">Lưu thay đổi</button></div>
             </form>
         </template>

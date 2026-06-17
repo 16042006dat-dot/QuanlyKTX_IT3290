@@ -1,5 +1,5 @@
 // js/dashboard-api.js
-import { api } from "./common/api.js";
+import { api } from "./common/api.js?v=2";
 
 export const dashboardAPI = {
     getStats: async () => {

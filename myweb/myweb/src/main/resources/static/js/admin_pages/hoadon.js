@@ -342,8 +342,6 @@ async function loadData() {
 async function performSearch() { currentPage = 0; await loadData(); }
 
 function clearFilter() {
-    document.getElementById("searchInvoiceId").value = "";
-    document.getElementById("searchRoomId").value = "";
     document.getElementById("filterStatus").value = "";
     document.getElementById("filterFromDate").value = "";
     document.getElementById("filterToDate").value = "";

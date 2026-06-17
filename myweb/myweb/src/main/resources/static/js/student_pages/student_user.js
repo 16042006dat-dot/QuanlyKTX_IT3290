@@ -1,6 +1,7 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
 import { checkAuth, renderLayout, getUsername } from "../layout.js";
+import { setupAddressSelect } from "../common/vn-address.js";
 
 const currentUsername = getUsername();
 let currentStudent = null;
@@ -132,8 +133,8 @@ function renderInfo() {
             <h3 class="section-title">Hộ khẩu</h3>
             <div class="info-grid">
                 ${row('Tỉnh/Thành phố', s.province)}
-                ${row('Quận/Huyện', s.district)}
-                ${row('Xã/Phường/Thị trấn', s.ward)}
+                ${row('Phường/Thị trấn', s.district)}
+                ${row('Số nhà/Thôn/Xóm/TDP', s.ward)}
                 ${row('Thông tin liên lạc', s.contactInfo)}
                 ${row('Địa chỉ thường trú', s.address)}
             </div>
@@ -145,14 +146,14 @@ function renderInfo() {
                 <div class="kin-box">
                     <h4 class="kin-title">👨 Bố</h4>
                     ${row('Họ tên', s.fatherName)}
-                    ${row('Năm sinh', s.fatherBirthYear)}
+                    ${row('Ngày sinh', s.fatherDate)}
                     ${row('Điện thoại', s.fatherPhone)}
                     ${row('Địa chỉ', s.fatherAddress)}
                 </div>
                 <div class="kin-box">
                     <h4 class="kin-title">👩 Mẹ</h4>
                     ${row('Họ tên', s.motherName)}
-                    ${row('Năm sinh', s.motherBirthYear)}
+                    ${row('Ngày sinh', s.motherDate)}
                     ${row('Điện thoại', s.motherPhone)}
                     ${row('Địa chỉ', s.motherAddress)}
                 </div>
@@ -241,19 +242,22 @@ function fillEditForm() {
     set("editMajor", s.major);
     set("editMajorCode", s.majorCode);
 
-    set("editProvince", s.province);
-    set("editDistrict", s.district);
     set("editWard", s.ward);
+    setupAddressSelect(
+        document.getElementById("editProvince"),
+        document.getElementById("editDistrict"),
+        { province: s.province, commune: s.district }
+    );
     set("editContactInfo", s.contactInfo);
     set("editAddress", s.address);
 
     set("editFatherName", s.fatherName);
-    set("editFatherBirthYear", s.fatherBirthYear);
+    set("editFatherDate", s.fatherDate);
     set("editFatherPhone", s.fatherPhone);
     set("editFatherAddress", s.fatherAddress);
 
     set("editMotherName", s.motherName);
-    set("editMotherBirthYear", s.motherBirthYear);
+    set("editMotherDate", s.motherDate);
     set("editMotherPhone", s.motherPhone);
     set("editMotherAddress", s.motherAddress);
 }
@@ -313,12 +317,12 @@ async function saveEditInfo(e) {
         contactInfo: val("editContactInfo"),
 
         fatherName: val("editFatherName"),
-        fatherBirthYear: intVal("editFatherBirthYear"),
+        fatherDate: val("editFatherDate"),
         fatherPhone: val("editFatherPhone"),
         fatherAddress: val("editFatherAddress"),
 
         motherName: val("editMotherName"),
-        motherBirthYear: intVal("editMotherBirthYear"),
+        motherDate: val("editMotherDate"),
         motherPhone: val("editMotherPhone"),
         motherAddress: val("editMotherAddress")
     };

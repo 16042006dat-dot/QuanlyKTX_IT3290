@@ -6,7 +6,7 @@ const navItem = (href, icon, label) => `
             <div class="nav-icon-wrapper">
                 <span class="nav-icon">${icon}</span>
             </div>
-            <span class="tooltip-bubble">${label}</span>
+            <span class="nav-label">${label}</span>
         </a>
 `;
 
@@ -17,26 +17,27 @@ const buildMenu = (role) => {
     switch (role) {
         case "ADMIN":
             return home
+                + navItem("/admin_pages/notification/notification.html", "📢", "Thông báo")
                 + navItem("/admin_pages/student/student.html", "👨‍🎓", "Sinh viên")
                 + navItem("/admin_pages/room/room.html", "🚪", "Quản lý phòng")
                 + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
                 + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
                 + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu")
-                + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên")
+                + navItem("/admin_pages/nhanvien/nhanvien.html", "👨‍💼", "Nhân viên")
                 + navItem("/admin_pages/toanha/toanha.html", "🏢", "Tòa nhà")
                 + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị")
-                + navItem("/admin_pages/phuhuynh/phuhuynh.html", "👪", "Phụ huynh")
-                + navItem("/admin_pages/phanhoi/phanhoi.html", "📢", "Phản hồi")
-                + navItem("/admin_pages/taikhoan/taikhoan.html", "🔑", "Tài khoản");
+                + navItem("/admin_pages/phanhoi/phanhoi.html", "💬", "Phản hồi")
+                + navItem("/admin_pages/taikhoan/taikhoan.html", "🔐", "Tài khoản");
 
         case "QUANLY":
             return home
+                + navItem("/admin_pages/notification/notification.html", "📢", "Thông báo")
                 + navItem("/admin_pages/student/student.html", "👨‍🎓", "Sinh viên")
                 + navItem("/admin_pages/room/room.html", "🚪", "Phòng của tòa")
                 + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
                 + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
                 + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu")
-                + navItem("/admin_pages/nhanvien/nhanvien.html", "👥", "Nhân viên của tôi")
+                + navItem("/admin_pages/nhanvien/nhanvien.html", "👨‍💼", "Nhân viên của tôi")
                 + navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi tòa");
 
         case "THUNGAN":
@@ -61,13 +62,10 @@ const buildMenu = (role) => {
             return home
                 + navItem("/staff_pages/cskh/cskh.html", "🎧", "Phản hồi CSKH");
 
-        case "PHUHUYNH":
-            return home
-                + navItem("/phuhuynh_pages/portal.html", "👪", "Thông tin con");
-
         case "USER":
         default:
             return home
+                + navItem("/admin_pages/notification/notification.html", "📢", "Thông báo")
                 + navItem("/student_pages/student/student_user.html", "👤", "Thông tin của tôi")
                 + navItem("/student_pages/hopdong/hopdong_user.html", "📄", "Hợp đồng của tôi")
                 + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu của tôi")
@@ -84,30 +82,55 @@ export const renderLayout = (title) => {
 
     const layoutHTML = `
         <div class="app-container" style="display: flex; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-            <div class="sidebar" style="width: 90px; background: white; padding: 20px 0; flex-shrink: 0; box-shadow: 2px 0 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center;">
-                <div style="margin-bottom: 10px;">
+            <div class="sidebar">
+                <div class="sidebar-logo-container">
                     <img src="/img/Home/logo-dhbk.png" alt="Logo ĐHBK" style="width: 50px; height: auto;" />
                 </div>
-                <hr style="border: 0; border-top: 1px solid #e0e0e0; margin-bottom: 20px; width: 50px;">
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin-bottom: 20px; width: 50px; transition: width 0.3s ease;" class="sidebar-hr">
                 
-                <nav style="display: flex; flex-direction: column; gap: 15px; align-items: center; width: 100%;">
+                <nav style="display: flex; flex-direction: column; gap: 15px; align-items: flex-start; width: 100%;">
                     ${menuItems}
                 </nav>
             </div>
 
-            <div class="main-content" style="flex: 1; background: #f4f7fc; display: flex; flex-direction: column;">
-                <header style="padding: 15px 40px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7;">
+            <div class="main-content" style="margin-left: 90px; flex: 1; background: #f4f7fc; display: flex; flex-direction: column; width: calc(100% - 90px);">
+                <header style="position: sticky; top: 0; z-index: 999; padding: 15px 40px; background: #b80f14; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; border-bottom: none; margin-left: -2px;">
                     <div style="display: flex; align-items: center; gap: 16px;">
-                        <h3 style="margin:0; color: #34495e;">${title}</h3>
-                        <button onclick="window.toggleDarkMode()" id="theme-toggle-btn" class="theme-toggle-btn" type="button">☀️ Light Mode</button>
+                        <h3 style="margin:0; color: white;">${title}</h3>
+                        <button onclick="window.toggleDarkMode()" id="theme-toggle-btn" class="theme-toggle-btn" type="button">🌙 Light Mode</button>
                     </div>
-                    <div class="user-info" style="display: flex; align-items: center; gap: 15px;">
-                        <span style="color: #7f8c8d;">Xin chào,</span>
-                        <b id="header-user-name" style="color: #2980b9; background: #e1f0fa; padding: 5px 12px; border-radius: 20px;">${fullName}</b>
-                        <button onclick="window.handleLogout()" class="header-logout-btn">
-                            <span class="logout-icon">↪️</span>
-                            <span>Đăng xuất</span>
-                        </button>
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <!-- Notification Bell -->
+                        <div class="notification-wrapper" style="position: relative;">
+                            <button id="bell-btn" style="background: transparent; border: none; font-size: 24px; cursor: pointer; color: #FFD700; padding: 0;">
+                                🔔
+                            </button>
+                            <div id="notification-panel" class="notification-panel" style="display: none; position: absolute; top: 40px; right: 0; width: 420px; background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); z-index: 2000; overflow: hidden;">
+                                <div style="padding: 16px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <button id="close-notif-btn" style="background:none; border:none; font-size:18px; cursor:pointer; color: #555;">✕</button>
+                                        <h4 style="margin: 0; color: #111; font-size: 18px; font-weight: 700;">Thông báo</h4>
+                                    </div>
+                                    ${isAdmin() ? '<button id="add-notif-btn" style="background:none;border:none;cursor:pointer;font-size:22px;color:#b80f14;" title="Quản lý thông báo">⚙️</button>' : ''}
+                                </div>
+                                <div style="padding: 12px 16px; border-bottom: 1px solid #eee; background: white;">
+                                    <span style="color: #b80f14; font-weight: 600; font-size: 15px; border-bottom: 2px solid #b80f14; padding-bottom: 12px; cursor: pointer;">
+                                        Mới <span id="notif-count-badge" style="background: #b80f14; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 6px;">0</span>
+                                    </span>
+                                </div>
+                                <div id="notification-list" style="max-height: 480px; overflow-y: auto; padding: 0;">
+                                    <div style="padding: 30px; text-align: center; color: #aaa;">Đang tải...</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="user-info" style="display: flex; align-items: center; gap: 15px;">
+                            <span style="color: #fce4e4;">Xin chào,</span>
+                            <b id="header-user-name" style="color: #b80f14; background: white; padding: 5px 12px; border-radius: 20px;">${fullName}</b>
+                            <button onclick="window.handleLogout()" class="header-logout-btn">
+                                <span class="logout-icon">↪️</span>
+                                <span>Đăng xuất</span>
+                            </button>
+                        </div>
                     </div>
                 </header>
                 <div id="app-content" style="padding: 30px; flex: 1; overflow-y: auto;"></div>
@@ -122,118 +145,211 @@ export const renderLayout = (title) => {
         const style = document.createElement('style');
         style.id = 'layout-styles';
         style.innerHTML = `
-            .nav-link { 
+            body { margin: 0; padding: 0; background-color: #f4f7fc; color: #2c3e50; }
+            
+            .main-content {
+                position: relative;
+            }
+            .main-content::before {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: url('/img/Home/toanha-c1.jpg') no-repeat bottom center;
+                background-size: cover;
+                opacity: 0.12;
+                filter: blur(2px);
+                pointer-events: none;
+                z-index: 0;
+            }
+            .main-content > header, .main-content > #app-content {
+                position: relative;
+                z-index: 1;
+            }
+            
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                width: 90px;
+                background: #b80f14;
+                padding: 20px 10px;
+                flex-shrink: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                transition: all 0.3s ease;
+                overflow-x: hidden;
+                overflow-y: hidden;
+                z-index: 1000;
+            }
+            .sidebar:hover {
+                width: 260px;
+                align-items: flex-start;
+                padding: 20px 20px;
+                box-shadow: 4px 0 15px rgba(0,0,0,0.15);
+            }
+            .sidebar:hover .sidebar-hr {
+                width: 220px !important;
+            }
+            .sidebar-logo-container {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+                margin-bottom: 10px;
+                transition: all 0.3s ease;
+            }
+            .sidebar:hover .sidebar-logo-container {
+                justify-content: flex-start;
+                padding-left: 10px;
+            }
+            
+            .sidebar .nav-link { 
                 text-decoration: none; 
                 padding: 8px; 
                 border-radius: 12px; 
                 transition: all 0.3s; 
-                display: flex;
+                display: flex !important;
                 align-items: center;
-                justify-content: center;
                 position: relative;
                 cursor: pointer;
                 background: transparent;
-                width: auto;
+                width: 100%;
+                box-sizing: border-box;
+                color: rgba(255, 255, 255, 0.95);
             }
-            
+
             .nav-icon-wrapper {
                 width: 52px;
                 height: 52px;
-                background: #f5f7fa;
+                min-width: 52px;
+                background: rgba(255, 255, 255, 0.28);
                 border-radius: 16px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                transition: all 0.3s;
-                box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-                border: 1px solid #eef2f6;
+                transition: transform 0.18s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+                border: 1px solid rgba(255, 255, 255, 0.55);
+                box-shadow: 0 2px 6px rgba(0,0,0,0.18);
             }
-            
+
             .nav-icon {
                 font-size: 1.6rem;
                 line-height: 1;
-                transition: transform 0.3s ease;
+                transition: transform 0.18s ease, filter 0.3s ease;
+                filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25));
             }
             
-            /* ===== TOOLTIP HIỆN BÊN DƯỚI ICON ===== */
-            .tooltip-bubble {
-                position: absolute;
-                top: 100%;
-                left: 50%;
-                transform: translateX(-50%);
-                margin-top: 8px;
-                background: #1e293b;
+            .nav-label {
                 color: white;
-                font-size: 12px;
+                font-size: 15px;
                 font-weight: 500;
-                padding: 6px 12px;
-                border-radius: 8px;
                 white-space: nowrap;
                 opacity: 0;
-                visibility: hidden;
-                transition: all 0.2s ease;
-                pointer-events: none;
-                z-index: 999999;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+                width: 0;
+                overflow: hidden;
+                transition: all 0.3s ease;
+                margin-left: 0;
             }
             
-            /* Mũi tên phía trên tooltip */
-            .tooltip-bubble::before {
-                content: '';
-                position: absolute;
-                bottom: 100%;
-                left: 50%;
-                transform: translateX(-50%);
-                border-width: 6px;
-                border-style: solid;
-                border-color: transparent transparent #1e293b transparent;
-            }
-            
-            /* Hiển thị tooltip khi hover */
-            .nav-link:hover .tooltip-bubble {
+            .sidebar:hover .nav-label {
                 opacity: 1;
-                visibility: visible;
-                margin-top: 10px;
+                width: auto;
+                margin-left: 15px;
             }
-            
-            /* ===== HIỆU ỨNG SPOTLIGHT: hover icon nào nổi lên, các icon khác mờ đi ===== */
-            /* Khi rê chuột vào vùng nav, làm mờ + xám + thu nhỏ các icon KHÔNG được hover */
+
+            /* Khi hover vào nav: các icon KHÁC mờ nhẹ đi nhưng vẫn đủ rõ */
             .sidebar nav:hover .nav-link:not(:hover) {
-                opacity: 0.3;
-                transform: scale(0.88);
-                filter: grayscale(70%);
+                opacity: 0.72;
+                filter: grayscale(18%);
             }
 
-            /* Icon đang được hover: phóng to + nâng lên trên */
             .nav-link:hover {
-                transform: translateY(-3px) scale(1.05);
-                z-index: 1000;
+                background: rgba(255, 255, 255, 0.12);
             }
 
+            /* Icon đang hover sáng bật lên, nổi bật hơn hẳn */
             .nav-link:hover .nav-icon-wrapper {
-                transform: scale(1.28);
-                background: #ffffff;
-                border-color: #b80f14;
-                box-shadow: 0 10px 26px rgba(184,15,20,0.4);
+                background: rgba(255, 255, 255, 0.55);
+                border-color: white;
+                transform: scale(1.1);
+                box-shadow: 0 6px 18px rgba(0,0,0,0.28), 0 0 0 4px rgba(255,255,255,0.18);
             }
 
             .nav-link:hover .nav-icon {
                 transform: scale(1.12);
+                filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3)) brightness(1.1);
             }
-            
+
+            /* Hiệu ứng khi click chuột vào icon */
+            .nav-link:active .nav-icon-wrapper {
+                transform: scale(0.9);
+                background: white;
+                box-shadow: 0 1px 4px rgba(0,0,0,0.25), 0 0 0 8px rgba(255,255,255,0.12);
+            }
+            .nav-link:active .nav-icon {
+                transform: scale(0.92);
+            }
+            @keyframes navClickPop {
+                0%   { transform: scale(0.88); }
+                55%  { transform: scale(1.12); }
+                100% { transform: scale(1.05); }
+            }
+            .nav-link.clicked .nav-icon-wrapper {
+                animation: navClickPop 0.35s ease;
+            }
+
             .nav-link.active .nav-icon-wrapper {
-                background: #b80f14;
-                border-color: #b80f14;
+                background: white;
+                border-color: white;
+            }
+
+            .nav-link.active .nav-label {
+                font-weight: 600;
+                color: #f1c40f;
+            }
+
+            /* Chấm đánh dấu trang hiện tại - nằm liền với cột sidebar */
+            .nav-link.active::before {
+                content: '';
+                position: absolute;
+                left: -10px;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #f1c40f;
+                box-shadow: 0 0 8px 2px rgba(241, 196, 11, 0.55);
+            }
+            .sidebar:hover .nav-link.active::before {
+                left: -20px;
             }
             
-            .nav-link.active .nav-icon {
+            .theme-toggle-btn {
+                background: rgba(255, 255, 255, 0.15);
                 color: white;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                padding: 6px 14px;
+                border-radius: 20px;
+                cursor: pointer;
+                font-weight: 500;
+                font-size: 13px;
+                transition: all 0.3s;
+            }
+            
+            .theme-toggle-btn:hover {
+                background: rgba(255, 255, 255, 0.25);
+                transform: translateY(-2px);
             }
             
             .header-logout-btn {
-                background: #e74c3c;
+                background: rgba(255, 255, 255, 0.15);
                 color: white;
-                border: none;
+                border: 1px solid rgba(255, 255, 255, 0.3);
                 padding: 8px 16px;
                 border-radius: 20px;
                 cursor: pointer;
@@ -243,13 +359,29 @@ export const renderLayout = (title) => {
                 align-items: center;
                 gap: 6px;
                 transition: all 0.3s;
-                margin-left: 10px;
             }
             
             .header-logout-btn:hover {
-                background: #c0392b;
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(231,76,60,0.3);
+                background: rgba(255, 255, 255, 0.25);
+                transform: translateY(-2px);
+            }
+
+            /* Hover ĐỒNG BỘ cho các nút hành động ở mọi trang admin
+               (Tìm kiếm, Xóa bộ lọc, Lưu, Hủy, Đóng, Thêm) - nhấc lên + bóng + tối nhẹ */
+            .search-btn, .btn-clear, .btn-save, .btn-cancel, .btn-close-detail, .btn-primary {
+                transition: transform .18s ease, box-shadow .18s ease, filter .18s ease, background .18s ease;
+            }
+            .search-btn:hover, .btn-clear:hover, .btn-save:hover,
+            .btn-cancel:hover, .btn-close-detail:hover, .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+                filter: brightness(0.92);
+            }
+            .search-btn:active, .btn-clear:active, .btn-save:active,
+            .btn-cancel:active, .btn-close-detail:active, .btn-primary:active {
+                transform: translateY(0) scale(0.97);
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+                filter: brightness(0.96);
             }
             
             .logout-icon {
@@ -315,7 +447,141 @@ export const renderLayout = (title) => {
 
     // Áp dụng theme đã lưu (body.innerHTML bị thay mỗi lần render nên phải set lại)
     applyTheme(localStorage.getItem('theme') === 'dark');
+
+    // ===== Đánh dấu trang hiện tại trên sidebar =====
+    let currentPath = window.location.pathname;
+    if (currentPath === '/' || currentPath === '') currentPath = '/index.html';
+    document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+        if (link.getAttribute('href') === currentPath) {
+            link.classList.add('active');
+        }
+        // Hiệu ứng pop khi click trước khi chuyển trang
+        link.addEventListener('click', () => {
+            link.classList.add('clicked');
+            setTimeout(() => link.classList.remove('clicked'), 350);
+        });
+    });
+
+    // Click outside để đóng panel thông báo
+    document.addEventListener('click', (e) => {
+        const panel = document.getElementById('notification-panel');
+        const wrapper = e.target.closest('.notification-wrapper');
+        if (panel && panel.style.display === 'block' && !wrapper) {
+            panel.style.display = 'none';
+        }
+    });
+
+    // Gán sự kiện cho nút chuông
+    const bellBtn = document.getElementById('bell-btn');
+    if (bellBtn) {
+        bellBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const panel = document.getElementById('notification-panel');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                window.loadNotifications();
+            } else {
+                panel.style.display = 'none';
+            }
+        });
+    }
+
+    // Nút X (close) trong dropdown thông báo
+    const closeNotifBtn = document.getElementById('close-notif-btn');
+    if (closeNotifBtn) {
+        closeNotifBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('notification-panel').style.display = 'none';
+        });
+    }
+
+    // Gán sự kiện cho nút setting (chuyển sang trang thông báo)
+    const addNotifBtn = document.getElementById('add-notif-btn');
+    if (addNotifBtn) {
+        addNotifBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.location.href = "/admin_pages/notification/notification.html";
+        });
+    }
+
+    // Load danh sách thông báo
+    window.loadNotifications();
 };
+
+// ====================================================================
+// ===              HỆ THỐNG THÔNG BÁO (NOTIFICATION)              ===
+// ====================================================================
+
+// === Load danh sách thông báo (trong dropdown panel) ===
+window.loadNotifications = async () => {
+    const listDiv = document.getElementById('notification-list');
+    if (!listDiv) return;
+    
+    try {
+        const response = await fetch('http://localhost:8080/api/notifications', {
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            }
+        });
+        if (!response.ok) throw new Error('Failed to load');
+        const notifs = await response.json();
+        
+        if (notifs.length === 0) {
+            listDiv.innerHTML = '<div style="padding: 30px; text-align: center; color: #aaa;">Chưa có thông báo nào</div>';
+            return;
+        }
+
+        const badgeEl = document.getElementById('notif-count-badge');
+        if (badgeEl) {
+            badgeEl.textContent = notifs.length;
+        }
+
+        // Tạo style hover nếu chưa có
+        if (!document.getElementById('notif-hover-style')) {
+            const st = document.createElement('style');
+            st.id = 'notif-hover-style';
+            st.innerHTML = `.notif-item-hover:hover { background-color: #f8fafc; }`;
+            document.head.appendChild(st);
+        }
+
+        listDiv.innerHTML = notifs.map(n => {
+            const d = new Date(n.createdAt);
+            const timeStr = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            // Lấy thứ
+            const dayStr = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][d.getDay()];
+            const dateStr = `${timeStr} • ${dayStr} ${d.toLocaleDateString('vi-VN')}`;
+
+            const imgHtml = n.imageUrl 
+                ? `<img src="http://localhost:8080${n.imageUrl}" alt="" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">`
+                : `<div style="width: 52px; height: 52px; border-radius: 50%; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">📧</div>`;
+
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = n.content;
+            const plainText = tempDiv.textContent || tempDiv.innerText || "";
+
+            return `
+                <div class="notif-item-hover" onclick="window.location.href='/user_pages/notification/notification_detail.html?id=${n.id}'" style="padding: 16px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 16px; cursor: pointer; transition: background 0.2s;">
+                    <div style="flex-shrink: 0; padding-top: 4px;">
+                        ${imgHtml}
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <h5 style="margin: 0 0 6px 0; font-size: 15px; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">${n.title}</h5>
+                        <p style="margin: 0 0 8px 0; font-size: 14px; font-style: italic; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${plainText}</p>
+                        <p style="margin: 0; font-size: 12.5px; color: #94a3b8; font-weight: 500;">${dateStr}</p>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error(err);
+        listDiv.innerHTML = '<div style="padding: 30px; text-align: center; color: #e74c3c;">Lỗi tải thông báo</div>';
+    }
+};
+
+
 
 // CSS dark mode - dùng !important + selector bắt cả inline-style để phủ toàn bộ trang
 const DARK_MODE_CSS = `
@@ -327,12 +593,7 @@ const DARK_MODE_CSS = `
     }
 
     /* Nút chuyển theme */
-    .theme-toggle-btn {
-        background: #b80f14; color: #fff; border: none; padding: 6px 14px;
-        border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 500;
-        display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s;
-    }
-    .theme-toggle-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+
     body.dark-mode .theme-toggle-btn { background: #f0c674; color: #1a202c; }
 
     /* Nền & chữ gốc */
@@ -367,7 +628,8 @@ const DARK_MODE_CSS = `
 
     /* ----- Cấu trúc layout ----- */
     body.dark-mode .main-content { background: #1a202c !important; }
-    body.dark-mode .sidebar { background: #232b38 !important; box-shadow: 2px 0 10px rgba(0,0,0,0.4) !important; }
+    body.dark-mode .sidebar { background: #232b38 !important; box-shadow: none !important; }
+    body.dark-mode .sidebar:hover { box-shadow: 4px 0 15px rgba(0,0,0,0.4) !important; }
     body.dark-mode .sidebar hr { border-top-color: #3a4556 !important; }
     body.dark-mode header { background: #232b38 !important; border-bottom-color: #3a4556 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important; }
     body.dark-mode .nav-icon-wrapper { background: #323e50 !important; border-color: #45526b !important; box-shadow: 0 1px 4px rgba(0,0,0,0.4) !important; }
@@ -401,15 +663,16 @@ const DARK_MODE_CSS = `
        - Hàng tiêu đề: nền SÁNG + chữ TỐI
        - Hàng dữ liệu: nền TỐI + chữ SÁNG */
     body.dark-mode table { background: transparent !important; }
+    body.dark-mode thead,
     body.dark-mode thead tr,
-    body.dark-mode thead th { background: #eef2f7 !important; color: #1a202c !important; border-color: #cbd5e0 !important; }
+    body.dark-mode thead th { background: #b80f14 !important; color: #ffffff !important; border-color: #a00d12 !important; }
     body.dark-mode tbody tr { background: transparent !important; border-color: #3a4556 !important; }
     body.dark-mode tbody tr td { color: #e2e8f0 !important; border-color: #3a4556 !important; }
     /* hover: phủ cả tr lẫn td (nhiều trang set nền hover sáng thẳng lên td -> làm mờ chữ) */
     body.dark-mode tbody tr:hover,
     body.dark-mode tbody tr:hover td { background-color: #323c4d !important; }
     body.dark-mode .pagination { background: #252d3a !important; border-color: #3a4556 !important; }
-    body.dark-mode .sortable:hover { background-color: #d6dee8 !important; }
+    body.dark-mode .sortable:hover { background-color: #a00d12 !important; }
 
     /* ----- Tiêu đề / nhãn / chữ trong nội dung (generic) ----- */
     body.dark-mode .main-content h1,
@@ -439,6 +702,15 @@ const DARK_MODE_CSS = `
     }
     body.dark-mode input::placeholder,
     body.dark-mode textarea::placeholder { color: #8a97a8 !important; }
+    /* Icon chọn ngày/giờ (calendar picker) -> đảo sang sáng để thấy rõ trên nền tối */
+    body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator,
+    body.dark-mode input[type="time"]::-webkit-calendar-picker-indicator,
+    body.dark-mode input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+    body.dark-mode input[type="month"]::-webkit-calendar-picker-indicator,
+    body.dark-mode input[type="week"]::-webkit-calendar-picker-indicator {
+        filter: invert(1) brightness(1.6) !important;
+        cursor: pointer;
+    }
 
     /* ----- Nút trung tính sáng -> tối (giữ nguyên nút có màu: xanh/lục/đỏ/cam) ----- */
     body.dark-mode .btn-cancel,
