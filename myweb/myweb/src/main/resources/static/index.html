@@ -76,12 +76,12 @@
 <body>
 
     <script type="module">
-        import { checkAuth, renderLayout, logout, getUsername } from "./js/layout.js?v=2";
+        import { checkAuth, renderLayout, logout, getUsername, getRole } from "./js/layout.js?v=3";
         import { dashboardAPI } from "./js/dashboard-api.js?v=2";
 
         window.handleLogout = logout;
         checkAuth();
-        renderLayout("Quản lý KTX");
+        renderLayout("Trang chủ KTX");
 
         const formatCurrency = (amount) => {
             if (!amount && amount !== 0) return '0 đ';
@@ -153,6 +153,37 @@
                     }
                 }
             });
+        }
+
+        function renderStudentDashboard() {
+            const contentDiv = document.getElementById("app-content");
+            if (!contentDiv) return;
+
+            contentDiv.innerHTML = `
+                <div style="max-width: 1000px; margin: 0 auto; text-align: center; padding-top: 50px;">
+                    <img src="/img/Home/logo-dhbk.png" alt="ĐHBK" style="width: 120px; margin-bottom: 24px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1));">
+                    <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 16px; color: #b80f14;">Chào mừng bạn đến với Hệ thống Quản lý KTX ĐHBK</h1>
+                    <p style="font-size: 18px; color: #64748b; margin-bottom: 40px; line-height: 1.6;">Tại đây bạn có thể theo dõi thông tin phòng ở, hóa đơn, phiếu thu, hợp đồng và gửi phản hồi lên ban quản lý KTX.</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; max-width: 800px; margin: 0 auto;">
+                        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='/student_pages/student/student_user.html'">
+                            <div style="font-size: 40px; margin-bottom: 12px;">👤</div>
+                            <h3 style="font-size: 18px; font-weight: 600; color: #1e293b;">Thông tin cá nhân</h3>
+                            <p style="font-size: 14px; color: #94a3b8; margin-top: 8px;">Xem thông tin phòng</p>
+                        </div>
+                        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='/admin_pages/phieuthu/phieuthu.html'">
+                            <div style="font-size: 40px; margin-bottom: 12px;">💰</div>
+                            <h3 style="font-size: 18px; font-weight: 600; color: #1e293b;">Phiếu thu</h3>
+                            <p style="font-size: 14px; color: #94a3b8; margin-top: 8px;">Xem phiếu thu tiền phòng/điện nước</p>
+                        </div>
+                        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='/student_pages/phanhoi/phanhoi_user.html'">
+                            <div style="font-size: 40px; margin-bottom: 12px;">📢</div>
+                            <h3 style="font-size: 18px; font-weight: 600; color: #1e293b;">Phản hồi</h3>
+                            <p style="font-size: 14px; color: #94a3b8; margin-top: 8px;">Gửi yêu cầu hỗ trợ</p>
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
         function renderDashboardContent(stats, monthly) {
@@ -253,6 +284,12 @@
         }
 
         async function loadDashboardStats() {
+            const role = getRole();
+            if (role === 'USER') {
+                renderStudentDashboard();
+                return;
+            }
+
             try {
                 const [stats, monthly] = await Promise.all([
                     dashboardAPI.getStats(),
