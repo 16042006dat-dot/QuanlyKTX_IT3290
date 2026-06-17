@@ -45,6 +45,27 @@
                 <button class="btn-primary" id="btnAdd">+ Ghi nhận</button>
             </div>
 
+            <div style="background:#fff; padding:16px 20px; border-radius:14px; margin-bottom:18px;">
+                <strong style="font-size:16px; color:#34495e; display:block; margin-bottom:10px;">🔍 Tra cứu Sinh viên & Gửi Nhắc nhở</strong>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="searchSvInput" placeholder="Nhập tên hoặc MSSV của sinh viên..." style="flex:1; padding:9px 12px; border:1px solid #ddd; border-radius:8px;">
+                    <button class="btn-primary" id="btnSearchSv">Tìm kiếm</button>
+                </div>
+                <div id="searchSvResult" style="margin-top:15px; font-size:14px; display:none;">
+                    <table class="rv-table" style="margin-top: 10px;">
+                        <thead>
+                            <tr>
+                                <th>MSSV</th>
+                                <th>Họ tên</th>
+                                <th>Phòng</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentSearchBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
             <table class="rv-table">
                 <thead>
                     <tr>

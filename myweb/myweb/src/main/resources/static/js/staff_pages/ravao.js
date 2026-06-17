@@ -16,6 +16,14 @@ async function init() {
         document.getElementById("btnAdd").onclick = () => openModal();
         document.getElementById("btnCancelModal").onclick = closeModal;
         document.getElementById("btnSave").onclick = save;
+
+        const btnSearch = document.getElementById("btnSearchSv");
+        if (btnSearch) {
+            btnSearch.onclick = searchStudent;
+            document.getElementById("searchSvInput").addEventListener("keypress", (e) => {
+                if (e.key === "Enter") searchStudent();
+            });
+        }
     }
 }
 
@@ -130,6 +138,80 @@ function escapeHtml(text) {
     if (text === null || text === undefined) return '';
     return String(text).replace(/[&<>"']/g, m =>
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m]);
+}
+
+async function searchStudent() {
+    const query = document.getElementById("searchSvInput").value.trim();
+    const resultDiv = document.getElementById("searchSvResult");
+    const tbody = document.getElementById("studentSearchBody");
+    
+    if (!query) {
+        resultDiv.style.display = "none";
+        return;
+    }
+    
+    try {
+        showLoading();
+        const [resName, resId] = await Promise.all([
+            api.getWithParams("/students/search", { searchName: query, size: 5 }),
+            api.getWithParams("/students/search", { searchStudentId: query, size: 5 })
+        ]);
+        
+        let all = [...(resName.content || []), ...(resId.content || [])];
+        const map = new Map();
+        all.forEach(s => map.set(s.studentId, s));
+        all = Array.from(map.values());
+        
+        if (all.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#95a5a6;">Không tìm thấy sinh viên nào khớp</td></tr>';
+        } else {
+            tbody.innerHTML = all.map(s => `
+                <tr>
+                    <td>${escapeHtml(s.studentId)}</td>
+                    <td>${escapeHtml(s.fullName)}</td>
+                    <td>${escapeHtml(s.roomName || 'Chưa có phòng')}</td>
+                    <td>
+                        <button class="btn-danger" style="background:#e67e22;" onclick="sendWarning('${s.studentId}', '${escapeHtml(s.fullName)}')">🚨 Gửi Nhắc nhở</button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+        resultDiv.style.display = "block";
+    } catch(err) {
+        showError("Lỗi tra cứu: " + err.message);
+    } finally {
+        hideLoading();
+    }
+}
+
+window.sendWarning = async function(studentId, fullName) {
+    const reason = prompt(`Nhập nội dung nhắc nhở/vi phạm khẩn cấp cho sinh viên ${fullName} (MSSV: ${studentId}):`);
+    if (!reason || !reason.trim()) return;
+    
+    try {
+        showLoading();
+        const title = `[Khẩn cấp] Nhắc nhở/Vi phạm - SV: ${fullName} (${studentId})`;
+        
+        const formData = new FormData();
+        formData.append("title", title);
+        formData.append("content", reason.trim());
+        
+        const response = await fetch("http://localhost:8080/api/notifications", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            },
+            body: formData
+        });
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+        showSuccess("Đã gửi thông báo nhắc nhở thành công!");
+    } catch(err) {
+        showError("Lỗi gửi nhắc nhở: " + err.message);
+    } finally {
+        hideLoading();
+    }
 }
 
 init();
