@@ -24,6 +24,11 @@
                     <label>🏷️ Phòng:</label>
                     <input type="text" id="searchRoom" placeholder="Tên hoặc mã phòng">
                 </div>
+                <div class="filter-group" style="align-self: flex-end; padding-bottom: 8px;">
+                    <label style="display:flex; align-items:center; gap:5px; font-weight:normal; cursor:pointer;">
+                        <input type="checkbox" id="searchMaintenanceDue" style="width:16px;height:16px;margin:0;"> ⚠️ Cảnh báo bảo trì
+                    </label>
+                </div>
                 <button id="btnSearch" class="search-btn">🔍 Tìm kiếm</button>
                 <button id="btnClearFilter" class="btn-clear">✖️ Xóa bộ lọc</button>
             </div>
@@ -37,11 +42,12 @@
                         <th> Tên </th>
                         <th> Tình trạng </th>
                         <th> Phòng </th>
+                        <th> Bảo trì tiếp theo </th>
                         <th> Hành động </th>
                     </tr>
                 </thead>
                 <tbody id="tb-list-body">
-                    <tr><td colspan="5" style="text-align:center; padding:20px">Đang tải...</td></tr>
+                    <tr><td colspan="6" style="text-align:center; padding:20px">Đang tải...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -60,6 +66,7 @@
             <form id="addForm" class="edit-form">
                 <div class="form-group"><label>Tên thiết bị</label><input id="addName" required></div>
                 <div class="form-group"><label>Ngày trang bị</label><input type="date" id="addDate"></div>
+                <div class="form-group"><label>Ngày bảo trì tiếp theo</label><input type="date" id="addNextMaintenanceDate"></div>
                 <div class="form-group"><label>Tình trạng</label>
                     <select id="addStatus" required>
                         <option value="">-- Chọn tình trạng --</option>

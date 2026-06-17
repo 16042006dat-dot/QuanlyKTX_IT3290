@@ -30,10 +30,16 @@ public class ThietBiController {
     public Page<ThietBiDTO> list(@RequestParam(defaultValue = "0") Integer page,
                                  @RequestParam(defaultValue = "10") Integer size,
                                  @RequestParam(defaultValue = "equipmentId") String sortBy,
-                                 @RequestParam(defaultValue = "asc") String sortDir) {
+                                 @RequestParam(defaultValue = "asc") String sortDir,
+                                 @RequestParam(defaultValue = "false") Boolean maintenanceDue) {
         Sort sort = Sort.by(sortDir.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
-        Page<ThietBi> p = thietBiRepository.findAll(pageable);
+        Page<ThietBi> p;
+        if (maintenanceDue) {
+            p = thietBiRepository.findByNextMaintenanceDateLessThanEqualOrNextMaintenanceDateIsNull(java.time.LocalDate.now().plusDays(7), pageable);
+        } else {
+            p = thietBiRepository.findAll(pageable);
+        }
         return p.map(this::toDTO);
     }
 
@@ -49,6 +55,7 @@ public class ThietBiController {
         tb.setEquipmentName(dto.getEquipmentName());
         tb.setProvidedDate(dto.getProvidedDate());
         tb.setStatus(dto.getStatus());
+        tb.setNextMaintenanceDate(dto.getNextMaintenanceDate());
         if (dto.getRoomId() != null) {
             Room r = roomRepository.findById(dto.getRoomId()).orElseThrow(() -> new AppException("ROOM_NOT_FOUND"));
             tb.setRoom(r);
@@ -64,6 +71,7 @@ public class ThietBiController {
         tb.setEquipmentName(dto.getEquipmentName());
         tb.setProvidedDate(dto.getProvidedDate());
         tb.setStatus(dto.getStatus());
+        tb.setNextMaintenanceDate(dto.getNextMaintenanceDate());
         if (dto.getRoomId() != null) tb.setRoom(roomRepository.findById(dto.getRoomId()).orElse(null));
         ThietBi saved = thietBiRepository.save(tb);
         return toDTO(saved);
@@ -95,6 +103,7 @@ public class ThietBiController {
         dto.setEquipmentName(tb.getEquipmentName());
         dto.setProvidedDate(tb.getProvidedDate());
         dto.setStatus(tb.getStatus());
+        dto.setNextMaintenanceDate(tb.getNextMaintenanceDate());
         if (tb.getRoom() != null) {
             dto.setRoomId(tb.getRoom().getRoomId());
             dto.setRoomName(tb.getRoom().getRoomName());

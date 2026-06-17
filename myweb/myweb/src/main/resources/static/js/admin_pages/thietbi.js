@@ -31,6 +31,8 @@ function initEvents() {
     document.getElementById('btnClearFilter').onclick = () => {
         document.getElementById('searchName').value = '';
         document.getElementById('searchRoom').value = '';
+        const checkMaintenance = document.getElementById('searchMaintenanceDue');
+        if (checkMaintenance) checkMaintenance.checked = false;
         currentPage = 0;
         load();
     };
@@ -46,8 +48,9 @@ async function load() {
         showLoading();
         const searchName = document.getElementById('searchName')?.value || '';
         const searchRoom = document.getElementById('searchRoom')?.value || '';
+        const searchMaintenanceDue = document.getElementById('searchMaintenanceDue')?.checked || false;
 
-        const params = { page: currentPage, size: pageSize };
+        const params = { page: currentPage, size: pageSize, maintenanceDue: searchMaintenanceDue };
 
         const res = await api.getWithParams('/thiet-bi', params);
         let list = res.content || [];
@@ -67,7 +70,7 @@ async function load() {
 
         tbody.innerHTML = '';
         if (!list.length) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">Không có dữ liệu</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center">Không có dữ liệu</td></tr>';
             return;
         }
 
@@ -78,6 +81,7 @@ async function load() {
                 <td style="padding:12px">${escapeHtml(item.equipmentName || '')}</td>
                 <td style="padding:12px">${escapeHtml(item.status || '')}</td>
                 <td style="padding:12px">${item.roomName ? escapeHtml(item.roomName) + ' (Mã ' + item.roomId + ')' : '<i>Chưa gán</i>'}</td>
+                <td style="padding:12px; color: ${item.nextMaintenanceDate && new Date(item.nextMaintenanceDate) <= new Date() ? '#e74c3c; font-weight:bold;' : 'inherit'};">${item.nextMaintenanceDate ? escapeHtml(item.nextMaintenanceDate.substring(0, 10)) : '<i>Chưa có</i>'}</td>
                 <td style="padding:12px; text-align:center">
                     ${admin ? `<button onclick="window.editTb(${item.equipmentId})" class="btn-edit">✏️</button>
                     <button onclick="window.deleteTb(${item.equipmentId})" class="btn-delete">🗑️</button>` : ''}
@@ -120,6 +124,7 @@ function openAddPanel(mode = 'add') {
         document.getElementById('addForm').reset();
         document.getElementById('addStatus').value = 'Hoạt động';
         document.getElementById('addDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('addNextMaintenanceDate').value = '';
         loadRoomOptions();
     }
     panel.style.display = 'block';
@@ -138,6 +143,7 @@ async function saveThietBi(e) {
         equipmentName: document.getElementById('addName').value,
         providedDate: document.getElementById('addDate').value || null,
         status: document.getElementById('addStatus').value || null,
+        nextMaintenanceDate: document.getElementById('addNextMaintenanceDate').value || null,
         roomId: null
     };
 
@@ -203,6 +209,7 @@ window.editTb = async function(id) {
 
         document.getElementById('addName').value = item.equipmentName || '';
         document.getElementById('addDate').value = item.providedDate ? item.providedDate.substring(0,10) : '';
+        document.getElementById('addNextMaintenanceDate').value = item.nextMaintenanceDate ? item.nextMaintenanceDate.substring(0,10) : '';
         document.getElementById('addStatus').value = item.status || 'Hoạt động';
 
         await loadRoomOptions(item.roomId || null);

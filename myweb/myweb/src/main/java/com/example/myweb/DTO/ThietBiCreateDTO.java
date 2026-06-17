@@ -9,4 +9,5 @@ public class ThietBiCreateDTO {
     private LocalDate providedDate;
     private String status;
     private Integer roomId;
+    private LocalDate nextMaintenanceDate;
 }

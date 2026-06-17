@@ -27,6 +27,9 @@ public class ThietBi {
     @Column(name = "status")
     private String status;
 
+    @Column(name = "next_maintenance_date")
+    private LocalDate nextMaintenanceDate;
+
     @ManyToOne
     @JoinColumn(name = "room_id")
     private Room room;

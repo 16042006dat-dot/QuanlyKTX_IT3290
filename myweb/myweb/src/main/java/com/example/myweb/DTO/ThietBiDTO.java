@@ -11,4 +11,5 @@ public class ThietBiDTO {
     private String status;
     private Integer roomId;
     private String roomName;
+    private LocalDate nextMaintenanceDate;
 }
