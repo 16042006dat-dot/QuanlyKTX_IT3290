@@ -7,7 +7,7 @@ export function showLoading() {
     if (!loading) {
         loading = document.createElement("div");
         loading.id = "loading";
-        loading.innerHTML = "Loading...";
+        loading.innerHTML = "Đang tải...";
         loading.style = `
             position: fixed;
             top:0;left:0;right:0;bottom:0;

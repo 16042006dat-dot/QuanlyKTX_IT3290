@@ -1,3 +1,5 @@
+import { showError } from "./ui.js";
+
 const API_BASE = "http://localhost:8080";
 
 export const api = {
@@ -27,15 +29,34 @@ export const api = {
         try {
             const res = await fetch(API_BASE + url, { ...options, headers });
 
-            if (res.status === 401 || res.status === 403) {
-                alert("Phiên đăng nhập hết hạn hoặc bạn không có quyền! Vui lòng đăng nhập lại.");
+            // 401: hết phiên / token không hợp lệ -> bắt đăng nhập lại
+            if (res.status === 401) {
+                showError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
                 this.logout();
                 return;
             }
+            // 403 (không đủ quyền) rơi xuống nhánh dưới để hiện đúng thông báo
+            // tiếng Việt backend gửi về (vd "Bạn không có quyền..."), KHÔNG đăng xuất.
 
             if (!res.ok) {
-                const errorMsg = await res.text();
-                throw new Error(errorMsg || "Lỗi kết nối server");
+                // Backend trả lỗi dạng JSON { status, message, errors? }.
+                // Bóc đúng trường message để form hiển thị câu thông báo, không lộ JSON thô.
+                const raw = await res.text();
+                let errorMsg = raw || "Lỗi kết nối server";
+                try {
+                    const data = JSON.parse(raw);
+                    if (data && (data.message || data.error)) {
+                        errorMsg = data.message || data.error;
+                        // Gộp thêm lỗi validation theo từng field (nếu có)
+                        if (data.errors && typeof data.errors === "object") {
+                            const details = Object.values(data.errors).filter(Boolean).join(", ");
+                            if (details) errorMsg += ": " + details;
+                        }
+                    }
+                } catch (_) {
+                    // body không phải JSON -> giữ nguyên text thô
+                }
+                throw new Error(errorMsg);
             }
 
             const contentType = res.headers.get("content-type");

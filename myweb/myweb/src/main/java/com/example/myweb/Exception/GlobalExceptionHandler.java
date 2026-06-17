@@ -20,6 +20,8 @@ import java.util.stream.Collectors;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     // Bắt lỗi validation từ @Valid (Bean Validation)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -94,10 +96,13 @@ public class GlobalExceptionHandler {
     // Bắt tất cả các exception còn lại
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ResponseEntity<Map<String, String>> handleGenericException(Exception ex) {
-        Map<String, String> response = new HashMap<>();
-        response.put("status", "500");
-        response.put("message", "Lỗi hệ thống: " + ex.getMessage());
+    public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {
+        // Ghi log chi tiết phía server để lập trình viên debug,
+        // nhưng KHÔNG trả message kỹ thuật (tiếng Anh) cho người dùng.
+        logger.error("Lỗi hệ thống không xác định", ex);
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
+        response.put("message", "Đã xảy ra lỗi, vui lòng thử lại sau hoặc liên hệ quản trị viên.");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 }
