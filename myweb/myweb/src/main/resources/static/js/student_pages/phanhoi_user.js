@@ -25,26 +25,34 @@ async function init() {
 let currentChatFeedbackId = null;
 
 function initChatEvents() {
-    document.getElementById("closeChatBtn").onclick = () => {
-        document.getElementById("chatModal").style.display = "none";
-        currentChatFeedbackId = null;
-    };
-    document.getElementById("sendChatBtn").onclick = async () => {
-        const input = document.getElementById("chatInput");
-        const text = input.value.trim();
-        if (!text || !currentChatFeedbackId) return;
-        
-        try {
-            document.getElementById("sendChatBtn").disabled = true;
-            await api.post(`/phan-hoi/${currentChatFeedbackId}/comments`, { content: text });
-            input.value = "";
-            await loadChat(currentChatFeedbackId);
-        } catch(e) {
-            showError(e.message);
-        } finally {
-            document.getElementById("sendChatBtn").disabled = false;
-        }
-    };
+    const closeBtn = document.getElementById("closeChatBtn");
+    const sendBtn = document.getElementById("sendChatBtn");
+
+    if (closeBtn) {
+        closeBtn.onclick = () => {
+            document.getElementById("chatModal").style.display = "none";
+            currentChatFeedbackId = null;
+        };
+    }
+
+    if (sendBtn) {
+        sendBtn.onclick = async () => {
+            const input = document.getElementById("chatInput");
+            const text = input ? input.value.trim() : "";
+            if (!text || !currentChatFeedbackId) return;
+            
+            try {
+                sendBtn.disabled = true;
+                await api.post(`/phan-hoi/${currentChatFeedbackId}/comments`, { content: text });
+                if (input) input.value = "";
+                await loadChat(currentChatFeedbackId);
+            } catch(e) {
+                showError(e.message);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        };
+    }
 }
 
 window.openChat = async function(feedbackId) {

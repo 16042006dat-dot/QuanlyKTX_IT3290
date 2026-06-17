@@ -16,7 +16,7 @@ async function init() {
     const cachedHTML = template.innerHTML;
 
     checkAuth();
-    renderLayout("Phản hồi phụ trách");
+    renderLayout(getRole() === "ADMIN" ? "Quản lý Phản hồi" : "Phản hồi phụ trách");
 
     const container = document.getElementById("app-content");
     if (container) {
@@ -27,26 +27,34 @@ async function init() {
 }
 
 function initChatEvents() {
-    document.getElementById("closeChatBtn").onclick = () => {
-        document.getElementById("chatModal").style.display = "none";
-        currentChatFeedbackId = null;
-    };
-    document.getElementById("sendChatBtn").onclick = async () => {
-        const input = document.getElementById("chatInput");
-        const text = input.value.trim();
-        if (!text || !currentChatFeedbackId) return;
-        
-        try {
-            document.getElementById("sendChatBtn").disabled = true;
-            await api.post(`/phan-hoi/${currentChatFeedbackId}/comments`, { content: text });
-            input.value = "";
-            await loadChat(currentChatFeedbackId);
-        } catch(e) {
-            showError(e.message);
-        } finally {
-            document.getElementById("sendChatBtn").disabled = false;
-        }
-    };
+    const closeBtn = document.getElementById("closeChatBtn");
+    const sendBtn = document.getElementById("sendChatBtn");
+
+    if (closeBtn) {
+        closeBtn.onclick = () => {
+            document.getElementById("chatModal").style.display = "none";
+            currentChatFeedbackId = null;
+        };
+    }
+
+    if (sendBtn) {
+        sendBtn.onclick = async () => {
+            const input = document.getElementById("chatInput");
+            const text = input ? input.value.trim() : "";
+            if (!text || !currentChatFeedbackId) return;
+            
+            try {
+                sendBtn.disabled = true;
+                await api.post(`/phan-hoi/${currentChatFeedbackId}/comments`, { content: text });
+                if (input) input.value = "";
+                await loadChat(currentChatFeedbackId);
+            } catch(e) {
+                showError(e.message);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        };
+    }
 }
 
 async function openChat(feedbackId) {
@@ -87,10 +95,12 @@ async function loadData() {
         feedbacks = await api.get("/phan-hoi/assigned") || [];
         const catEl = document.getElementById("myCategory");
         if (catEl) {
-            if (getRole() === "QUANLY") {
+            if (getRole() === "ADMIN" || getRole() === "CSKH") {
+                catEl.textContent = "Toàn hệ thống";
+            } else if (getRole() === "QUANLY") {
                 catEl.textContent = "Tất cả (tòa quản lý)";
             } else {
-                catEl.textContent = "Được CSKH giao";
+                catEl.textContent = "Được giao xử lý";
             }
         }
         render();
@@ -105,7 +115,7 @@ function render() {
     const tbody = document.getElementById("phanhoiTableBody");
     if (!tbody) return;
 
-    const canAssign = getRole() === "QUANLY" || getRole() === "CSKH";
+    const canAssign = getRole() === "ADMIN" || getRole() === "QUANLY" || getRole() === "CSKH";
     const assignColHead = document.querySelector(".assign-col");
     if (assignColHead) {
         assignColHead.style.display = canAssign ? "table-cell" : "none";

@@ -190,15 +190,15 @@
             const contentDiv = document.getElementById("app-content");
             if (!contentDiv) return;
 
-            const labels = monthly.map(m => \`Thg \${m.month}\`);
+            const labels = monthly.map(m => `Thg ${m.month}`);
             const revenueData = monthly.map(m => m.revenue);
 
-            contentDiv.innerHTML = \`
+            contentDiv.innerHTML = `
                 <div style="max-width: 1400px; margin: 0 auto;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                         <h1 style="font-size: 24px; font-weight: 600; color: #1a1a2e;">📊 Dashboard Tài Chính</h1>
                         <span style="background: white; padding: 8px 16px; border-radius: 20px; font-size: 14px;">
-                            📅 \${new Date().toLocaleDateString('vi-VN')}
+                            📅 ${new Date().toLocaleDateString('vi-VN')}
                         </span>
                     </div>
 
@@ -208,7 +208,7 @@
                                 <span class="stat-label" style="color: #e2e8f0;">💰 Tổng doanh thu</span>
                                 <span>💵</span>
                             </div>
-                            <div class="stat-number" style="color: white;">\${formatCurrency(stats.totalRevenue)}</div>
+                            <div class="stat-number" style="color: white;">${formatCurrency(stats.totalRevenue)}</div>
                             <div class="trend-up" style="color: #d1fae5;">Tổng tiền đã thu</div>
                         </div>
                         <div class="stat-card">
@@ -216,15 +216,15 @@
                                 <span class="stat-label">🧾 Hóa đơn chưa thanh toán</span>
                                 <span>⚠️</span>
                             </div>
-                            <div class="stat-number" style="color: #ef4444;">\${stats.pendingBills}</div>
-                            <div class="trend-up" style="color: #ef4444;">Tổng: \${stats.totalBills} hóa đơn</div>
+                            <div class="stat-number" style="color: #ef4444;">${stats.pendingBills}</div>
+                            <div class="trend-up" style="color: #ef4444;">Tổng: ${stats.totalBills} hóa đơn</div>
                         </div>
                         <div class="stat-card">
                             <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
                                 <span class="stat-label">📋 Hợp đồng hiệu lực</span>
                                 <span>📝</span>
                             </div>
-                            <div class="stat-number">\${stats.activeContracts}</div>
+                            <div class="stat-number">${stats.activeContracts}</div>
                             <div class="trend-up">Sinh viên đang lưu trú</div>
                         </div>
                     </div>
@@ -239,7 +239,7 @@
                         </div>
                     </div>
                 </div>
-            \`;
+            `;
 
             setTimeout(() => renderLineChart(labels, revenueData), 100);
         }
@@ -341,13 +341,44 @@
             setTimeout(() => renderLineChart(labels, revenueData), 100);
         }
 
+        function renderStaffDashboard() {
+            const contentDiv = document.getElementById("app-content");
+            if (!contentDiv) return;
+
+            contentDiv.innerHTML = `
+                <div style="max-width: 1000px; margin: 0 auto; text-align: center; padding-top: 50px;">
+                    <img src="/img/Home/logo-dhbk.png" alt="ĐHBK" style="width: 120px; margin-bottom: 24px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1));">
+                    <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 16px; color: #b80f14;">Chào mừng bạn đến với Hệ thống Quản lý KTX ĐHBK</h1>
+                    <p style="font-size: 18px; color: #64748b; margin-bottom: 40px; line-height: 1.6;">Xin chào nhân viên! Chúc bạn một ngày làm việc hiệu quả. Tại đây bạn có thể xem các công việc được giao.</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; max-width: 400px; margin: 0 auto;">
+                        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='/staff_pages/phanhoi/phanhoi_staff.html'">
+                            <div style="font-size: 40px; margin-bottom: 12px;">📢</div>
+                            <h3 style="font-size: 18px; font-weight: 600; color: #1e293b;">Phản hồi cần xử lý</h3>
+                            <p style="font-size: 14px; color: #94a3b8; margin-top: 8px;">Xem công việc và cập nhật trạng thái phản hồi</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
         async function loadDashboardStats() {
             const role = getRole();
+            
+            // Student
             if (role === 'USER') {
                 renderStudentDashboard();
                 return;
             }
 
+            // Staff without financial access
+            const staffRoles = ['BAOVE', 'VESINH', 'BAODUONG', 'CSKH'];
+            if (staffRoles.includes(role)) {
+                renderStaffDashboard();
+                return;
+            }
+
+            // Management with financial access (ADMIN, QUANLY, THUNGAN)
             try {
                 const [stats, monthly] = await Promise.all([
                     dashboardAPI.getStats(),

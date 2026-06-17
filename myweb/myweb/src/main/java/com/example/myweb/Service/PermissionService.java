@@ -21,8 +21,16 @@ public class PermissionService {
         return auth != null ? auth.getName() : null;
     }
 
+    private boolean isAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
     /** Ném AppException nếu user hiện tại không có quyền permName */
     public void require(String permName) {
+        if (isAdmin()) return;
+        
         String userId = currentUserId();
         if (userId == null) throw new AppException("Chưa xác thực");
         try {
@@ -42,6 +50,8 @@ public class PermissionService {
 
     /** Trả về true nếu có quyền, false nếu không */
     public boolean has(String permName) {
+        if (isAdmin()) return true;
+        
         String userId = currentUserId();
         if (userId == null) return false;
         try {
