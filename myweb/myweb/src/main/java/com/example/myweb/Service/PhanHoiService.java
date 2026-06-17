@@ -195,10 +195,23 @@ public class PhanHoiService {
 
         Map<String, Object> result = new HashMap<>();
 
+        // Lấy tất cả nhân viên có vai trò xử lý phản hồi
+        List<NhanVien> allFeedbackStaff = nhanVienRepository.findAll().stream()
+                .filter(nv -> FEEDBACK_ROLES.contains(NhanVienService.positionToRole(nv.getPosition())))
+                .collect(Collectors.toList());
+
         if (building == null) {
-            result.put("cskhHandles", true);
-            result.put("buildingName", null);
-            result.put("eligibleStaff", List.of());
+            // SV chưa ở tòa: nếu là Admin thì vẫn hiện toàn bộ nhân viên
+            if (isAdmin()) {
+                result.put("cskhHandles", false);
+                result.put("buildingName", "Không xác định (SV chưa có phòng)");
+                result.put("eligibleStaff", allFeedbackStaff.stream()
+                        .map(this::toStaffSummaryDTO).collect(Collectors.toList()));
+            } else {
+                result.put("cskhHandles", true);
+                result.put("buildingName", null);
+                result.put("eligibleStaff", List.of());
+            }
             return result;
         }
 
@@ -206,10 +219,15 @@ public class PhanHoiService {
         result.put("cskhHandles", false);
         result.put("buildingName", building.getBuildingName());
 
-        List<NhanVienSummaryDTO> eligible = nhanVienRepository.findAll().stream()
-                // chỉ các vai trò xử lý phản hồi
-                .filter(nv -> FEEDBACK_ROLES.contains(NhanVienService.positionToRole(nv.getPosition())))
-                // chỉ nhân viên thuộc đúng tòa này (được gán hoặc quản lý tòa)
+        // Admin: hiện TẤT CẢ nhân viên xử lý phản hồi, không giới hạn tòa
+        if (isAdmin()) {
+            result.put("eligibleStaff", allFeedbackStaff.stream()
+                    .map(this::toStaffSummaryDTO).collect(Collectors.toList()));
+            return result;
+        }
+
+        // CSKH/QUANLY: lọc theo tòa
+        List<NhanVienSummaryDTO> eligible = allFeedbackStaff.stream()
                 .filter(nv -> {
                     boolean assignedHere = nv.getAssignedBuilding() != null
                             && buildingId.equals(nv.getAssignedBuilding().getBuildingId());
@@ -219,6 +237,13 @@ public class PhanHoiService {
                 })
                 .map(this::toStaffSummaryDTO)
                 .collect(Collectors.toList());
+
+        // Nếu không có nhân viên nào gán cho tòa → hiện toàn bộ nhân viên
+        if (eligible.isEmpty()) {
+            eligible = allFeedbackStaff.stream()
+                    .map(this::toStaffSummaryDTO).collect(Collectors.toList());
+            result.put("buildingName", building.getBuildingName() + " (hiện tất cả NV)");
+        }
 
         result.put("eligibleStaff", eligible);
         return result;
