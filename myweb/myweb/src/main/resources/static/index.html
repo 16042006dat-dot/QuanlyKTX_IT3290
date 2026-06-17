@@ -37,6 +37,8 @@
         .revenue-stats {
             display: flex;
             justify-content: center;
+            flex-wrap: wrap;
+            gap: 48px;
             margin-top: 20px;
             padding-top: 16px;
             border-top: 1px solid #eef2ff;
@@ -54,6 +56,26 @@
             font-weight: 700;
             color: #10b981;
         }
+        /* Dropdown chọn khoảng thời gian doanh thu */
+        .range-select {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            transition: border-color .2s, background .2s;
+        }
+        .range-select:hover { border-color: #10b981; }
+        body.dark-mode .range-select {
+            background: #2d3748;
+            border-color: #4a5568;
+            color: #e2e8f0;
+        }
+        body.dark-mode .range-select:hover { border-color: #10b981; }
         .chart-container {
             position: relative;
             height: 300px;
@@ -83,14 +105,53 @@
         checkAuth();
         renderLayout("Trang chủ KTX");
 
+        // Định dạng tiền tệ chuẩn VND: "1.234.567 ₫"
         const formatCurrency = (amount) => {
-            if (!amount && amount !== 0) return '0 đ';
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+            const n = Number(amount);
+            if (!Number.isFinite(n)) return '0 ₫';
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(n);
+        };
+
+        // Định dạng rút gọn cho trục biểu đồ: 1,2 tỷ · 500 tr · 800 ng · 0 ₫
+        const formatCurrencyShort = (amount) => {
+            const n = Number(amount) || 0;
+            if (Math.abs(n) >= 1e9) return (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' tỷ';
+            if (Math.abs(n) >= 1e6) return (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' tr';
+            if (Math.abs(n) >= 1e3) return (n / 1e3).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + ' ng';
+            return n.toLocaleString('vi-VN') + ' ₫';
         };
 
         let revenueChart = null;
+        let lastChartLabels = [], lastChartData = [];
+
+        // Vẽ lại biểu đồ với màu mới khi đổi light/dark mode
+        window.addEventListener('themechange', () => {
+            if (lastChartLabels.length) renderLineChart(lastChartLabels, lastChartData);
+        });
+
+        // Nhãn trục: "Thg 6" nếu trong 1 năm, "6/25" nếu trải nhiều năm hoặc > 12 tháng
+        function formatMonthLabels(data) {
+            const multiYear = new Set(data.map(m => m.year)).size > 1 || data.length > 12;
+            return data.map(m => multiYear ? `${m.month}/${String(m.year).slice(-2)}` : `Thg ${m.month}`);
+        }
+
+        // Tải lại doanh thu theo chế độ (3 / 6 tháng / toàn bộ) và cập nhật biểu đồ + tổng
+        async function updateRevenue(months) {
+            const data = await dashboardAPI.getMonthlyRevenue(months) || [];
+            const vals = data.map(m => Number(m.revenue) || 0);
+            renderLineChart(formatMonthLabels(data), vals);
+            const sum = vals.reduce((a, b) => a + b, 0);
+            const valEl = document.getElementById('periodRevenueValue');
+            const lblEl = document.getElementById('periodRevenueLabel');
+            if (valEl) valEl.textContent = formatCurrency(sum);
+            if (lblEl) lblEl.textContent = months <= 0
+                ? '💰 Tổng doanh thu (toàn bộ)'
+                : `💰 Tổng doanh thu (${months} tháng gần nhất)`;
+        }
 
         function renderLineChart(labels, revenueData) {
+            lastChartLabels = labels;
+            lastChartData = revenueData;
             const ctx = document.getElementById('revenueChartCanvas')?.getContext('2d');
             if (!ctx) return;
 
@@ -145,9 +206,10 @@
                             ticks: {
                                 color: axisColor,
                                 callback: function(value) {
-                                    return formatCurrency(value);
+                                    return formatCurrencyShort(value);
                                 }
                             },
+                            beginAtZero: true,
                             grid: { color: gridColor }
                         }
                     }
@@ -190,8 +252,10 @@
             const contentDiv = document.getElementById("app-content");
             if (!contentDiv) return;
 
-            const labels = monthly.map(m => `Thg ${m.month}`);
-            const revenueData = monthly.map(m => m.revenue);
+            const labels = formatMonthLabels(monthly);
+            const revenueData = monthly.map(m => Number(m.revenue) || 0);
+            // Tổng doanh thu của đúng các tháng đang hiển thị trên biểu đồ (mặc định 6 tháng)
+            const periodRevenue = revenueData.reduce((sum, v) => sum + v, 0);
 
             contentDiv.innerHTML = `
                 <div style="max-width: 1400px; margin: 0 auto;">
@@ -240,15 +304,19 @@
                     <div style="background: white; border-radius: 24px; padding: 24px; margin-bottom: 28px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
                             <h3 style="font-size: 18px; font-weight: 600;">📈 Doanh thu theo tháng</h3>
-                            <span style="background: #f1f5f9; padding: 6px 14px; border-radius: 20px; font-size: 13px;">6 tháng gần nhất</span>
+                            <select id="revenueRangeSelect" class="range-select">
+                                <option value="3">3 tháng gần nhất</option>
+                                <option value="6" selected>6 tháng gần nhất</option>
+                                <option value="0">Toàn bộ</option>
+                            </select>
                         </div>
                         <div class="chart-container">
                             <canvas id="revenueChartCanvas"></canvas>
                         </div>
                         <div class="revenue-stats">
                             <div class="revenue-stat-item">
-                                <div class="revenue-stat-label">💰 Tổng doanh thu (toàn bộ)</div>
-                                <div class="revenue-stat-value">${formatCurrency(stats.totalRevenue)}</div>
+                                <div class="revenue-stat-label" id="periodRevenueLabel">💰 Tổng doanh thu (6 tháng gần nhất)</div>
+                                <div class="revenue-stat-value" id="periodRevenueValue">${formatCurrency(periodRevenue)}</div>
                             </div>
                         </div>
                     </div>
@@ -280,7 +348,11 @@
                 </div>
             `;
 
-            setTimeout(() => renderLineChart(labels, revenueData), 100);
+            setTimeout(() => {
+                renderLineChart(labels, revenueData);
+                const sel = document.getElementById('revenueRangeSelect');
+                if (sel) sel.addEventListener('change', (e) => updateRevenue(Number(e.target.value)));
+            }, 100);
         }
 
         async function loadDashboardStats() {

@@ -64,15 +64,30 @@ public class DashboardService {
 
     @Transactional(readOnly = true)
     public List<MonthlyRevenueDTO> getMonthlyRevenue(int months) {
-        if (months <= 0 || months > 24) months = 6;
-
         List<PhieuThu> paidReceipts = phieuThuRepo.findAll().stream()
                 .filter(p -> "PAID".equals(p.getStatus()) && p.getPaymentDate() != null)
                 .toList();
 
         YearMonth now = YearMonth.now();
+
+        // Xac dinh so thang hien thi:
+        //  - months <= 0 => "toan bo": tu thang co thanh toan som nhat den hien tai
+        //  - nguoc lai    => dung so thang yeu cau (gioi han 24)
+        int span;
+        if (months <= 0) {
+            YearMonth earliest = paidReceipts.stream()
+                    .map(p -> YearMonth.from(p.getPaymentDate()))
+                    .min(java.util.Comparator.naturalOrder())
+                    .orElse(now);
+            span = (int) java.time.temporal.ChronoUnit.MONTHS.between(earliest, now) + 1;
+            if (span < 1) span = 1;
+            if (span > 60) span = 60; // gioi han an toan
+        } else {
+            span = Math.min(months, 24);
+        }
+
         List<MonthlyRevenueDTO> result = new ArrayList<>();
-        for (int i = months - 1; i >= 0; i--) {
+        for (int i = span - 1; i >= 0; i--) {
             YearMonth ym = now.minusMonths(i);
             final int year = ym.getYear();
             final int month = ym.getMonthValue();
