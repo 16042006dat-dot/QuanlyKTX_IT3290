@@ -94,7 +94,7 @@ export const renderLayout = (title) => {
             </div>
 
             <div class="main-content" style="margin-left: 90px; flex: 1; background: #f4f7fc; display: flex; flex-direction: column; width: calc(100% - 90px);">
-                <header style="position: relative; z-index: 9999; padding: 15px 40px; background: #b80f14; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; border-bottom: none;">
+                <header style="position: sticky; top: 0; z-index: 999; padding: 15px 40px; background: #b80f14; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; border-bottom: none; margin-left: -2px;">
                     <div style="display: flex; align-items: center; gap: 16px;">
                         <h3 style="margin:0; color: white;">${title}</h3>
                         <button onclick="window.toggleDarkMode()" id="theme-toggle-btn" class="theme-toggle-btn" type="button">🌙 Light Mode</button>
@@ -178,11 +178,10 @@ export const renderLayout = (title) => {
                 background: #b80f14;
                 padding: 20px 10px;
                 flex-shrink: 0;
-                box-shadow: 2px 0 10px rgba(0,0,0,0.1);
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                transition: width 0.3s ease;
+                transition: all 0.3s ease;
                 overflow-x: hidden;
                 overflow-y: hidden;
                 z-index: 1000;
@@ -191,6 +190,7 @@ export const renderLayout = (title) => {
                 width: 260px;
                 align-items: flex-start;
                 padding: 20px 20px;
+                box-shadow: 4px 0 15px rgba(0,0,0,0.15);
             }
             .sidebar:hover .sidebar-hr {
                 width: 220px !important;
@@ -628,7 +628,8 @@ const DARK_MODE_CSS = `
 
     /* ----- Cấu trúc layout ----- */
     body.dark-mode .main-content { background: #1a202c !important; }
-    body.dark-mode .sidebar { background: #232b38 !important; box-shadow: 2px 0 10px rgba(0,0,0,0.4) !important; }
+    body.dark-mode .sidebar { background: #232b38 !important; box-shadow: none !important; }
+    body.dark-mode .sidebar:hover { box-shadow: 4px 0 15px rgba(0,0,0,0.4) !important; }
     body.dark-mode .sidebar hr { border-top-color: #3a4556 !important; }
     body.dark-mode header { background: #232b38 !important; border-bottom-color: #3a4556 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important; }
     body.dark-mode .nav-icon-wrapper { background: #323e50 !important; border-color: #45526b !important; box-shadow: 0 1px 4px rgba(0,0,0,0.4) !important; }
