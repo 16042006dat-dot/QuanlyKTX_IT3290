@@ -217,13 +217,13 @@ public class StudentService {
 
         // Nhân thân - Bố
         student.setFatherName(updateDTO.getFatherName());
-        student.setFatherBirthYear(updateDTO.getFatherBirthYear());
+        student.setFatherDate(updateDTO.getFatherDate());
         student.setFatherPhone(updateDTO.getFatherPhone());
         student.setFatherAddress(updateDTO.getFatherAddress());
 
         // Nhân thân - Mẹ
         student.setMotherName(updateDTO.getMotherName());
-        student.setMotherBirthYear(updateDTO.getMotherBirthYear());
+        student.setMotherDate(updateDTO.getMotherDate());
         student.setMotherPhone(updateDTO.getMotherPhone());
         student.setMotherAddress(updateDTO.getMotherAddress());
 

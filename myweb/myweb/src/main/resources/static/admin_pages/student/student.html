@@ -82,9 +82,9 @@
                 <div class="form-group"><label>Khóa</label><input type="text" id="addCourse" placeholder="K70"></div>
                 <div class="form-group"><label>Tên ngành trúng tuyển</label><input type="text" id="addMajor"></div>
                 <div class="form-group"><label>Mã ngành trúng tuyển</label><input type="text" id="addMajorCode"></div>
-                <div class="form-group"><label>Tỉnh/Thành phố</label><input type="text" id="addProvince"></div>
-                <div class="form-group"><label>Quận/Huyện</label><input type="text" id="addDistrict"></div>
-                <div class="form-group"><label>Xã/Phường/Thị trấn</label><input type="text" id="addWard"></div>
+                <div class="form-group"><label>Tỉnh/Thành phố</label><select id="addProvince"></select></div>
+                <div class="form-group"><label>Phường/Thị trấn</label><select id="addDistrict"></select></div>
+                <div class="form-group"><label>Số nhà/Thôn/Xóm/TDP</label><input type="text" id="addWard" placeholder="Số nhà, thôn/xóm/TDP..."></div>
                 <div class="form-group"><label>Thông tin liên lạc</label><input type="text" id="addContactInfo"></div>
                 <div class="form-group"><label>Địa chỉ thường trú</label><textarea id="addAddress" rows="2"></textarea></div>
 
@@ -93,7 +93,7 @@
                         <div class="form-person-title">Thông tin bố</div>
                         <div class="form-person-grid">
                             <div class="form-group"><label>Họ tên</label><input type="text" id="addFatherName"></div>
-                            <div class="form-group"><label>Năm sinh</label><input type="number" id="addFatherBirthYear" min="1900" max="2100"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" id="addFatherDate"></div>
                             <div class="form-group"><label>Điện thoại</label><input type="tel" id="addFatherPhone"></div>
                             <div class="form-group"><label>Địa chỉ</label><input type="text" id="addFatherAddress"></div>
                         </div>
@@ -102,7 +102,7 @@
                         <div class="form-person-title">Thông tin mẹ</div>
                         <div class="form-person-grid">
                             <div class="form-group"><label>Họ tên</label><input type="text" id="addMotherName"></div>
-                            <div class="form-group"><label>Năm sinh</label><input type="number" id="addMotherBirthYear" min="1900" max="2100"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" id="addMotherDate"></div>
                             <div class="form-group"><label>Điện thoại</label><input type="tel" id="addMotherPhone"></div>
                             <div class="form-group"><label>Địa chỉ</label><input type="text" id="addMotherAddress"></div>
                         </div>
@@ -189,8 +189,8 @@
                 <h4 class="sv-section-title">🏠 Hộ khẩu &amp; Liên hệ</h4>
                 <div class="sv-grid">
                     <div class="sv-item"><span class="sv-label">Tỉnh/Thành phố</span><span class="sv-value view-province"></span></div>
-                    <div class="sv-item"><span class="sv-label">Quận/Huyện</span><span class="sv-value view-district"></span></div>
-                    <div class="sv-item"><span class="sv-label">Xã/Phường/Thị trấn</span><span class="sv-value view-ward"></span></div>
+                    <div class="sv-item"><span class="sv-label">Phường/Thị trấn</span><span class="sv-value view-district"></span></div>
+                    <div class="sv-item sv-item-wide"><span class="sv-label">Số nhà/Thôn/Xóm/TDP</span><span class="sv-value view-ward"></span></div>
                     <div class="sv-item"><span class="sv-label">Thông tin liên lạc</span><span class="sv-value view-contactinfo"></span></div>
                     <div class="sv-item sv-item-wide"><span class="sv-label">Địa chỉ thường trú</span><span class="sv-value view-address"></span></div>
                 </div>
@@ -202,14 +202,14 @@
                     <div class="sv-person">
                         <div class="sv-person-title">👨 Bố</div>
                         <div class="sv-item"><span class="sv-label">Họ tên</span><span class="sv-value view-fathername"></span></div>
-                        <div class="sv-item"><span class="sv-label">Năm sinh</span><span class="sv-value view-fatherbirthyear"></span></div>
+                        <div class="sv-item"><span class="sv-label">Ngày sinh</span><span class="sv-value view-fatherdate"></span></div>
                         <div class="sv-item"><span class="sv-label">Điện thoại</span><span class="sv-value view-fatherphone"></span></div>
                         <div class="sv-item"><span class="sv-label">Địa chỉ</span><span class="sv-value view-fatheraddress"></span></div>
                     </div>
                     <div class="sv-person">
                         <div class="sv-person-title">👩 Mẹ</div>
                         <div class="sv-item"><span class="sv-label">Họ tên</span><span class="sv-value view-mothername"></span></div>
-                        <div class="sv-item"><span class="sv-label">Năm sinh</span><span class="sv-value view-motherbirthyear"></span></div>
+                        <div class="sv-item"><span class="sv-label">Ngày sinh</span><span class="sv-value view-motherdate"></span></div>
                         <div class="sv-item"><span class="sv-label">Điện thoại</span><span class="sv-value view-motherphone"></span></div>
                         <div class="sv-item"><span class="sv-label">Địa chỉ</span><span class="sv-value view-motheraddress"></span></div>
                     </div>
@@ -242,9 +242,9 @@
                 <div class="form-group"><label>Khóa</label><input type="text" class="edit-course" placeholder="K70"></div>
                 <div class="form-group"><label>Tên ngành trúng tuyển</label><input type="text" class="edit-major"></div>
                 <div class="form-group"><label>Mã ngành trúng tuyển</label><input type="text" class="edit-majorcode"></div>
-                <div class="form-group"><label>Tỉnh/Thành phố</label><input type="text" class="edit-province"></div>
-                <div class="form-group"><label>Quận/Huyện</label><input type="text" class="edit-district"></div>
-                <div class="form-group"><label>Xã/Phường/Thị trấn</label><input type="text" class="edit-ward"></div>
+                <div class="form-group"><label>Tỉnh/Thành phố</label><select class="edit-province"></select></div>
+                <div class="form-group"><label>Phường/Thị trấn</label><select class="edit-district"></select></div>
+                <div class="form-group"><label>Số nhà/Thôn/Xóm/TDP</label><input type="text" class="edit-ward" placeholder="Số nhà, thôn/xóm/TDP..."></div>
                 <div class="form-group"><label>Thông tin liên lạc</label><input type="text" class="edit-contactinfo"></div>
                 <div class="form-group"><label>Địa chỉ thường trú</label><textarea class="edit-address" rows="2"></textarea></div>
 
@@ -253,7 +253,7 @@
                         <div class="form-person-title">Thông tin bố</div>
                         <div class="form-person-grid">
                             <div class="form-group"><label>Họ tên</label><input type="text" class="edit-fathername"></div>
-                            <div class="form-group"><label>Năm sinh</label><input type="number" class="edit-fatherbirthyear" min="1900" max="2100"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" class="edit-fatherdate"></div>
                             <div class="form-group"><label>Điện thoại</label><input type="tel" class="edit-fatherphone"></div>
                             <div class="form-group"><label>Địa chỉ</label><input type="text" class="edit-fatheraddress"></div>
                         </div>
@@ -262,7 +262,7 @@
                         <div class="form-person-title">Thông tin mẹ</div>
                         <div class="form-person-grid">
                             <div class="form-group"><label>Họ tên</label><input type="text" class="edit-mothername"></div>
-                            <div class="form-group"><label>Năm sinh</label><input type="number" class="edit-motherbirthyear" min="1900" max="2100"></div>
+                            <div class="form-group"><label>Ngày sinh</label><input type="date" class="edit-motherdate"></div>
                             <div class="form-group"><label>Điện thoại</label><input type="tel" class="edit-motherphone"></div>
                             <div class="form-group"><label>Địa chỉ</label><input type="text" class="edit-motheraddress"></div>
                         </div>

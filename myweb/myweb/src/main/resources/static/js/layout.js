@@ -365,6 +365,24 @@ export const renderLayout = (title) => {
                 background: rgba(255, 255, 255, 0.25);
                 transform: translateY(-2px);
             }
+
+            /* Hover ĐỒNG BỘ cho các nút hành động ở mọi trang admin
+               (Tìm kiếm, Xóa bộ lọc, Lưu, Hủy, Đóng, Thêm) - nhấc lên + bóng + tối nhẹ */
+            .search-btn, .btn-clear, .btn-save, .btn-cancel, .btn-close-detail, .btn-primary {
+                transition: transform .18s ease, box-shadow .18s ease, filter .18s ease, background .18s ease;
+            }
+            .search-btn:hover, .btn-clear:hover, .btn-save:hover,
+            .btn-cancel:hover, .btn-close-detail:hover, .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+                filter: brightness(0.92);
+            }
+            .search-btn:active, .btn-clear:active, .btn-save:active,
+            .btn-cancel:active, .btn-close-detail:active, .btn-primary:active {
+                transform: translateY(0) scale(0.97);
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+                filter: brightness(0.96);
+            }
             
             .logout-icon {
                 font-size: 14px;

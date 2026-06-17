@@ -1,6 +1,7 @@
 import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
 import { checkAuth, renderLayout, isAdmin, isQuanLy } from "../layout.js";
+import { setupAddressSelect } from "../common/vn-address.js";
 
 const isUserAdmin = isAdmin();
 const isUserQuanLy = isQuanLy();
@@ -79,6 +80,7 @@ function openAddPanel() {
     document.getElementById("detailPanel").style.display = "none";
     currentStudent = null;
     document.getElementById("addStudentForm").reset();
+    setupAddressSelect(document.getElementById("addProvince"), document.getElementById("addDistrict"), {});
     document.getElementById("addPanel").style.display = "block";
     document.getElementById("addPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -113,11 +115,11 @@ async function saveNewStudent(e) {
         ward: v("addWard"),
         contactInfo: v("addContactInfo"),
         fatherName: v("addFatherName"),
-        fatherBirthYear: iv("addFatherBirthYear"),
+        fatherDate: v("addFatherDate"),
         fatherPhone: v("addFatherPhone"),
         fatherAddress: v("addFatherAddress"),
         motherName: v("addMotherName"),
-        motherBirthYear: iv("addMotherBirthYear"),
+        motherDate: v("addMotherDate"),
         motherPhone: v("addMotherPhone"),
         motherAddress: v("addMotherAddress"),
     };
@@ -308,11 +310,11 @@ function renderViewMode() {
     setText('.view-address', currentStudent.address);
 
     setText('.view-fathername', currentStudent.fatherName);
-    setText('.view-fatherbirthyear', currentStudent.fatherBirthYear);
+    setText('.view-fatherdate', currentStudent.fatherDate);
     setText('.view-fatherphone', currentStudent.fatherPhone);
     setText('.view-fatheraddress', currentStudent.fatherAddress);
     setText('.view-mothername', currentStudent.motherName);
-    setText('.view-motherbirthyear', currentStudent.motherBirthYear);
+    setText('.view-motherdate', currentStudent.motherDate);
     setText('.view-motherphone', currentStudent.motherPhone);
     setText('.view-motheraddress', currentStudent.motherAddress);
 
@@ -350,16 +352,19 @@ function renderEditMode() {
     setVal('.edit-course', currentStudent.course);
     setVal('.edit-major', currentStudent.major);
     setVal('.edit-majorcode', currentStudent.majorCode);
-    setVal('.edit-province', currentStudent.province);
-    setVal('.edit-district', currentStudent.district);
     setVal('.edit-ward', currentStudent.ward);
+    setupAddressSelect(
+        detailPanel.querySelector('.edit-province'),
+        detailPanel.querySelector('.edit-district'),
+        { province: currentStudent.province, commune: currentStudent.district }
+    );
     setVal('.edit-contactinfo', currentStudent.contactInfo);
     setVal('.edit-fathername', currentStudent.fatherName);
-    setVal('.edit-fatherbirthyear', currentStudent.fatherBirthYear);
+    setVal('.edit-fatherdate', currentStudent.fatherDate);
     setVal('.edit-fatherphone', currentStudent.fatherPhone);
     setVal('.edit-fatheraddress', currentStudent.fatherAddress);
     setVal('.edit-mothername', currentStudent.motherName);
-    setVal('.edit-motherbirthyear', currentStudent.motherBirthYear);
+    setVal('.edit-motherdate', currentStudent.motherDate);
     setVal('.edit-motherphone', currentStudent.motherPhone);
     setVal('.edit-motheraddress', currentStudent.motherAddress);
 
@@ -410,11 +415,11 @@ async function saveEditInfo(e) {
         ward: v('.edit-ward'),
         contactInfo: v('.edit-contactinfo'),
         fatherName: v('.edit-fathername'),
-        fatherBirthYear: iv('.edit-fatherbirthyear'),
+        fatherDate: v('.edit-fatherdate'),
         fatherPhone: v('.edit-fatherphone'),
         fatherAddress: v('.edit-fatheraddress'),
         motherName: v('.edit-mothername'),
-        motherBirthYear: iv('.edit-motherbirthyear'),
+        motherDate: v('.edit-motherdate'),
         motherPhone: v('.edit-motherphone'),
         motherAddress: v('.edit-motheraddress')
     };

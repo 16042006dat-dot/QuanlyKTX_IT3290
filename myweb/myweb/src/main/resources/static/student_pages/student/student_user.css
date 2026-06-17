@@ -295,6 +295,7 @@
 }
 
 .form-group textarea { resize: vertical; min-height: 60px; }
+.form-group .ss-wrap { display: block; width: 100%; min-width: 0; }
 
 .kin-cols {
     display: grid;

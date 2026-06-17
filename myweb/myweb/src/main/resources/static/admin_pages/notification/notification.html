@@ -26,8 +26,11 @@
         .form-group label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 14px; }
         .form-control { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
-        .btn-cancel { padding: 10px 20px; background: #f1f5f9; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; color: #475569; }
-        .btn-submit { padding: 10px 20px; background: #b80f14; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; }
+        .btn-cancel { padding: 10px 20px; background: #f1f5f9; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; color: #475569; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+        .btn-submit { padding: 10px 20px; background: #b80f14; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+        .btn-cancel:hover { background: #e2e8f0; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+        .btn-submit:hover { background: #9a0c10; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(184,15,20,.42); }
+        .btn-cancel:active, .btn-submit:active { transform: translateY(0) scale(.97); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
         
         body.dark-mode .notif-card, body.dark-mode .modal-content { background: #2d3748; color: #e2e8f0; border: 1px solid #3a4556; }
         body.dark-mode .notif-img { background: #1f2733; }
@@ -36,6 +39,23 @@
         body.dark-mode .form-control { background: #1f2733; color: white; border-color: #4a5568; }
         body.dark-mode .modal-header { color: white; }
         body.dark-mode .btn-cancel { background: #4a5568; color: white; }
+        body.dark-mode .btn-cancel:hover { background: #5a6677; }
+
+        /* Dark mode: làm sáng icon thanh công cụ Quill cho dễ thấy */
+        body.dark-mode .ql-toolbar.ql-snow { background: #232b38; border-color: #3a4556; }
+        body.dark-mode .ql-container.ql-snow { border-color: #3a4556; }
+        body.dark-mode .ql-snow .ql-stroke { stroke: #e2e8f0; }
+        body.dark-mode .ql-snow .ql-fill,
+        body.dark-mode .ql-snow .ql-stroke.ql-fill { fill: #e2e8f0; }
+        body.dark-mode .ql-snow .ql-picker { color: #e2e8f0; }
+        body.dark-mode .ql-snow .ql-picker-options { background: #2d3748; border-color: #3a4556; }
+        body.dark-mode .ql-snow.ql-toolbar button:hover .ql-stroke,
+        body.dark-mode .ql-snow.ql-toolbar button.ql-active .ql-stroke,
+        body.dark-mode .ql-snow .ql-picker-label:hover .ql-stroke { stroke: #f1c40f; }
+        body.dark-mode .ql-snow.ql-toolbar button:hover .ql-fill,
+        body.dark-mode .ql-snow.ql-toolbar button.ql-active .ql-fill { fill: #f1c40f; }
+        body.dark-mode .ql-snow.ql-toolbar button:hover,
+        body.dark-mode .ql-snow.ql-toolbar button.ql-active { color: #f1c40f; }
     </style>
 </head>
 <body>
