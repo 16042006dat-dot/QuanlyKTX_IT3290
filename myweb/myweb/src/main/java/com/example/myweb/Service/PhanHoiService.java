@@ -88,6 +88,8 @@ public class PhanHoiService {
             dto.setAssignedStaffId(assigned.getStaffId());
             dto.setAssignedStaffName(assigned.getFullName());
         }
+        dto.setMaterialCost(phanHoi.getMaterialCost());
+        dto.setRepairNote(phanHoi.getRepairNote());
         return dto;
     }
 
@@ -247,7 +249,8 @@ public class PhanHoiService {
     // - Admin: mọi phản hồi
     // - Nhân viên: chỉ phản hồi đúng loại mình phụ trách
     @Transactional
-    public PhanHoiDTO updateStatus(Integer feedbackId, String status) {
+    public PhanHoiDTO updateStatus(Integer feedbackId, java.util.Map<String, String> request) {
+        String status = request.get("status");
         if (status == null || !List.of("Chưa xử lý", "Đang xử lý", "Đã xử lý").contains(status)) {
             throw new AppException("Trạng thái không hợp lệ");
         }
@@ -258,6 +261,16 @@ public class PhanHoiService {
         perm.require("FEEDBACK_STATUS_UPDATE");
 
         phanHoi.setStatus(status);
+
+        if (request.containsKey("materialCost") && request.get("materialCost") != null && !request.get("materialCost").trim().isEmpty()) {
+            try {
+                phanHoi.setMaterialCost(Double.parseDouble(request.get("materialCost")));
+            } catch (NumberFormatException ignored) {}
+        }
+        if (request.containsKey("repairNote") && request.get("repairNote") != null) {
+            phanHoi.setRepairNote(request.get("repairNote"));
+        }
+
         phanHoi = phanHoiRepository.save(phanHoi);
         return toDTO(phanHoi);
     }

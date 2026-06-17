@@ -65,7 +65,10 @@ function render() {
         <tr>
             <td>${escapeHtml(it.studentName || "")}<br><small style="color:#95a5a6">${escapeHtml(it.studentId || "")}</small></td>
             <td><span style="font-size:12px;background:#fbe3e4;color:#8a0c10;padding:3px 8px;border-radius:12px;">${escapeHtml(it.category || "")}</span></td>
-            <td class="ph-content">${escapeHtml(it.content)}</td>
+            <td class="ph-content">
+                ${escapeHtml(it.content)}
+                ${it.repairNote ? `<div style="margin-top:8px; padding:8px; background:#fef9e7; border-left:3px solid #f39c12; font-size:13px; border-radius: 4px;"><strong>Ghi chú sửa chữa:</strong> ${escapeHtml(it.repairNote)}<br><strong>Chi phí vật tư:</strong> ${it.materialCost ? Number(it.materialCost).toLocaleString() + ' VNĐ' : '0 VNĐ'}</div>` : ''}
+            </td>
             <td style="font-size:13px;">${it.assignedStaffName ? escapeHtml(it.assignedStaffName) : '<span style="color:#bdc3c7">Chưa giao</span>'}</td>
             <td class="ph-time">${formatDateTime(it.createdAt)}</td>
             <td>
@@ -114,12 +117,35 @@ function render() {
 }
 
 async function updateStatus(feedbackId, status) {
+    let payload = { status };
+    
+    if (status === "Đã xử lý" && getRole() === "BAODUONG") {
+        const materialCostStr = prompt("Nhập chi phí vật tư (VNĐ) nếu có (để trống nếu không tốn chi phí):");
+        if (materialCostStr === null) {
+            await loadData(); // revert selection
+            return;
+        }
+        const repairNote = prompt("Nhập nội dung đã sửa chữa / vật tư thay thế (để trống nếu không có):");
+        if (repairNote === null) {
+            await loadData(); // revert selection
+            return;
+        }
+        
+        payload.materialCost = materialCostStr;
+        payload.repairNote = repairNote;
+    }
+
     try {
         showLoading();
-        await api.put(`/phan-hoi/${feedbackId}/status`, { status });
+        await api.put(`/phan-hoi/${feedbackId}/status`, payload);
         const item = feedbacks.find(f => String(f.feedbackId) === String(feedbackId));
-        if (item) item.status = status;
+        if (item) {
+            item.status = status;
+            if (payload.materialCost) item.materialCost = payload.materialCost;
+            if (payload.repairNote) item.repairNote = payload.repairNote;
+        }
         showSuccess("Đã cập nhật trạng thái");
+        render();
     } catch (err) {
         showError("Lỗi: " + err.message);
         await loadData();

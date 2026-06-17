@@ -50,7 +50,7 @@ public class PhanHoiController {
     @PutMapping("/{feedbackId}/status")
     @PreAuthorize("hasAuthority('FEEDBACK_STATUS_UPDATE')")
     public PhanHoiDTO updateStatus(@PathVariable Integer feedbackId, @RequestBody Map<String, String> request) {
-        return phanHoiService.updateStatus(feedbackId, request.get("status"));
+        return phanHoiService.updateStatus(feedbackId, request);
     }
 
     // CSKH lấy danh sách nhân viên phù hợp để giao việc (lọc theo tòa của sinh viên)

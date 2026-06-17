@@ -44,6 +44,12 @@ public class PhanHoi {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "material_cost")
+    private Double materialCost;
+
+    @Column(name = "repair_note", length = 1000)
+    private String repairNote;
+
     @PrePersist
     public void onCreate() {
         this.createdAt = LocalDateTime.now();

@@ -15,4 +15,6 @@ public class PhanHoiDTO {
     private LocalDateTime createdAt;
     private Integer assignedStaffId;
     private String assignedStaffName;
+    private Double materialCost;
+    private String repairNote;
 }
