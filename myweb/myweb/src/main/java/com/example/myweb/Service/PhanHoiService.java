@@ -321,14 +321,14 @@ public class PhanHoiService {
             comment.setSenderName(student.getFullName());
         } else {
             // Là nhân viên
-            NhanVien staff = nhanVienRepository.findByAccount_Username(username).orElse(null);
+            NhanVien staff = nhanVienService.getCurrentStaff();
             if (staff != null) {
                 comment.setSenderType(NhanVienService.positionToRole(staff.getPosition()));
-                comment.setSenderId(staff.getStaffId());
+                comment.setSenderId(String.valueOf(staff.getStaffId()));
                 comment.setSenderName(staff.getFullName());
             } else {
                 comment.setSenderType("ADMIN");
-                comment.setSenderId(0);
+                comment.setSenderId("0");
                 comment.setSenderName("Quản trị viên");
             }
         }

@@ -23,7 +23,7 @@ public class PhanHoiComment {
     private String senderType; // "STUDENT" hoặc role của staff ví dụ "CSKH", "QUANLY"
 
     @Column(name = "sender_id", nullable = false)
-    private Integer senderId;
+    private String senderId;
 
     @Column(name = "sender_name", length = 100)
     private String senderName;

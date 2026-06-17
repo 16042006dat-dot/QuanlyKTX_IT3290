@@ -9,7 +9,7 @@ public class PhanHoiCommentDTO {
     private Integer id;
     private Integer feedbackId;
     private String senderType;
-    private Integer senderId;
+    private String senderId;
     private String senderName;
     private String content;
     private LocalDateTime createdAt;
