@@ -5,12 +5,8 @@
    Cac bang do JPA (Hibernate ddl-auto=update) tao san khi chay app.
    Chay file nay SAU khi app da khoi dong it nhat 1 lan.
    ============================================================= */
-
-USE QLKTX;
-GO
-
 /* -------------------------------------------------------------
-   1. INDEX (that, duoc VIEW/PROC ben duoi su dung)
+   1. INDEX 
    ------------------------------------------------------------- */
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_student_room' AND object_id = OBJECT_ID(N'dbo.student'))
     CREATE INDEX IX_student_room ON dbo.student(room_id) INCLUDE (full_name, class_name);
@@ -161,7 +157,6 @@ GO
 ALTER ROLE app_admin   ADD MEMBER admin_db;
 ALTER ROLE app_staff   ADD MEMBER staff_db;
 ALTER ROLE app_student ADD MEMBER student_db;
-ALTER ROLE report_user ADD MEMBER report_db;
 GO
 
 /* -------------------------------------------------------------
