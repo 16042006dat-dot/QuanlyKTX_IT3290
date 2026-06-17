@@ -2,6 +2,7 @@ import { api } from "../common/api.js";
 import { showLoading, hideLoading, showError, showSuccess } from "../common/ui.js";
 import { checkAuth, renderLayout } from "../layout.js";
 import { getRole } from "../common/auth.js";
+import { makeSearchable } from "../common/searchable-select.js";
 
 let feedbacks = [];
 
@@ -47,8 +48,14 @@ function render() {
     const tbody = document.getElementById("phanhoiTableBody");
     if (!tbody) return;
 
+    const isQuanLy = getRole() === "QUANLY";
+    const assignColHead = document.querySelector(".assign-col");
+    if (assignColHead) {
+        assignColHead.style.display = isQuanLy ? "table-cell" : "none";
+    }
+
     if (!feedbacks.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="ph-empty">Chưa có phản hồi nào cần xử lý.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${isQuanLy ? 7 : 6}" class="ph-empty">Chưa có phản hồi nào cần xử lý.</td></tr>`;
         return;
     }
 
@@ -66,12 +73,44 @@ function render() {
                     ${statusOptions.map(s => `<option value="${s}" ${s === it.status ? "selected" : ""}>${s}</option>`).join("")}
                 </select>
             </td>
+            ${isQuanLy ? `
+            <td>
+                <div class="assign-wrap" data-id="${it.feedbackId}">
+                    <select class="ph-staff-select" data-id="${it.feedbackId}" data-loaded="false" style="padding:6px; border-radius:8px; border:1px solid #d7dee8; max-width:140px;">
+                        <option value="">-- Chọn NV --</option>
+                    </select>
+                    <button class="btn-assign" data-id="${it.feedbackId}" style="padding:6px 12px; background:#b80f14; color:#fff; border:none; border-radius:8px; cursor:pointer;">Giao</button>
+                    <div class="ph-hint" style="font-size:11px; margin-top:4px;"></div>
+                </div>
+            </td>
+            ` : ""}
         </tr>
     `).join("");
 
     tbody.querySelectorAll(".ph-status-select").forEach(sel => {
         sel.onchange = () => updateStatus(sel.getAttribute("data-id"), sel.value);
     });
+
+    if (isQuanLy) {
+        tbody.querySelectorAll(".ph-staff-select").forEach(sel => {
+            makeSearchable(sel, {
+                placeholder: "-- Chọn NV --",
+                onOpen: () => loadEligibleStaff(sel)
+            });
+        });
+
+        tbody.querySelectorAll(".btn-assign").forEach(btn => {
+            btn.onclick = () => {
+                const wrap = tbody.querySelector(`.assign-wrap[data-id="${btn.dataset.id}"]`);
+                const sel = wrap?.querySelector(".ph-staff-select");
+                if (sel?.value) {
+                    assignStaff(btn.dataset.id, sel.value);
+                } else {
+                    showError("Vui lòng chọn nhân viên");
+                }
+            };
+        });
+    }
 }
 
 async function updateStatus(feedbackId, status) {
@@ -84,6 +123,59 @@ async function updateStatus(feedbackId, status) {
     } catch (err) {
         showError("Lỗi: " + err.message);
         await loadData();
+    } finally {
+        hideLoading();
+    }
+}
+
+async function loadEligibleStaff(sel) {
+    if (sel.dataset.loaded === "true") return;
+    sel.dataset.loaded = "true";
+
+    const feedbackId = sel.dataset.id;
+    const wrap = sel.closest(".assign-wrap");
+    const hint = wrap?.querySelector(".ph-hint");
+
+    try {
+        const result = await api.get(`/phan-hoi/${feedbackId}/eligible-staff`);
+
+        if (result.cskhHandles) {
+            sel.innerHTML = '<option value="">-- CSKH đảm nhận --</option>';
+            sel.disabled = true;
+            if (hint) {
+                hint.textContent = "SV chưa ở tòa";
+                hint.style.color = "#e67e22";
+            }
+        } else {
+            const opts = (result.eligibleStaff || []).map(s =>
+                `<option value="${s.staffId}">${escapeHtml(s.fullName)} — ${escapeHtml(s.position)}</option>`
+            ).join("");
+            sel.innerHTML = opts
+                ? `<option value="">-- Chọn NV --</option>${opts}`
+                : `<option value="">Không có nhân viên ở tòa này</option>`;
+            if (hint && result.buildingName) {
+                hint.textContent = `Tòa: ${result.buildingName}`;
+                hint.style.color = "#27ae60";
+            }
+        }
+        if (sel._ssRefresh) sel._ssRefresh();
+    } catch (err) {
+        sel.innerHTML = '<option value="">Lỗi tải danh sách</option>';
+        sel.dataset.loaded = "false";
+        if (sel._ssRefresh) sel._ssRefresh();
+    }
+}
+
+async function assignStaff(feedbackId, staffId) {
+    try {
+        showLoading();
+        const updated = await api.put(`/phan-hoi/${feedbackId}/assign/${staffId}`);
+        const idx = feedbacks.findIndex(f => String(f.feedbackId) === String(feedbackId));
+        if (idx >= 0) feedbacks[idx] = updated;
+        showSuccess("Đã giao việc cho nhân viên");
+        render();
+    } catch (err) {
+        showError("Lỗi: " + err.message);
     } finally {
         hideLoading();
     }
