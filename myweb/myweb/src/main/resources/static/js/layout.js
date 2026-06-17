@@ -26,7 +26,6 @@ const buildMenu = (role) => {
                 + navItem("/admin_pages/nhanvien/nhanvien.html", "👨‍💼", "Nhân viên")
                 + navItem("/admin_pages/toanha/toanha.html", "🏢", "Tòa nhà")
                 + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị")
-                + navItem("/admin_pages/phuhuynh/phuhuynh.html", "👪", "Phụ huynh")
                 + navItem("/admin_pages/phanhoi/phanhoi.html", "💬", "Phản hồi")
                 + navItem("/admin_pages/taikhoan/taikhoan.html", "🔐", "Tài khoản");
 
@@ -62,10 +61,6 @@ const buildMenu = (role) => {
         case "CSKH":
             return home
                 + navItem("/staff_pages/cskh/cskh.html", "🎧", "Phản hồi CSKH");
-
-        case "PHUHUYNH":
-            return home
-                + navItem("/phuhuynh_pages/portal.html", "👪", "Thông tin con");
 
         case "USER":
         default:

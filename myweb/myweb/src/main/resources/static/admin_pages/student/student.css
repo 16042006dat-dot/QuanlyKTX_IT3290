@@ -141,6 +141,18 @@
 /* Action buttons */
 .action-buttons {
     white-space: nowrap;
+    text-align: center;
+}
+
+/* Badge trạng thái tài khoản - hiệu ứng khi di chuột (chỉ khi bấm được) */
+.acc-status-badge.acc-clickable:hover {
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    filter: brightness(0.9) saturate(1.2);
+}
+.acc-status-badge.acc-clickable:active {
+    transform: translateY(-1px) scale(0.97);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .btn-view, .btn-delete {
@@ -278,12 +290,192 @@
 .detail-section-title:first-child { margin-top: 0; }
 body.dark-mode .detail-section-title { color: #f0a8ab !important; border-bottom-color: #3a4556 !important; }
 
+/* ============================================================
+   HỒ SƠ SINH VIÊN - thiết kế lại (hero + card + lưới)
+   ============================================================ */
+.sv-hero {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding: 28px 30px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #d4151b 0%, #b80f14 55%, #8a0c10 100%);
+    box-shadow: 0 10px 30px rgba(184, 15, 20, 0.28);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+}
+.sv-hero::after {
+    content: "";
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(255,255,255,0.14), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.sv-avatar {
+    width: 116px; height: 116px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.2);
+    border: 3px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    display: flex; align-items: center; justify-content: center;
+}
+.sv-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sv-avatar-initials { font-size: 44px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+.sv-hero-info { position: relative; z-index: 1; }
+.sv-hero-name {
+    margin: 0 0 12px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 27px; font-weight: 700;
+    font-synthesis: none;
+    color: #fff !important;
+    letter-spacing: .3px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.sv-hero-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.sv-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 7px 15px; border-radius: 30px;
+    font-size: 13.5px; font-weight: 500; color: #fff;
+    backdrop-filter: blur(2px);
+}
+.sv-chip b { font-weight: 700; }
+
+.sv-section {
+    background: #fff;
+    border: 1px solid #edf0f4;
+    border-radius: 14px;
+    padding: 20px 26px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(16, 24, 40, 0.05);
+}
+.sv-section-title {
+    margin: 0 0 18px;
+    font-size: 16px; font-weight: 700; color: #b80f14;
+    display: flex; align-items: center; gap: 8px;
+    padding-bottom: 13px;
+    border-bottom: 2px solid #f5e7e7;
+}
+.sv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 6px 30px;
+}
+.sv-item {
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f1f3f7;
+    min-width: 0;
+}
+.sv-item-wide { grid-column: 1 / -1; }
+.sv-label {
+    font-size: 11.5px; font-weight: 600; color: #98a2b3;
+    text-transform: uppercase; letter-spacing: .4px;
+}
+.sv-value {
+    font-size: 15px; color: #1f2a37; font-weight: 500;
+    word-break: break-word;
+}
+.sv-people {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+.sv-person {
+    background: #fafbfc;
+    border: 1px solid #eef0f3;
+    border-radius: 12px;
+    padding: 8px 18px 14px;
+}
+.sv-person-title {
+    font-size: 14px; font-weight: 700; color: #475467;
+    padding: 10px 0; margin-bottom: 4px;
+    border-bottom: 1px dashed #e2e6ec;
+}
+
+/* Dark mode */
+body.dark-mode .detail-panel .sv-section { background: #2d3748 !important; border-color: #3a4556 !important; box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important; }
+body.dark-mode .detail-panel .sv-section-title { color: #f0a8ab !important; border-bottom-color: #3a4556 !important; }
+body.dark-mode .detail-panel .sv-item { border-bottom-color: #3a4556 !important; }
+body.dark-mode .detail-panel .sv-label { color: #9aa6b8 !important; }
+body.dark-mode .detail-panel .sv-value { color: #e2e8f0 !important; }
+body.dark-mode .detail-panel .sv-hero-name { color: #fff !important; }
+body.dark-mode .detail-panel .sv-person { background: #283141 !important; border-color: #3a4556 !important; }
+body.dark-mode .detail-panel .sv-person-title { color: #cbd5e0 !important; border-bottom-color: #3a4556 !important; }
+
+@media (max-width: 640px) {
+    .sv-hero { flex-direction: column; text-align: center; gap: 16px; padding: 24px 18px; }
+    .sv-hero-chips { justify-content: center; }
+}
+
 /* Form edit & change password */
 .edit-form, .change-pwd-form {
     margin-top: 15px;
     padding-top: 15px;
     border-top: 1px solid #eee;
 }
+
+/* Form sửa/thêm sinh viên: bố cục lưới nhiều cột thay vì một hàng dọc */
+.edit-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px 24px;
+    align-items: start;
+}
+.edit-form .form-group { margin-bottom: 0; }
+.edit-form .form-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    border-top: 1px solid #eef0f3;
+    padding-top: 16px;
+    margin-top: 4px;
+}
+/* Ô địa chỉ (textarea) trải hết chiều ngang cho dễ nhập */
+.edit-form .form-group:has(textarea) { grid-column: 1 / -1; }
+.edit-form input:focus,
+.edit-form select:focus,
+.edit-form textarea:focus {
+    outline: none;
+    border-color: #b80f14;
+    box-shadow: 0 0 0 3px rgba(184, 15, 20, 0.12);
+}
+/* Ô full-width (vd mật khẩu) */
+.edit-form .fg-full { grid-column: 1 / -1; }
+
+/* Khối Bố / Mẹ tách riêng thành 2 thẻ */
+.edit-form .form-people {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+}
+.form-person {
+    background: #fafbfc;
+    border: 1px solid #eef0f3;
+    border-radius: 12px;
+    padding: 14px 18px 16px;
+}
+.form-person-title {
+    font-size: 14px; font-weight: 700; color: #475467;
+    padding-bottom: 10px; margin-bottom: 12px;
+    border-bottom: 1px dashed #e2e6ec;
+}
+.form-person-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+}
+.form-person-grid .form-group { margin-bottom: 0; }
+
+/* Dark mode cho khối Bố/Mẹ trong form */
+body.dark-mode .form-person { background: #283141 !important; border-color: #3a4556 !important; }
+body.dark-mode .form-person-title { color: #cbd5e0 !important; border-bottom-color: #3a4556 !important; }
 
 .edit-form h4, .change-pwd-form h4 {
     margin: 0 0 15px 0;

@@ -102,7 +102,12 @@ public class StudentService {
                             sortBy);
         Pageable pageable = PageRequest.of(filterDTO.getPage(), filterDTO.getSize(), sort);
         Page<Student> studentPage = studentRepository.findAll(spec, pageable);
-        return studentPage.map(studentMapper::toSummaryDTO);
+        return studentPage.map(s -> {
+            StudentSummaryDTO dto = studentMapper.toSummaryDTO(s);
+            accountRepository.findById(s.getStudentId())
+                    .ifPresent(acc -> dto.setAccountActive(!acc.isDeleted()));
+            return dto;
+        });
     }
 
     public StudentDetailDTO getDetail(String studentId) {
@@ -295,6 +300,27 @@ public class StudentService {
         accountRepository.save(account);
 
         return studentMapper.toDetailDTO(student);
+    }
+
+    @Transactional
+    public void disableAccount(String studentId) {
+        perm.require("ACCOUNT_MANAGE");
+        Account acc = accountRepository.findById(studentId)
+                .orElseThrow(() -> new AppException("Sinh viên này chưa có tài khoản"));
+        acc.setDeleted(true);
+        acc.setTokenVersion(acc.getTokenVersion() + 1);
+        accountRepository.save(acc);
+        auditLogService.log("account", acc.getUsername(), "UPDATE", "active", "disabled");
+    }
+
+    @Transactional
+    public void enableAccount(String studentId) {
+        perm.require("ACCOUNT_MANAGE");
+        Account acc = accountRepository.findById(studentId)
+                .orElseThrow(() -> new AppException("Sinh viên này chưa có tài khoản"));
+        acc.setDeleted(false);
+        accountRepository.save(acc);
+        auditLogService.log("account", acc.getUsername(), "UPDATE", "disabled", "active");
     }
 
     @Transactional
