@@ -17,7 +17,65 @@ async function init() {
     if (container) {
         container.innerHTML = cachedHTML;
         document.getElementById("phanhoiForm").onsubmit = handleSubmit;
+        initChatEvents();
         await loadMyFeedbacks();
+    }
+}
+
+let currentChatFeedbackId = null;
+
+function initChatEvents() {
+    document.getElementById("closeChatBtn").onclick = () => {
+        document.getElementById("chatModal").style.display = "none";
+        currentChatFeedbackId = null;
+    };
+    document.getElementById("sendChatBtn").onclick = async () => {
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text || !currentChatFeedbackId) return;
+        
+        try {
+            document.getElementById("sendChatBtn").disabled = true;
+            await api.post(`/phan-hoi/${currentChatFeedbackId}/comments`, { content: text });
+            input.value = "";
+            await loadChat(currentChatFeedbackId);
+        } catch(e) {
+            showError(e.message);
+        } finally {
+            document.getElementById("sendChatBtn").disabled = false;
+        }
+    };
+}
+
+window.openChat = async function(feedbackId) {
+    currentChatFeedbackId = feedbackId;
+    document.getElementById("chatModal").style.display = "block";
+    await loadChat(feedbackId);
+};
+
+async function loadChat(feedbackId) {
+    const container = document.getElementById("chatMessages");
+    container.innerHTML = '<div style="text-align:center; padding:20px;">Đang tải...</div>';
+    try {
+        const comments = await api.get(`/phan-hoi/${feedbackId}/comments`);
+        if (!comments.length) {
+            container.innerHTML = '<div style="text-align:center; padding:20px; color:#7f8c8d;">Chưa có trao đổi nào.</div>';
+            return;
+        }
+        container.innerHTML = comments.map(c => {
+            const isMe = c.senderType === 'STUDENT';
+            return `
+                <div style="display:flex; flex-direction:column; align-items: ${isMe ? 'flex-end' : 'flex-start'};">
+                    <span style="font-size:11px; color:#7f8c8d; margin-bottom:2px;">${escapeHtml(c.senderName)} (${c.senderType}) - ${formatDateTime(c.createdAt)}</span>
+                    <div style="background:${isMe ? '#dcf8c6' : '#fff'}; padding:8px 12px; border-radius:12px; border:1px solid #eee; max-width:80%; font-size:14px; word-wrap:break-word;">
+                        ${escapeHtml(c.content)}
+                    </div>
+                </div>
+            `;
+        }).join("");
+        container.scrollTop = container.scrollHeight;
+    } catch(e) {
+        container.innerHTML = '<div style="text-align:center; padding:20px; color:red;">Lỗi tải tin nhắn.</div>';
     }
 }
 
@@ -82,6 +140,9 @@ function renderList(items) {
             </div>
             <div class="phanhoi-content">${escapeHtml(it.content)}</div>
             <div class="phanhoi-time">🕒 ${formatDateTime(it.createdAt)}</div>
+            <div style="margin-top: 10px;">
+                <button onclick="window.openChat(${it.feedbackId})" style="padding:6px 12px; background:#3498db; color:#fff; border:none; border-radius:6px; font-size:13px; cursor:pointer;">💬 Thảo luận</button>
+            </div>
         </div>
     `).join("");
 }

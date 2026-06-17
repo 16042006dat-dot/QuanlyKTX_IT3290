@@ -66,4 +66,14 @@ public class PhanHoiController {
     public PhanHoiDTO assign(@PathVariable Integer feedbackId, @PathVariable Integer staffId) {
         return phanHoiService.assignStaff(feedbackId, staffId);
     }
+
+    @GetMapping("/{feedbackId}/comments")
+    public List<com.example.myweb.DTO.PhanHoiCommentDTO> getComments(@PathVariable Integer feedbackId) {
+        return phanHoiService.getComments(feedbackId);
+    }
+
+    @PostMapping("/{feedbackId}/comments")
+    public com.example.myweb.DTO.PhanHoiCommentDTO addComment(@PathVariable Integer feedbackId, @Valid @RequestBody com.example.myweb.DTO.PhanHoiCommentCreateDTO dto) {
+        return phanHoiService.addComment(feedbackId, dto);
+    }
 }

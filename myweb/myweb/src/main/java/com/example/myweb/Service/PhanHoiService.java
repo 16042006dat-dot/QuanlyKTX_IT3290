@@ -10,6 +10,7 @@ import com.example.myweb.Entity.Student;
 import com.example.myweb.Entity.ToaNha;
 import com.example.myweb.Exception.AppException;
 import com.example.myweb.Repository.NhanVienRepository;
+import com.example.myweb.Repository.PhanHoiCommentRepository;
 import com.example.myweb.Repository.PhanHoiRepository;
 import com.example.myweb.Repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,16 +33,19 @@ public class PhanHoiService {
     private final StudentRepository studentRepository;
     private final NhanVienService nhanVienService;
     private final NhanVienRepository nhanVienRepository;
+    private final PhanHoiCommentRepository phanHoiCommentRepository;
     @Autowired private PermissionService perm;
 
     public PhanHoiService(PhanHoiRepository phanHoiRepository,
                           StudentRepository studentRepository,
                           @Lazy NhanVienService nhanVienService,
-                          NhanVienRepository nhanVienRepository) {
+                          NhanVienRepository nhanVienRepository,
+                          PhanHoiCommentRepository phanHoiCommentRepository) {
         this.phanHoiRepository = phanHoiRepository;
         this.studentRepository = studentRepository;
         this.nhanVienService = nhanVienService;
         this.nhanVienRepository = nhanVienRepository;
+        this.phanHoiCommentRepository = phanHoiCommentRepository;
     }
 
     private boolean isAdmin() {
@@ -273,5 +277,62 @@ public class PhanHoiService {
 
         phanHoi = phanHoiRepository.save(phanHoi);
         return toDTO(phanHoi);
+    }
+
+    private com.example.myweb.DTO.PhanHoiCommentDTO toCommentDTO(com.example.myweb.Entity.PhanHoiComment comment) {
+        com.example.myweb.DTO.PhanHoiCommentDTO dto = new com.example.myweb.DTO.PhanHoiCommentDTO();
+        dto.setId(comment.getId());
+        dto.setFeedbackId(comment.getPhanHoi().getFeedbackId());
+        dto.setSenderType(comment.getSenderType());
+        dto.setSenderId(comment.getSenderId());
+        dto.setSenderName(comment.getSenderName());
+        dto.setContent(comment.getContent());
+        dto.setCreatedAt(comment.getCreatedAt());
+        return dto;
+    }
+
+    public List<com.example.myweb.DTO.PhanHoiCommentDTO> getComments(Integer feedbackId) {
+        // Có thể kiểm tra quyền xem phản hồi ở đây nếu cần, hiện tại cho phép lấy
+        return phanHoiCommentRepository.findByPhanHoi_FeedbackIdOrderByCreatedAtAsc(feedbackId)
+                .stream().map(this::toCommentDTO).collect(Collectors.toList());
+    }
+
+    @Transactional
+    public com.example.myweb.DTO.PhanHoiCommentDTO addComment(Integer feedbackId, com.example.myweb.DTO.PhanHoiCommentCreateDTO dto) {
+        PhanHoi phanHoi = phanHoiRepository.findById(feedbackId)
+                .orElseThrow(() -> new AppException("Không tìm thấy phản hồi"));
+        
+        com.example.myweb.Entity.PhanHoiComment comment = new com.example.myweb.Entity.PhanHoiComment();
+        comment.setPhanHoi(phanHoi);
+        comment.setContent(dto.getContent());
+        
+        String username = getCurrentUsername();
+        if (username == null || "anonymous".equals(username)) throw new AppException("Yêu cầu đăng nhập");
+        
+        // Xác định người gửi
+        Student student = studentRepository.findByAccount_Username(username).orElse(null);
+        if (student != null) {
+            // Là sinh viên
+            if (!phanHoi.getStudent().getStudentId().equals(student.getStudentId())) {
+                throw new AppException("Không có quyền bình luận vào phản hồi này");
+            }
+            comment.setSenderType("STUDENT");
+            comment.setSenderId(student.getStudentId());
+            comment.setSenderName(student.getFullName());
+        } else {
+            // Là nhân viên
+            NhanVien staff = nhanVienRepository.findByAccount_Username(username).orElse(null);
+            if (staff != null) {
+                comment.setSenderType(NhanVienService.positionToRole(staff.getPosition()));
+                comment.setSenderId(staff.getStaffId());
+                comment.setSenderName(staff.getFullName());
+            } else {
+                comment.setSenderType("ADMIN");
+                comment.setSenderId(0);
+                comment.setSenderName("Quản trị viên");
+            }
+        }
+        
+        return toCommentDTO(phanHoiCommentRepository.save(comment));
     }
 }

@@ -87,6 +87,23 @@
                 <div id="phanhoiList"></div>
             </div>
         </div>
+
+        <!-- Modal Chat -->
+        <div id="chatModal" class="modal" style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.4);">
+            <div class="modal-content" style="background:#fff; margin:5% auto; width:500px; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; height: 70vh;">
+                <div style="background:#3498db; color:#fff; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0;">💬 Trao đổi phản hồi</h3>
+                    <button id="closeChatBtn" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">✖</button>
+                </div>
+                <div id="chatMessages" style="flex:1; padding:15px; overflow-y:auto; background:#f9f9f9; display:flex; flex-direction:column; gap:10px;">
+                    <!-- Messages go here -->
+                </div>
+                <div style="padding:15px; background:#fff; border-top:1px solid #eee; display:flex; gap:10px;">
+                    <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." style="flex:1; padding:10px; border:1px solid #ddd; border-radius:8px; outline:none;">
+                    <button id="sendChatBtn" style="padding:10px 20px; background:#27ae60; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Gửi</button>
+                </div>
+            </div>
+        </div>
     </template>
     <script type="module" src="../../js/student_pages/phanhoi_user.js"></script>
 </body>

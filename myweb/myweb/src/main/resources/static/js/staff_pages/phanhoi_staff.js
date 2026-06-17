@@ -5,6 +5,7 @@ import { getRole } from "../common/auth.js";
 import { makeSearchable } from "../common/searchable-select.js";
 
 let feedbacks = [];
+let currentChatFeedbackId = null;
 
 async function init() {
     const template = document.getElementById("phanhoi-staff-template");
@@ -20,7 +21,63 @@ async function init() {
     const container = document.getElementById("app-content");
     if (container) {
         container.innerHTML = cachedHTML;
+        initChatEvents();
         await loadData();
+    }
+}
+
+function initChatEvents() {
+    document.getElementById("closeChatBtn").onclick = () => {
+        document.getElementById("chatModal").style.display = "none";
+        currentChatFeedbackId = null;
+    };
+    document.getElementById("sendChatBtn").onclick = async () => {
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text || !currentChatFeedbackId) return;
+        
+        try {
+            document.getElementById("sendChatBtn").disabled = true;
+            await api.post(`/phan-hoi/${currentChatFeedbackId}/comments`, { content: text });
+            input.value = "";
+            await loadChat(currentChatFeedbackId);
+        } catch(e) {
+            showError(e.message);
+        } finally {
+            document.getElementById("sendChatBtn").disabled = false;
+        }
+    };
+}
+
+async function openChat(feedbackId) {
+    currentChatFeedbackId = feedbackId;
+    document.getElementById("chatModal").style.display = "block";
+    await loadChat(feedbackId);
+}
+
+async function loadChat(feedbackId) {
+    const container = document.getElementById("chatMessages");
+    container.innerHTML = '<div style="text-align:center; padding:20px;">Đang tải...</div>';
+    try {
+        const comments = await api.get(`/phan-hoi/${feedbackId}/comments`);
+        if (!comments.length) {
+            container.innerHTML = '<div style="text-align:center; padding:20px; color:#7f8c8d;">Chưa có trao đổi nào.</div>';
+            return;
+        }
+        container.innerHTML = comments.map(c => {
+            const isMe = c.senderType !== 'STUDENT'; // Staff is always not STUDENT
+            return `
+                <div style="display:flex; flex-direction:column; align-items: ${isMe ? 'flex-end' : 'flex-start'};">
+                    <span style="font-size:11px; color:#7f8c8d; margin-bottom:2px;">${escapeHtml(c.senderName)} (${c.senderType}) - ${formatDateTime(c.createdAt)}</span>
+                    <div style="background:${isMe ? '#dcf8c6' : '#fff'}; padding:8px 12px; border-radius:12px; border:1px solid #eee; max-width:80%; font-size:14px; word-wrap:break-word;">
+                        ${escapeHtml(c.content)}
+                    </div>
+                </div>
+            `;
+        }).join("");
+        container.scrollTop = container.scrollHeight;
+    } catch(e) {
+        container.innerHTML = '<div style="text-align:center; padding:20px; color:red;">Lỗi tải tin nhắn.</div>';
     }
 }
 
@@ -48,14 +105,14 @@ function render() {
     const tbody = document.getElementById("phanhoiTableBody");
     if (!tbody) return;
 
-    const isQuanLy = getRole() === "QUANLY";
+    const canAssign = getRole() === "QUANLY" || getRole() === "CSKH";
     const assignColHead = document.querySelector(".assign-col");
     if (assignColHead) {
-        assignColHead.style.display = isQuanLy ? "table-cell" : "none";
+        assignColHead.style.display = canAssign ? "table-cell" : "none";
     }
 
     if (!feedbacks.length) {
-        tbody.innerHTML = `<tr><td colspan="${isQuanLy ? 7 : 6}" class="ph-empty">Chưa có phản hồi nào cần xử lý.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${canAssign ? 7 : 6}" class="ph-empty">Chưa có phản hồi nào cần xử lý.</td></tr>`;
         return;
     }
 
@@ -67,6 +124,9 @@ function render() {
             <td><span style="font-size:12px;background:#fbe3e4;color:#8a0c10;padding:3px 8px;border-radius:12px;">${escapeHtml(it.category || "")}</span></td>
             <td class="ph-content">
                 ${escapeHtml(it.content)}
+                <div style="margin-top: 8px;">
+                    <button class="btn-chat" data-id="${it.feedbackId}" style="padding:4px 8px; background:#3498db; color:#fff; border:none; border-radius:4px; font-size:12px; cursor:pointer;">💬 Thảo luận</button>
+                </div>
                 ${it.repairNote ? `<div style="margin-top:8px; padding:8px; background:#fef9e7; border-left:3px solid #f39c12; font-size:13px; border-radius: 4px;"><strong>Ghi chú sửa chữa:</strong> ${escapeHtml(it.repairNote)}<br><strong>Chi phí vật tư:</strong> ${it.materialCost ? Number(it.materialCost).toLocaleString() + ' VNĐ' : '0 VNĐ'}</div>` : ''}
             </td>
             <td style="font-size:13px;">${it.assignedStaffName ? escapeHtml(it.assignedStaffName) : '<span style="color:#bdc3c7">Chưa giao</span>'}</td>
@@ -82,7 +142,7 @@ function render() {
                        </select>`
                 }
             </td>
-            ${isQuanLy ? `
+            ${canAssign ? `
             <td>
                 <div class="assign-wrap" data-id="${it.feedbackId}">
                     <select class="ph-staff-select" data-id="${it.feedbackId}" data-loaded="false" style="padding:6px; border-radius:8px; border:1px solid #d7dee8; max-width:140px;">
@@ -95,6 +155,10 @@ function render() {
             ` : ""}
         </tr>
     `).join("");
+
+    tbody.querySelectorAll(".btn-chat").forEach(btn => {
+        btn.onclick = () => openChat(btn.dataset.id);
+    });
 
     tbody.querySelectorAll(".ph-status-select").forEach(sel => {
         sel.onchange = () => updateStatus(sel.getAttribute("data-id"), sel.value);
@@ -112,7 +176,7 @@ function render() {
         };
     });
 
-    if (isQuanLy) {
+    if (canAssign) {
         tbody.querySelectorAll(".ph-staff-select").forEach(sel => {
             makeSearchable(sel, {
                 placeholder: "-- Chọn NV --",
