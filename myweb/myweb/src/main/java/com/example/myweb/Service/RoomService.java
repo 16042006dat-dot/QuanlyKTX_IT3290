@@ -298,4 +298,8 @@ public class RoomService {
     public Room saveRoom(Room room) {
         return repo.save(room);
     }
+
+    public List<Room> getAllRooms() {
+        return repo.findAll();
+    }
 }

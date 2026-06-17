@@ -44,9 +44,32 @@ function initEvents() {
     if (canWrite) {
         const btnAdd = document.getElementById("btnOpenAdd");
         if (btnAdd) {
-            btnAdd.style.display = "block";
+            btnAdd.style.display = "inline-block";
             btnAdd.onclick = openAddPanel;
         }
+        
+        const btnBulkGenerate = document.getElementById("btnBulkGenerate");
+        if (btnBulkGenerate) {
+            btnBulkGenerate.style.display = "inline-block";
+            btnBulkGenerate.onclick = async () => {
+                if (!confirm("Bạn có chắc chắn muốn tạo hóa đơn tự động cho TẤT CẢ các phòng có sinh viên trong tháng này không? (Những phòng đã có hóa đơn trong tháng sẽ bị bỏ qua)")) return;
+                try {
+                    showLoading();
+                    const res = await api.post("/hoa-don/bulk", {});
+                    showSuccess(res.message || "Tạo hóa đơn thành công!");
+                    await loadData();
+                } catch(e) {
+                    showError("Lỗi: " + e.message);
+                } finally {
+                    hideLoading();
+                }
+            };
+        }
+    } else {
+        const btnBulkGenerate = document.getElementById("btnBulkGenerate");
+        if (btnBulkGenerate) btnBulkGenerate.style.display = "none";
+        const btnAdd = document.getElementById("btnOpenAdd");
+        if (btnAdd) btnAdd.style.display = "none";
     }
 
     const searchBtn = document.getElementById("searchBtn");

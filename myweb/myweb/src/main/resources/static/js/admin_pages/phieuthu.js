@@ -56,6 +56,9 @@ function initEvents() {
     const btnClearFilter = document.getElementById("btnClearFilter");
     if (btnClearFilter) btnClearFilter.onclick = clearFilter;
 
+    const btnExportCSV = document.getElementById("btnExportCSV");
+    if (btnExportCSV) btnExportCSV.onclick = exportCSV;
+
     document.querySelectorAll(".sortable").forEach(th => {
         th.onclick = () => {
             const field = th.getAttribute("data-sort");
@@ -292,5 +295,68 @@ function escapeHtml(text) {
     if (!text) return '';
     return String(text).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m]);
 }
+
+window.exportCSV = async () => {
+    try {
+        showLoading();
+        const receiptId = document.getElementById("searchReceiptId")?.value || "";
+        const studentName = document.getElementById("searchStudentName")?.value || "";
+        const studentId = document.getElementById("searchStudentId")?.value || "";
+        const invoiceId = document.getElementById("searchInvoiceId")?.value || "";
+        const paymentDate = document.getElementById("searchPaymentDate")?.value || "";
+        const status = document.getElementById("filterStatus")?.value || "";
+
+        const params = { page: 0, size: 10000, sortBy, sortDir };
+
+        if (receiptId && receiptId.trim() !== "") params.receiptId = parseInt(receiptId);
+        if (studentName && studentName.trim() !== "") params.studentName = studentName;
+        if (studentId && studentId.trim() !== "") params.studentId = studentId;
+        if (invoiceId && invoiceId.trim() !== "") params.invoiceId = parseInt(invoiceId);
+        if (status && status.trim() !== "") params.status = status;
+        if (paymentDate && paymentDate.trim() !== "") params.paymentDate = paymentDate;
+
+        const response = await api.getWithParams("/phieu-thu/search", params);
+        const data = response.content || [];
+        
+        if (!data.length) {
+            showError("Không có dữ liệu để xuất");
+            return;
+        }
+
+        let csvContent = "Mã phiếu,MSSV,Sinh viên,Mã HĐ,Số tiền,Trạng thái,Ngày đóng\\n";
+        data.forEach(pt => {
+            const statusMap = {
+                'PAID': 'Đã thanh toán',
+                'OVERDUE': 'Quá hạn',
+                'PENDING_CONFIRM': 'Chờ xác nhận',
+                'PENDING': 'Chờ thanh toán'
+            };
+            const row = [
+                pt.receiptId,
+                pt.studentId || '',
+                pt.studentName ? \`"\${pt.studentName}"\` : '',
+                pt.invoiceId || '',
+                pt.amountDue || 0,
+                statusMap[pt.status] || pt.status,
+                pt.paymentDate || 'Chưa đóng'
+            ];
+            csvContent += row.join(",") + "\\n";
+        });
+
+        const blob = new Blob(["\\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", \`phieu_thu_\${new Date().getTime()}.csv\`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showSuccess("Đã xuất Excel");
+    } catch (err) {
+        showError("Lỗi xuất Excel: " + err.message);
+    } finally {
+        hideLoading();
+    }
+};
 
 init();

@@ -186,6 +186,64 @@
             `;
         }
 
+        function renderThuNganDashboard(stats, monthly) {
+            const contentDiv = document.getElementById("app-content");
+            if (!contentDiv) return;
+
+            const labels = monthly.map(m => \`Thg \${m.month}\`);
+            const revenueData = monthly.map(m => m.revenue);
+
+            contentDiv.innerHTML = \`
+                <div style="max-width: 1400px; margin: 0 auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h1 style="font-size: 24px; font-weight: 600; color: #1a1a2e;">📊 Dashboard Tài Chính</h1>
+                        <span style="background: white; padding: 8px 16px; border-radius: 20px; font-size: 14px;">
+                            📅 \${new Date().toLocaleDateString('vi-VN')}
+                        </span>
+                    </div>
+
+                    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 28px;">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                <span class="stat-label" style="color: #e2e8f0;">💰 Tổng doanh thu</span>
+                                <span>💵</span>
+                            </div>
+                            <div class="stat-number" style="color: white;">\${formatCurrency(stats.totalRevenue)}</div>
+                            <div class="trend-up" style="color: #d1fae5;">Tổng tiền đã thu</div>
+                        </div>
+                        <div class="stat-card">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                <span class="stat-label">🧾 Hóa đơn chưa thanh toán</span>
+                                <span>⚠️</span>
+                            </div>
+                            <div class="stat-number" style="color: #ef4444;">\${stats.pendingBills}</div>
+                            <div class="trend-up" style="color: #ef4444;">Tổng: \${stats.totalBills} hóa đơn</div>
+                        </div>
+                        <div class="stat-card">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                <span class="stat-label">📋 Hợp đồng hiệu lực</span>
+                                <span>📝</span>
+                            </div>
+                            <div class="stat-number">\${stats.activeContracts}</div>
+                            <div class="trend-up">Sinh viên đang lưu trú</div>
+                        </div>
+                    </div>
+
+                    <div style="background: white; border-radius: 24px; padding: 24px; margin-bottom: 28px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                            <h3 style="font-size: 18px; font-weight: 600;">📈 Doanh thu theo tháng</h3>
+                            <span style="background: #f1f5f9; padding: 6px 14px; border-radius: 20px; font-size: 13px;">6 tháng gần nhất</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="revenueChartCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            \`;
+
+            setTimeout(() => renderLineChart(labels, revenueData), 100);
+        }
+
         function renderDashboardContent(stats, monthly) {
             const contentDiv = document.getElementById("app-content");
             if (!contentDiv) return;
@@ -300,7 +358,11 @@
                     throw new Error("Không nhận được dữ liệu thống kê");
                 }
 
-                renderDashboardContent(stats, monthly || []);
+                if (role === 'THUNGAN') {
+                    renderThuNganDashboard(stats, monthly || []);
+                } else {
+                    renderDashboardContent(stats, monthly || []);
+                }
             } catch (error) {
                 console.error("Lỗi tải dashboard:", error);
                 const contentDiv = document.getElementById("app-content");

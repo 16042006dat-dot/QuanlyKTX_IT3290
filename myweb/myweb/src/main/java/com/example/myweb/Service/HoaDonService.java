@@ -221,4 +221,57 @@ public class HoaDonService {
         phieuThuRepository.deleteAll(hoaDon.getReceipts());
         hoaDonRepository.delete(hoaDon);
     }
+
+    @Transactional
+    public int generateBulkInvoices() {
+        perm.require("INVOICE_CREATE");
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isScopedStaff = auth != null && auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_THUNGAN") || a.getAuthority().equals("ROLE_QUANLY"));
+
+        List<Integer> buildingIds = null;
+        if (isScopedStaff) {
+            buildingIds = nhanVienService.getStaffBuildingIds();
+            if (buildingIds == null || buildingIds.isEmpty()) return 0;
+        }
+
+        List<Room> allRooms = roomService.getAllRooms();
+        int count = 0;
+        java.time.LocalDate today = java.time.LocalDate.now();
+        int currentMonth = today.getMonthValue();
+        int currentYear = today.getYear();
+
+        List<HoaDon> allInvoicesThisMonth = hoaDonRepository.findAll().stream()
+                .filter(hd -> hd.getIssueDate() != null && 
+                              hd.getIssueDate().getMonthValue() == currentMonth &&
+                              hd.getIssueDate().getYear() == currentYear)
+                .collect(Collectors.toList());
+
+        for (Room r : allRooms) {
+            if (r.getStudents().isEmpty()) continue;
+            
+            if (isScopedStaff) {
+                if (r.getBuilding() == null || !buildingIds.contains(r.getBuilding().getBuildingId())) {
+                    continue;
+                }
+            }
+
+            boolean exists = allInvoicesThisMonth.stream()
+                .anyMatch(hd -> hd.getRoom().getRoomId().equals(r.getRoomId()));
+
+            if (exists) continue;
+
+            HoaDonCreateDTO dto = new HoaDonCreateDTO();
+            dto.setRoomId(r.getRoomId());
+            dto.setWaterUsage(0.0);
+            dto.setElectricityUsage(0.0);
+            dto.setIssueDate(today);
+            dto.setStatus("PENDING");
+
+            create(dto);
+            count++;
+        }
+        return count;
+    }
 }

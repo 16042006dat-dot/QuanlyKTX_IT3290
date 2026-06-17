@@ -86,4 +86,14 @@ public class HoaDonController {
     public void delete(@PathVariable Integer id) {
         hoaDonService.delete(id);
     }
+
+    @PostMapping("/bulk")
+    @PreAuthorize("hasAuthority('INVOICE_CREATE')")
+    public java.util.Map<String, Object> generateBulk() {
+        int count = hoaDonService.generateBulkInvoices();
+        java.util.Map<String, Object> res = new java.util.HashMap<>();
+        res.put("count", count);
+        res.put("message", "Tạo thành công " + count + " hóa đơn mới");
+        return res;
+    }
 }
