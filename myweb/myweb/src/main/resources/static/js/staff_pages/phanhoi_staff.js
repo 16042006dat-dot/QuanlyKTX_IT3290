@@ -72,9 +72,15 @@ function render() {
             <td style="font-size:13px;">${it.assignedStaffName ? escapeHtml(it.assignedStaffName) : '<span style="color:#bdc3c7">Chưa giao</span>'}</td>
             <td class="ph-time">${formatDateTime(it.createdAt)}</td>
             <td>
-                <select class="ph-status-select" data-id="${it.feedbackId}">
-                    ${statusOptions.map(s => `<option value="${s}" ${s === it.status ? "selected" : ""}>${s}</option>`).join("")}
-                </select>
+                ${getRole() === "VESINH"
+                    ? `<label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:bold; color:${it.status === 'Đã xử lý' ? '#27ae60' : '#e67e22'}">
+                        <input type="checkbox" class="ph-status-checkbox" data-id="${it.feedbackId}" ${it.status === 'Đã xử lý' ? 'checked disabled' : ''} style="width:18px;height:18px;margin:0;">
+                        ${it.status === 'Đã xử lý' ? 'Đã hoàn thành' : 'Đánh dấu xong'}
+                       </label>`
+                    : `<select class="ph-status-select" data-id="${it.feedbackId}">
+                        ${statusOptions.map(s => `<option value="${s}" ${s === it.status ? "selected" : ""}>${s}</option>`).join("")}
+                       </select>`
+                }
             </td>
             ${isQuanLy ? `
             <td>
@@ -92,6 +98,18 @@ function render() {
 
     tbody.querySelectorAll(".ph-status-select").forEach(sel => {
         sel.onchange = () => updateStatus(sel.getAttribute("data-id"), sel.value);
+    });
+
+    tbody.querySelectorAll(".ph-status-checkbox").forEach(cb => {
+        cb.onchange = () => {
+            if (cb.checked) {
+                if (confirm("Xác nhận đã hoàn thành công việc vệ sinh này?")) {
+                    updateStatus(cb.getAttribute("data-id"), "Đã xử lý");
+                } else {
+                    cb.checked = false;
+                }
+            }
+        };
     });
 
     if (isQuanLy) {
