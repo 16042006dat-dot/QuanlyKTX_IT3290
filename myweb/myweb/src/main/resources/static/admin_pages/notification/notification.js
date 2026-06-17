@@ -69,13 +69,21 @@ export function initNotification() {
                 tempDiv.innerHTML = n.content;
                 const plainText = tempDiv.textContent || tempDiv.innerText || "";
 
+                let unreadBadge = '';
+                if (!isUser && n.hasUnreadCommentsForAdmin) {
+                    unreadBadge = `<div title="Có bình luận mới" style="position: absolute; top: -6px; left: -6px; width: 24px; height: 24px; background: #ef4444; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 10;">!</div>`;
+                } else if (isUser && n.hasUnreadRepliesForStudent) {
+                    unreadBadge = `<div title="Có phản hồi mới" style="position: absolute; top: -6px; left: -6px; width: 24px; height: 24px; background: #ef4444; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 10;">!</div>`;
+                }
+
                 return `
                     <div class="notif-card" style="position: relative; cursor: pointer;" onclick="window.location.href='/user_pages/notification/notification_detail.html?id=${n.id}'">
+                        ${unreadBadge}
                         ${imgHtml}
                         <div class="notif-content">
                             <h3 class="notif-title">${n.title}</h3>
                             <p class="notif-text">${plainText}</p>
-                            <p class="notif-time">⏳ ${dateStr}</p>
+                            <p class="notif-time">⏳ ${dateStr} • ${n.likesCount || 0} Thích • ${n.comments ? n.comments.length : 0} Bình luận</p>
                         </div>
                         ${!isUser ? `<button class="btn-delete-notif" data-id="${n.id}" style="position: absolute; top: 16px; right: 16px; background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500;">🗑 Xóa</button>` : ''}
                     </div>

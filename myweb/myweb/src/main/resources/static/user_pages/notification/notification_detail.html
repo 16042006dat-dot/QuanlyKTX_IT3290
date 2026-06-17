@@ -6,16 +6,46 @@
     <link rel="stylesheet" href="../../css/base.css">
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     <style>
-        body.dark-mode #notif-detail-container { background: #2d3748 !important; color: #e2e8f0 !important; box-shadow: none !important; border: 1px solid #4a5568 !important; }
-        body.dark-mode #notif-detail-container h2 { color: #f8fafc !important; }
-        body.dark-mode #notif-detail-container div[style*="color: #334155"] { color: #cbd5e1 !important; }
-        body.dark-mode .page-header button { background: #2d3748 !important; border-color: #4a5568 !important; color: #f8fafc !important; }
+        .page-header button { background: white; border: 1px solid #e2e8f0; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; color: #64748b; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: all 0.2s; }
+        
+        #notif-detail-container { background: white; border-radius: 16px; padding: 40px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); max-width: 900px; margin: 0 auto; }
+        
+        .reaction-btn { padding: 8px 16px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; transition: background 0.2s; border: none; font-size: 15px; }
+        .reaction-btn.liked { background: #e0f2fe; color: #0284c7; }
+        .reaction-btn.unliked { background: transparent; color: #64748b; }
+        .reaction-btn.disliked { background: #fee2e2; color: #dc2626; }
+        .reaction-btn.undisliked { background: transparent; color: #64748b; }
+        .reaction-btn:hover { background: #f1f5f9; }
+        
+        .comment-bg { background: #f1f5f9; padding: 10px 14px; border-radius: 18px; display: inline-block; color: #334155; }
+        .comment-bg-reply { background: #f1f5f9; padding: 8px 12px; border-radius: 16px; display: inline-block; color: #334155; }
+        .comment-input { border: 1px solid #cbd5e1; border-radius: 18px; padding: 10px 16px; font-family: inherit; font-size: 15px; resize: none; overflow: hidden; min-height: 42px; outline: none; background: #f8fafc; width: 100%; box-sizing: border-box; }
+        .comment-author { font-weight: 600; font-size: 14px; color: #1e293b; margin-bottom: 2px; }
+        .comment-text { font-size: 15px; white-space: pre-line; word-break: break-word; }
+        
+        .btn-reply-text { font-weight: 600; cursor: pointer; transition: color 0.2s; }
+        .btn-reply-text:hover { color: #0284c7; text-decoration: underline; }
+
+        body.dark-mode #notif-detail-container { background: #242526 !important; color: #e4e6eb !important; border: none !important; box-shadow: 0 1px 2px rgba(0,0,0,0.2) !important; }
+        body.dark-mode #notif-detail-container h2 { color: #e4e6eb !important; }
+        body.dark-mode #notif-detail-container div[style*="color: #334155"] { color: #b0b3b8 !important; }
+        body.dark-mode .page-header button { background: #3a3b3c !important; border-color: #3a3b3c !important; color: #e4e6eb !important; }
+        body.dark-mode .reaction-btn:hover { background: #3a3b3c !important; }
+        body.dark-mode .reaction-btn.unliked, body.dark-mode .reaction-btn.undisliked { color: #b0b3b8; }
+        body.dark-mode .reaction-btn.liked { background: rgba(45, 136, 255, 0.2); color: #2d88ff; }
+        body.dark-mode .reaction-btn.disliked { background: rgba(240, 40, 73, 0.2); color: #f02849; }
+        body.dark-mode .comment-bg, body.dark-mode .comment-bg-reply { background: #3a3b3c !important; color: #e4e6eb !important; }
+        body.dark-mode .comment-input { background: #3a3b3c !important; border-color: transparent !important; color: #e4e6eb !important; }
+        body.dark-mode .comment-author { color: #e4e6eb !important; }
+        body.dark-mode .btn-reply-text { color: #b0b3b8; }
+        body.dark-mode .btn-reply-text:hover { color: #2d88ff; }
+        
     </style>
 </head>
 <body>
     <script type="module">
-        import { checkAuth, renderLayout, logout } from "../../js/layout.js?v=5";
-        import { initNotificationDetail } from "./notification_detail.js?v=5";
+        import { checkAuth, renderLayout, logout } from "../../js/layout.js?v=6";
+        import { initNotificationDetail } from "./notification_detail.js?v=6";
 
         window.handleLogout = logout;
         checkAuth();
@@ -25,13 +55,13 @@
             const appContent = document.getElementById("app-content");
             appContent.innerHTML = `
                 <div class="page-header" style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
-                    <button onclick="window.history.back()" style="background: white; border: 1px solid #e2e8f0; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; color: #64748b; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: all 0.2s;">
+                    <button onclick="window.history.back()">
                         ⬅
                     </button>
                     <h1 class="page-title" style="margin: 0; font-size: 24px; font-weight: 600;">Nội dung thông báo</h1>
                 </div>
 
-                <div id="notif-detail-container" style="background: white; border-radius: 16px; padding: 40px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); max-width: 900px; margin: 0 auto;">
+                <div id="notif-detail-container">
                     <div style="text-align: center; color: #94a3b8; font-size: 16px; padding: 40px;">Đang tải nội dung...</div>
                 </div>
             `;
