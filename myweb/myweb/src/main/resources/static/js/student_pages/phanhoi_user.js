@@ -27,6 +27,7 @@ let currentChatFeedbackId = null;
 function initChatEvents() {
     const closeBtn = document.getElementById("closeChatBtn");
     const sendBtn = document.getElementById("sendChatBtn");
+    const chatInput = document.getElementById("chatInput");
 
     if (closeBtn) {
         closeBtn.onclick = () => {
@@ -35,21 +36,31 @@ function initChatEvents() {
         };
     }
 
+    const sendAction = async () => {
+        const text = chatInput ? chatInput.value.trim() : "";
+        if (!text || !currentChatFeedbackId) return;
+        
+        try {
+            if (sendBtn) sendBtn.disabled = true;
+            await api.post(`/phan-hoi/${currentChatFeedbackId}/comments`, { content: text });
+            if (chatInput) chatInput.value = "";
+            await loadChat(currentChatFeedbackId);
+        } catch(e) {
+            showError("Lỗi gửi tin nhắn: " + e.message);
+        } finally {
+            if (sendBtn) sendBtn.disabled = false;
+        }
+    };
+
     if (sendBtn) {
-        sendBtn.onclick = async () => {
-            const input = document.getElementById("chatInput");
-            const text = input ? input.value.trim() : "";
-            if (!text || !currentChatFeedbackId) return;
-            
-            try {
-                sendBtn.disabled = true;
-                await api.post(`/phan-hoi/${currentChatFeedbackId}/comments`, { content: text });
-                if (input) input.value = "";
-                await loadChat(currentChatFeedbackId);
-            } catch(e) {
-                showError(e.message);
-            } finally {
-                sendBtn.disabled = false;
+        sendBtn.onclick = sendAction;
+    }
+
+    if (chatInput) {
+        chatInput.onkeypress = (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                sendAction();
             }
         };
     }

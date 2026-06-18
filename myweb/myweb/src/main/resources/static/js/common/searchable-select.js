@@ -73,7 +73,12 @@ export function makeSearchable(select, opts = {}) {
     input.addEventListener("blur", () => { setTimeout(() => { hide(); syncInput(); }, 160); });
 
     // Cho code ngoài cập nhật danh sách sau khi nạp options động
-    select._ssRefresh = () => { syncInput(); if (panel.style.display === "block") buildList(input.value); };
+    select._ssRefresh = () => { 
+        if (document.activeElement !== input) {
+            syncInput(); 
+        }
+        if (panel.style.display === "block") buildList(input.value); 
+    };
 
     syncInput();
 }

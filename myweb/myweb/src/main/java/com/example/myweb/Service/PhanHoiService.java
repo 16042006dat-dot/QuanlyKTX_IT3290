@@ -200,50 +200,18 @@ public class PhanHoiService {
                 .filter(nv -> FEEDBACK_ROLES.contains(NhanVienService.positionToRole(nv.getPosition())))
                 .collect(Collectors.toList());
 
+        // Cho phép chọn bất cứ nhân viên nào để giao việc (không bị giới hạn bởi tòa nhà, kể cả khi SV chưa có phòng)
         if (building == null) {
-            // SV chưa ở tòa: nếu là Admin thì vẫn hiện toàn bộ nhân viên
-            if (isAdmin()) {
-                result.put("cskhHandles", false);
-                result.put("buildingName", "Không xác định (SV chưa có phòng)");
-                result.put("eligibleStaff", allFeedbackStaff.stream()
-                        .map(this::toStaffSummaryDTO).collect(Collectors.toList()));
-            } else {
-                result.put("cskhHandles", true);
-                result.put("buildingName", null);
-                result.put("eligibleStaff", List.of());
-            }
-            return result;
+            result.put("cskhHandles", false);
+            result.put("buildingName", "Không xác định (SV chưa có phòng)");
+        } else {
+            result.put("cskhHandles", false);
+            result.put("buildingName", building.getBuildingName());
         }
 
-        Integer buildingId = building.getBuildingId();
-        result.put("cskhHandles", false);
-        result.put("buildingName", building.getBuildingName());
-
-        // Admin: hiện TẤT CẢ nhân viên xử lý phản hồi, không giới hạn tòa
-        if (isAdmin()) {
-            result.put("eligibleStaff", allFeedbackStaff.stream()
-                    .map(this::toStaffSummaryDTO).collect(Collectors.toList()));
-            return result;
-        }
-
-        // CSKH/QUANLY: lọc theo tòa
         List<NhanVienSummaryDTO> eligible = allFeedbackStaff.stream()
-                .filter(nv -> {
-                    boolean assignedHere = nv.getAssignedBuilding() != null
-                            && buildingId.equals(nv.getAssignedBuilding().getBuildingId());
-                    boolean managesHere = nv.getBuildings().stream()
-                            .anyMatch(b -> buildingId.equals(b.getBuildingId()));
-                    return assignedHere || managesHere;
-                })
                 .map(this::toStaffSummaryDTO)
                 .collect(Collectors.toList());
-
-        // Nếu không có nhân viên nào gán cho tòa → hiện toàn bộ nhân viên
-        if (eligible.isEmpty()) {
-            eligible = allFeedbackStaff.stream()
-                    .map(this::toStaffSummaryDTO).collect(Collectors.toList());
-            result.put("buildingName", building.getBuildingName() + " (hiện tất cả NV)");
-        }
 
         result.put("eligibleStaff", eligible);
         return result;
