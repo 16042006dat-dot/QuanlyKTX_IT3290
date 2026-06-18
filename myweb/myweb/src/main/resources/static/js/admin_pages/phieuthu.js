@@ -79,10 +79,11 @@ function closeDetailPanel() {
 }
 
 function clearFilter() {
-    document.getElementById("searchStudentName").value = "";
-    document.getElementById("searchStudentId").value = "";
-    document.getElementById("searchPaymentDate").value = "";
-    document.getElementById("filterStatus").value = "";
+    const fields = ["searchReceiptId", "searchStudentName", "searchStudentId", "searchInvoiceId", "searchPaymentDate", "filterStatus"];
+    fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+    });
     currentPage = 0;
     loadData();
 }
@@ -216,7 +217,7 @@ window.viewDetail = async (id) => {
         detailContent.innerHTML = '';
         detailContent.appendChild(clone);
 
-        const canPay = !isUserAdmin && !isUserThuNgan && pt.status === 'PENDING';
+        const canPay = !isUserAdmin && !isUserThuNgan && pt.status === 'PENDING' && pt.student?.studentId === currentUsername;
         const canConfirm = canWrite && pt.status === 'PENDING_CONFIRM';
         const detailActions = document.getElementById("detailActions");
         const btnPayInDetail = document.getElementById("btnPayInDetail");
@@ -323,7 +324,7 @@ window.exportCSV = async () => {
             return;
         }
 
-        let csvContent = "Mã phiếu,MSSV,Sinh viên,Mã HĐ,Số tiền,Trạng thái,Ngày đóng\\n";
+        let csvContent = "Mã phiếu,MSSV,Sinh viên,Mã HĐ,Số tiền,Trạng thái,Ngày đóng\n";
         data.forEach(pt => {
             const statusMap = {
                 'PAID': 'Đã thanh toán',
@@ -334,20 +335,20 @@ window.exportCSV = async () => {
             const row = [
                 pt.receiptId,
                 pt.studentId || '',
-                pt.studentName ? \`"\${pt.studentName}"\` : '',
+                pt.studentName ? `"${pt.studentName}"` : '',
                 pt.invoiceId || '',
                 pt.amountDue || 0,
                 statusMap[pt.status] || pt.status,
                 pt.paymentDate || 'Chưa đóng'
             ];
-            csvContent += row.join(",") + "\\n";
+            csvContent += row.join(",") + "\n";
         });
 
-        const blob = new Blob(["\\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.setAttribute("href", url);
-        link.setAttribute("download", \`phieu_thu_\${new Date().getTime()}.csv\`);
+        link.setAttribute("download", `phieu_thu_${new Date().getTime()}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
