@@ -98,7 +98,7 @@
 <body>
 
     <script type="module">
-        import { checkAuth, renderLayout, logout, getUsername, getRole } from "./js/layout.js?v=3";
+        import { checkAuth, renderLayout, logout, getUsername, getRole, getMenuItems } from "./js/layout.js?v=4";
         import { dashboardAPI } from "./js/dashboard-api.js?v=2";
 
         window.handleLogout = logout;
@@ -355,10 +355,40 @@
             }, 100);
         }
 
+        // Vai trò được xem dashboard doanh thu/thống kê
+        const DASHBOARD_ROLES = ['ADMIN', 'QUANLY', 'THUNGAN'];
+
+        // Trang chủ dạng thẻ cho các vai trò không xem dashboard (giống trang sinh viên)
+        function renderStaffHome(role) {
+            const contentDiv = document.getElementById("app-content");
+            if (!contentDiv) return;
+            const items = getMenuItems(role).filter(it => it.href !== "/index.html");
+            const cards = items.map(it => `
+                <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='${it.href}'">
+                    <div style="font-size: 40px; margin-bottom: 12px;">${it.icon}</div>
+                    <h3 style="font-size: 18px; font-weight: 600; color: #1e293b;">${it.label}</h3>
+                    <p style="font-size: 14px; color: #94a3b8; margin-top: 8px;">${it.desc || ''}</p>
+                </div>`).join("");
+            contentDiv.innerHTML = `
+                <div style="max-width: 1000px; margin: 0 auto; text-align: center; padding-top: 50px;">
+                    <img src="/img/Home/logo-dhbk.png" alt="ĐHBK" style="width: 120px; margin-bottom: 24px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1));">
+                    <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 16px; color: #b80f14;">Chào mừng đến với Hệ thống Quản lý KTX ĐHBK</h1>
+                    <p style="font-size: 18px; color: #64748b; margin-bottom: 40px; line-height: 1.6;">Chọn một chức năng bên dưới để bắt đầu công việc.</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; max-width: 800px; margin: 0 auto;">
+                        ${cards}
+                    </div>
+                </div>`;
+        }
+
         async function loadDashboardStats() {
             const role = getRole();
             if (role === 'USER') {
                 renderStudentDashboard();
+                return;
+            }
+            // Chỉ ADMIN/QUẢN LÝ/THU NGÂN xem dashboard doanh thu; vai trò khác xem thẻ chức năng
+            if (!DASHBOARD_ROLES.includes(role)) {
+                renderStaffHome(role);
                 return;
             }
 

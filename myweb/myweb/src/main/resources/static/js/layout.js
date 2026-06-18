@@ -10,68 +10,58 @@ const navItem = (href, icon, label) => `
         </a>
 `;
 
-// Menu theo từng vai trò
-const buildMenu = (role) => {
-    const home = navItem("/index.html", "🏠", "Trang chủ");
-
-    switch (role) {
-        case "ADMIN":
-            return home
-                + navItem("/admin_pages/notification/notification.html", "📢", "Thông báo")
-                + navItem("/admin_pages/student/student.html", "👨‍🎓", "Sinh viên")
-                + navItem("/admin_pages/room/room.html", "🚪", "Quản lý phòng")
-                + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
-                + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
-                + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu")
-                + navItem("/admin_pages/nhanvien/nhanvien.html", "👨‍💼", "Nhân viên")
-                + navItem("/admin_pages/toanha/toanha.html", "🏢", "Tòa nhà")
-                + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị")
-                + navItem("/admin_pages/phanhoi/phanhoi.html", "💬", "Phản hồi")
-                + navItem("/admin_pages/taikhoan/taikhoan.html", "🔐", "Tài khoản");
-
-        case "QUANLY":
-            return home
-                + navItem("/admin_pages/notification/notification.html", "📢", "Thông báo")
-                + navItem("/admin_pages/student/student.html", "👨‍🎓", "Sinh viên")
-                + navItem("/admin_pages/room/room.html", "🚪", "Phòng của tòa")
-                + navItem("/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng")
-                + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
-                + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu")
-                + navItem("/admin_pages/nhanvien/nhanvien.html", "👨‍💼", "Nhân viên của tôi")
-                + navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi tòa");
-
-        case "THUNGAN":
-            return home
-                + navItem("/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn")
-                + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu");
-
-        case "BAOVE":
-            return home
-                + navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi")
-                + navItem("/staff_pages/ravao/ravao.html", "🚧", "Ra vào tòa");
-
-        case "VESINH":
-            return navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi");
-
-        case "BAODUONG":
-            return home
-                + navItem("/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi")
-                + navItem("/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị");
-
-        case "CSKH":
-            return home
-                + navItem("/staff_pages/cskh/cskh.html", "🎧", "Phản hồi CSKH");
-
-        case "USER":
-        default:
-            return home
-                + navItem("/admin_pages/notification/notification.html", "📢", "Thông báo")
-                + navItem("/student_pages/student/student_user.html", "👤", "Thông tin của tôi")
-                + navItem("/student_pages/hopdong/hopdong_user.html", "📄", "Hợp đồng của tôi")
-                + navItem("/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu của tôi")
-                + navItem("/student_pages/phanhoi/phanhoi_user.html", "📢", "Phản hồi");
-    }
+// Menu theo từng vai trò - dữ liệu dùng chung cho cả sidebar lẫn thẻ trang chủ
+// Mỗi mục: [href, icon, label, mô tả ngắn]
+const HOME = ["/index.html", "🏠", "Trang chủ", "Tổng quan hệ thống"];
+const MENU = {
+    ADMIN: [HOME,
+        ["/admin_pages/notification/notification.html", "📢", "Thông báo", "Quản lý thông báo KTX"],
+        ["/admin_pages/student/student.html", "👨‍🎓", "Sinh viên", "Quản lý hồ sơ sinh viên"],
+        ["/admin_pages/room/room.html", "🚪", "Quản lý phòng", "Quản lý phòng ở"],
+        ["/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng", "Quản lý hợp đồng thuê phòng"],
+        ["/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn", "Quản lý hóa đơn điện nước"],
+        ["/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu", "Quản lý phiếu thu, thanh toán"],
+        ["/admin_pages/nhanvien/nhanvien.html", "👨‍💼", "Nhân viên", "Quản lý nhân viên"],
+        ["/admin_pages/toanha/toanha.html", "🏢", "Tòa nhà", "Quản lý tòa nhà"],
+        ["/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị", "Quản lý thiết bị"],
+        ["/admin_pages/phanhoi/phanhoi.html", "💬", "Phản hồi", "Tiếp nhận & xử lý phản hồi"],
+        ["/admin_pages/taikhoan/taikhoan.html", "🔐", "Tài khoản", "Quản lý tài khoản & phân quyền"]],
+    QUANLY: [HOME,
+        ["/admin_pages/notification/notification.html", "📢", "Thông báo", "Quản lý thông báo KTX"],
+        ["/admin_pages/student/student.html", "👨‍🎓", "Sinh viên", "Quản lý hồ sơ sinh viên"],
+        ["/admin_pages/room/room.html", "🚪", "Phòng của tòa", "Quản lý phòng trong tòa"],
+        ["/admin_pages/hopdong/hopdong.html", "📄", "Hợp đồng", "Duyệt & quản lý hợp đồng"],
+        ["/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn", "Quản lý hóa đơn điện nước"],
+        ["/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu", "Quản lý phiếu thu"],
+        ["/admin_pages/nhanvien/nhanvien.html", "👨‍💼", "Nhân viên của tôi", "Quản lý nhân viên thuộc tòa"],
+        ["/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi tòa", "Xử lý phản hồi của tòa"]],
+    THUNGAN: [HOME,
+        ["/admin_pages/hoadon/hoadon.html", "🧾", "Hóa đơn", "Quản lý hóa đơn điện nước"],
+        ["/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu", "Thu tiền & xác nhận thanh toán"]],
+    BAOVE: [HOME,
+        ["/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi", "Tiếp nhận & xử lý phản hồi an ninh"],
+        ["/staff_pages/ravao/ravao.html", "🚧", "Ra vào tòa", "Ghi nhận lịch sử ra/vào"]],
+    VESINH: [
+        ["/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi", "Tiếp nhận & xử lý phản hồi vệ sinh"]],
+    BAODUONG: [HOME,
+        ["/staff_pages/phanhoi/phanhoi_staff.html", "📢", "Phản hồi", "Tiếp nhận & xử lý phản hồi bảo dưỡng"],
+        ["/admin_pages/thietbi/thietbi.html", "🔧", "Thiết bị", "Quản lý & bảo dưỡng thiết bị"]],
+    CSKH: [HOME,
+        ["/staff_pages/cskh/cskh.html", "🎧", "Phản hồi CSKH", "Chăm sóc & hỗ trợ sinh viên"]],
+    USER: [HOME,
+        ["/admin_pages/notification/notification.html", "📢", "Thông báo", "Xem thông báo từ KTX"],
+        ["/student_pages/student/student_user.html", "👤", "Thông tin của tôi", "Xem thông tin phòng ở"],
+        ["/student_pages/hopdong/hopdong_user.html", "📄", "Hợp đồng của tôi", "Xem & đăng ký hợp đồng"],
+        ["/admin_pages/phieuthu/phieuthu.html", "💰", "Phiếu thu của tôi", "Xem & thanh toán phiếu thu"],
+        ["/student_pages/phanhoi/phanhoi_user.html", "📢", "Phản hồi", "Gửi yêu cầu hỗ trợ"]],
 };
+
+// Danh sách mục menu của vai trò (dạng object) - dùng cho thẻ trang chủ
+export const getMenuItems = (role) => (MENU[role] || MENU.USER)
+    .map(([href, icon, label, desc]) => ({ href, icon, label, desc }));
+
+// Sidebar: render từ cùng nguồn dữ liệu
+const buildMenu = (role) => getMenuItems(role).map((it) => navItem(it.href, it.icon, it.label)).join("");
 
 export const renderLayout = (title) => {
     const role = getRole();
