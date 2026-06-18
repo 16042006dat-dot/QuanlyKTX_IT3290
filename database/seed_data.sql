@@ -1,124 +1,144 @@
 /* =============================================================
-   QLKTX - SEED DATA (du lieu mau day du de test)
-   Chay SAU khi Spring Boot da khoi dong lan dau (da co bang + roles).
+   QLKTX - SEED DATA CHAN THUC (RESEED an toan)
+   Chay SAU khi Spring Boot khoi dong lan dau (da co bang + roles).
    Mat khau moi tai khoan: 123456
-   ID dung offset cao (building 101+, room 201+, staff 101+, MSSV 2024xxxx)
-   de KHONG dung do voi du lieu san co.
+   Chay lai nhieu lan deu duoc: tu xoa dung du lieu seed cu roi nap lai.
+   Khong dung den du lieu khac (admin va du lieu ban tu tao van giu nguyen).
    ============================================================= */
 USE QLKTX;
 GO
-
--- Bat buoc cho INSERT vao bang co trigger (vd receipt) - tranh loi 1934
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
-
-IF EXISTS (SELECT 1 FROM dbo.account WHERE username = N'qlb1')
-BEGIN
-    PRINT N'>> Seed data da ton tai (qlb1). Bo qua de tranh trung lap.';
-    RETURN;
-END
-
 SET NOCOUNT ON;
+
 BEGIN TRY
 BEGIN TRAN;
 
--- 1. BUILDING (staff_id = NULL truoc, update manager sau khi co staff)
+-- Tam tat trigger tren invoice/receipt khi seed (vd trg_auto_create_receipt tu sinh phieu thu)
+-- De seed chu dong, dung so lieu. Trigger se tu bat lai (ke ca khi rollback).
+DISABLE TRIGGER ALL ON dbo.invoice;
+DISABLE TRIGGER ALL ON dbo.receipt;
+
+-- ===== Xoa du lieu seed cu (theo dung dai ID/username da tao) =====
+DELETE FROM dbo.ra_vao        WHERE record_id   BETWEEN 801 AND 899;
+DELETE FROM dbo.feedback      WHERE feedback_id BETWEEN 701 AND 799;
+DELETE FROM dbo.receipt       WHERE receipt_id  BETWEEN 501 AND 599;
+DELETE FROM dbo.receipt       WHERE invoice_id  BETWEEN 401 AND 499;  -- phieu thu tao qua web tro toi hoa don seed
+DELETE FROM dbo.invoice       WHERE invoice_id  BETWEEN 401 AND 499;
+DELETE FROM dbo.contract      WHERE contract_id BETWEEN 301 AND 399;
+DELETE FROM dbo.equipment     WHERE equipment_id BETWEEN 601 AND 699;
+DELETE FROM dbo.student_phone WHERE student_id IN (N'20244905', N'20244252', N'20245650', N'20243458', N'20248670', N'20241448', N'20242973', N'20246439', N'20245318', N'20244272', N'20241732', N'20244020', N'20247057', N'20244311', N'20242281', N'20244071', N'20248804', N'20242414', N'20245779', N'20246154');
+DELETE FROM dbo.staff_phone   WHERE staff_id BETWEEN 101 AND 199;
+-- Go account_roles (do app backfill) truoc khi xoa account
+DELETE FROM dbo.account_roles WHERE username IN (SELECT username FROM dbo.account WHERE staff_id BETWEEN 101 AND 199 OR student_id IN (N'20244905', N'20244252', N'20245650', N'20243458', N'20248670', N'20241448', N'20242973', N'20246439', N'20245318', N'20244272', N'20241732', N'20244020', N'20247057', N'20244311', N'20242281', N'20244071', N'20248804', N'20242414', N'20245779', N'20246154') OR student_id BETWEEN N'20240001' AND N'20240020');
+DELETE FROM dbo.account       WHERE staff_id BETWEEN 101 AND 199 OR student_id IN (N'20244905', N'20244252', N'20245650', N'20243458', N'20248670', N'20241448', N'20242973', N'20246439', N'20245318', N'20244272', N'20241732', N'20244020', N'20247057', N'20244311', N'20242281', N'20244071', N'20248804', N'20242414', N'20245779', N'20246154');
+DELETE FROM dbo.student       WHERE student_id IN (N'20244905', N'20244252', N'20245650', N'20243458', N'20248670', N'20241448', N'20242973', N'20246439', N'20245318', N'20244272', N'20241732', N'20244020', N'20247057', N'20244311', N'20242281', N'20244071', N'20248804', N'20242414', N'20245779', N'20246154');
+-- Don seed PHIEN BAN CU (MSSV 20240001..20240020) neu con sot lai
+DELETE FROM dbo.student_phone WHERE student_id BETWEEN N'20240001' AND N'20240020';
+DELETE FROM dbo.account       WHERE student_id BETWEEN N'20240001' AND N'20240020';
+DELETE FROM dbo.student       WHERE student_id BETWEEN N'20240001' AND N'20240020';
+DELETE FROM dbo.room          WHERE room_id BETWEEN 201 AND 299;
+UPDATE dbo.building SET staff_id = NULL WHERE building_id BETWEEN 101 AND 199;
+UPDATE dbo.staff SET assigned_building_id = NULL, supervisor_id = NULL WHERE staff_id BETWEEN 101 AND 199;
+DELETE FROM dbo.building      WHERE building_id BETWEEN 101 AND 199;
+DELETE FROM dbo.staff         WHERE staff_id BETWEEN 101 AND 199;
+
+-- 1. BUILDING (5 toa) - staff_id NULL truoc, gan quan ly sau
 SET IDENTITY_INSERT dbo.building ON;
 INSERT INTO dbo.building (building_id, floor_count, staff_id, start_date, building_name) VALUES
-(101, 5, NULL, '2023-01-01', N'Tòa B1'),
-(102, 6, NULL, '2023-02-01', N'Tòa B2'),
-(103, 7, NULL, '2023-03-01', N'Tòa B3'),
-(104, 8, NULL, '2023-04-01', N'Tòa B4'),
-(105, 9, NULL, '2023-05-01', N'Tòa B5');
+(101, 7, NULL, CAST(DATEADD(MONTH, -63, GETDATE()) AS date), N'Tòa nhà B3'),
+(102, 11, NULL, CAST(DATEADD(MONTH, -44, GETDATE()) AS date), N'Tòa nhà B5'),
+(103, 5, NULL, CAST(DATEADD(MONTH, -47, GETDATE()) AS date), N'Tòa nhà B7'),
+(104, 8, NULL, CAST(DATEADD(MONTH, -45, GETDATE()) AS date), N'Tòa nhà B9'),
+(105, 11, NULL, CAST(DATEADD(MONTH, -92, GETDATE()) AS date), N'Tòa nhà B11');
 SET IDENTITY_INSERT dbo.building OFF;
 
--- 2. ROOM (201-220) - 4 phong moi toa
+-- 2. ROOM (201-220) - 4 phong/toa; phong day -> 'Đã đầy', con lai 'Còn trống'
 SET IDENTITY_INSERT dbo.room ON;
 INSERT INTO dbo.room (room_id, building_id, capacity, price, room_name, status) VALUES
-(201, 101, 4, 800000, N'B1-101', N'Trống'),
-(202, 101, 6, 1000000, N'B1-202', N'Trống'),
-(203, 101, 8, 1200000, N'B1-303', N'Trống'),
-(204, 101, 4, 1400000, N'B1-404', N'Trống'),
-(205, 102, 6, 800000, N'B2-101', N'Trống'),
-(206, 102, 8, 1000000, N'B2-202', N'Trống'),
-(207, 102, 4, 1200000, N'B2-303', N'Trống'),
-(208, 102, 6, 1400000, N'B2-404', N'Trống'),
-(209, 103, 8, 800000, N'B3-101', N'Trống'),
-(210, 103, 4, 1000000, N'B3-202', N'Trống'),
-(211, 103, 6, 1200000, N'B3-303', N'Trống'),
-(212, 103, 8, 1400000, N'B3-404', N'Trống'),
-(213, 104, 4, 800000, N'B4-101', N'Trống'),
-(214, 104, 6, 1000000, N'B4-202', N'Trống'),
-(215, 104, 8, 1200000, N'B4-303', N'Trống'),
-(216, 104, 4, 1400000, N'B4-404', N'Trống'),
-(217, 105, 6, 800000, N'B5-101', N'Đầy'),
-(218, 105, 8, 1000000, N'B5-202', N'Đầy'),
-(219, 105, 4, 1200000, N'B5-303', N'Đầy'),
-(220, 105, 6, 1400000, N'B5-404', N'Đầy');
+(201, 101, 6, 650000, N'P.101', N'Còn trống'),
+(202, 101, 8, 1300000, N'P.202', N'Còn trống'),
+(203, 101, 2, 1300000, N'P.303', N'Đã đầy'),
+(204, 101, 4, 1300000, N'P.404', N'Còn trống'),
+(205, 102, 6, 780000, N'P.101', N'Còn trống'),
+(206, 102, 2, 1300000, N'P.202', N'Đã đầy'),
+(207, 102, 8, 450000, N'P.303', N'Còn trống'),
+(208, 102, 4, 1300000, N'P.404', N'Còn trống'),
+(209, 103, 3, 1100000, N'P.101', N'Còn trống'),
+(210, 103, 5, 780000, N'P.202', N'Còn trống'),
+(211, 103, 6, 900000, N'P.303', N'Còn trống'),
+(212, 103, 4, 900000, N'P.404', N'Còn trống'),
+(213, 104, 6, 520000, N'P.101', N'Còn trống'),
+(214, 104, 8, 450000, N'P.202', N'Còn trống'),
+(215, 104, 6, 650000, N'P.303', N'Còn trống'),
+(216, 104, 8, 1300000, N'P.404', N'Còn trống'),
+(217, 105, 6, 520000, N'P.101', N'Còn trống'),
+(218, 105, 8, 900000, N'P.202', N'Còn trống'),
+(219, 105, 4, 1300000, N'P.303', N'Còn trống'),
+(220, 105, 8, 900000, N'P.404', N'Còn trống');
 SET IDENTITY_INSERT dbo.room OFF;
 
--- 3. STAFF (101-120) - quan ly la supervisor cua nhan vien cung toa
+-- 3. STAFF (101-120) - quan ly la cap tren cua nhan vien cung toa
 SET IDENTITY_INSERT dbo.staff ON;
 INSERT INTO dbo.staff (staff_id, full_name, position, supervisor_id, assigned_building_id) VALUES
-(101, N'Phạm Đức Dũng', N'Quản lý', NULL, 101),
-(102, N'Hoàng Minh Hà', N'Quản lý', NULL, 102),
-(103, N'Vũ Thu Hùng', N'Quản lý', NULL, 103),
-(104, N'Đặng Ngọc Khoa', N'Quản lý', NULL, 104),
-(105, N'Bùi Quang Lan', N'Quản lý', NULL, 105),
-(106, N'Đỗ Gia Mai', N'Thu ngân', 101, 101),
-(107, N'Hồ Khánh Nam', N'Thu ngân', 102, 102),
-(108, N'Ngô Văn Oanh', N'Thu ngân', 103, 103),
-(109, N'Dương Thị Phúc', N'Thu ngân', 104, 104),
-(110, N'Lý Hữu Quân', N'Bảo vệ', 101, 101),
-(111, N'Phan Đức Sơn', N'Bảo vệ', 102, 102),
-(112, N'Võ Minh Trang', N'Bảo vệ', 103, 103),
-(113, N'Nguyễn Thu Tú', N'Vệ sinh', 101, 101),
-(114, N'Trần Ngọc Uyên', N'Vệ sinh', 102, 102),
-(115, N'Lê Quang Việt', N'Bảo dưỡng', 101, 101),
-(116, N'Phạm Gia Yến', N'Bảo dưỡng', 102, 102),
-(117, N'Hoàng Khánh Long', N'Chăm sóc khách hàng', 101, 101),
-(118, N'Vũ Văn An', N'Chăm sóc khách hàng', 102, 102),
-(119, N'Đặng Thị Bình', N'Thu ngân', 105, 105),
-(120, N'Bùi Hữu Chi', N'Bảo vệ', 105, 105);
+(101, N'Nguyễn Thanh Sơn', N'Quản lý KTX', NULL, 101),
+(102, N'Trần Quang Huy', N'Quản lý KTX', NULL, 102),
+(103, N'Lê Thị Bích Ngọc', N'Quản lý KTX', NULL, 103),
+(104, N'Phạm Hồng Phong', N'Quản lý KTX', NULL, 104),
+(105, N'Hoàng Thị Lệ Quyên', N'Quản lý KTX', NULL, 105),
+(106, N'Vũ Đình Toàn', N'Thu ngân', 101, 101),
+(107, N'Đặng Thị Hoa', N'Thu ngân', 102, 102),
+(108, N'Bùi Văn Cường', N'Thu ngân', 103, 103),
+(109, N'Đỗ Thị Hạnh', N'Thu ngân', 104, 104),
+(110, N'Ngô Quang Vinh', N'Bảo vệ', 101, 101),
+(111, N'Dương Thị Loan', N'Bảo vệ', 102, 102),
+(112, N'Lý Văn Đạt', N'Bảo vệ', 103, 103),
+(113, N'Phan Thị Hồng', N'Nhân viên vệ sinh', 101, 101),
+(114, N'Võ Thành Nam', N'Nhân viên vệ sinh', 102, 102),
+(115, N'Đinh Thị Thắm', N'Kỹ thuật bảo dưỡng', 101, 101),
+(116, N'Trịnh Văn Lâm', N'Kỹ thuật bảo dưỡng', 102, 102),
+(117, N'Hồ Thị Yến', N'Chăm sóc sinh viên', 101, 101),
+(118, N'Mai Văn Dũng', N'Chăm sóc sinh viên', 102, 102),
+(119, N'Cao Thị Hương', N'Thu ngân', 105, 105),
+(120, N'Lương Văn Hậu', N'Bảo vệ', 105, 105);
 SET IDENTITY_INSERT dbo.staff OFF;
-
--- Gan quan ly cho tung toa nha
+-- Gan quan ly cho tung toa
 UPDATE dbo.building SET staff_id = 101 WHERE building_id = 101;
 UPDATE dbo.building SET staff_id = 102 WHERE building_id = 102;
 UPDATE dbo.building SET staff_id = 103 WHERE building_id = 103;
 UPDATE dbo.building SET staff_id = 104 WHERE building_id = 104;
 UPDATE dbo.building SET staff_id = 105 WHERE building_id = 105;
 
--- 4. STUDENT (20 sinh vien) - moi SV gan 1 phong
+-- 4. STUDENT (20 sinh vien) - ten that, MSSV/SDT/email/CCCD da dang
 INSERT INTO dbo.student (student_id, full_name, class_name, birth_date, gender, address, phone, email, id_card, major, major_code, course, province, room_id) VALUES
-(N'20240001', N'Nguyễn Văn An', N'K66-CNTT1', '2004-01-10', N'Nam', N'Hà Nội, Việt Nam', N'0910000000', N'sv1@sis.hust.edu.vn', N'001020000', N'Khoa học Máy tính', N'IT1000', N'K66', N'Hà Nội', 201),
-(N'20240002', N'Trần Thị Bình', N'K67-CNTT2', '2005-02-11', N'Nữ', N'Hải Phòng, Việt Nam', N'0910000137', N'sv2@sis.hust.edu.vn', N'001020001', N'Kỹ thuật Phần mềm', N'IT1001', N'K67', N'Hải Phòng', 202),
-(N'20240003', N'Lê Hữu Chi', N'K68-CNTT3', '2006-03-12', N'Nam', N'Nam Định, Việt Nam', N'0910000274', N'sv3@sis.hust.edu.vn', N'001020002', N'Hệ thống Thông tin', N'IT1002', N'K68', N'Nam Định', 203),
-(N'20240004', N'Phạm Đức Dũng', N'K69-CNTT4', '2007-04-13', N'Nữ', N'Thái Bình, Việt Nam', N'0910000411', N'sv4@sis.hust.edu.vn', N'001020003', N'Điện tử Viễn thông', N'IT1003', N'K69', N'Thái Bình', 204),
-(N'20240005', N'Hoàng Minh Hà', N'K66-CNTT5', '2008-05-14', N'Nam', N'Thanh Hóa, Việt Nam', N'0910000548', N'sv5@sis.hust.edu.vn', N'001020004', N'Cơ điện tử', N'IT1004', N'K66', N'Thanh Hóa', 205),
-(N'20240006', N'Vũ Thu Hùng', N'K67-CNTT1', '2009-06-15', N'Nữ', N'Nghệ An, Việt Nam', N'0910000685', N'sv6@sis.hust.edu.vn', N'001020005', N'Tự động hóa', N'IT1005', N'K67', N'Nghệ An', 206),
-(N'20240007', N'Đặng Ngọc Khoa', N'K68-CNTT2', '2004-07-16', N'Nam', N'Bắc Ninh, Việt Nam', N'0910000822', N'sv7@sis.hust.edu.vn', N'001020006', N'Khoa học Máy tính', N'IT1006', N'K68', N'Bắc Ninh', 207),
-(N'20240008', N'Bùi Quang Lan', N'K69-CNTT3', '2005-08-17', N'Nữ', N'Hưng Yên, Việt Nam', N'0910000959', N'sv8@sis.hust.edu.vn', N'001020007', N'Kỹ thuật Phần mềm', N'IT1007', N'K69', N'Hưng Yên', 208),
-(N'20240009', N'Đỗ Gia Mai', N'K66-CNTT4', '2006-09-18', N'Nam', N'Vĩnh Phúc, Việt Nam', N'0910001096', N'sv9@sis.hust.edu.vn', N'001020008', N'Hệ thống Thông tin', N'IT1008', N'K66', N'Vĩnh Phúc', 209),
-(N'20240010', N'Hồ Khánh Nam', N'K67-CNTT5', '2007-01-10', N'Nữ', N'Hà Nam, Việt Nam', N'0910001233', N'sv10@sis.hust.edu.vn', N'001020009', N'Điện tử Viễn thông', N'IT1009', N'K67', N'Hà Nam', 210),
-(N'20240011', N'Ngô Văn Oanh', N'K68-CNTT1', '2008-02-11', N'Nam', N'Hà Nội, Việt Nam', N'0910001370', N'sv11@sis.hust.edu.vn', N'001020010', N'Cơ điện tử', N'IT1010', N'K68', N'Hà Nội', 211),
-(N'20240012', N'Dương Thị Phúc', N'K69-CNTT2', '2009-03-12', N'Nữ', N'Hải Phòng, Việt Nam', N'0910001507', N'sv12@sis.hust.edu.vn', N'001020011', N'Tự động hóa', N'IT1011', N'K69', N'Hải Phòng', 212),
-(N'20240013', N'Lý Hữu Quân', N'K66-CNTT3', '2004-04-13', N'Nam', N'Nam Định, Việt Nam', N'0910001644', N'sv13@sis.hust.edu.vn', N'001020012', N'Khoa học Máy tính', N'IT1012', N'K66', N'Nam Định', 213),
-(N'20240014', N'Phan Đức Sơn', N'K67-CNTT4', '2005-05-14', N'Nữ', N'Thái Bình, Việt Nam', N'0910001781', N'sv14@sis.hust.edu.vn', N'001020013', N'Kỹ thuật Phần mềm', N'IT1013', N'K67', N'Thái Bình', 214),
-(N'20240015', N'Võ Minh Trang', N'K68-CNTT5', '2006-06-15', N'Nam', N'Thanh Hóa, Việt Nam', N'0910001918', N'sv15@sis.hust.edu.vn', N'001020014', N'Hệ thống Thông tin', N'IT1014', N'K68', N'Thanh Hóa', 215),
-(N'20240016', N'Nguyễn Thu Tú', N'K69-CNTT1', '2007-07-16', N'Nữ', N'Nghệ An, Việt Nam', N'0910002055', N'sv16@sis.hust.edu.vn', N'001020015', N'Điện tử Viễn thông', N'IT1015', N'K69', N'Nghệ An', 216),
-(N'20240017', N'Trần Ngọc Uyên', N'K66-CNTT2', '2008-08-17', N'Nam', N'Bắc Ninh, Việt Nam', N'0910002192', N'sv17@sis.hust.edu.vn', N'001020016', N'Cơ điện tử', N'IT1016', N'K66', N'Bắc Ninh', 217),
-(N'20240018', N'Lê Quang Việt', N'K67-CNTT3', '2009-09-18', N'Nữ', N'Hưng Yên, Việt Nam', N'0910002329', N'sv18@sis.hust.edu.vn', N'001020017', N'Tự động hóa', N'IT1017', N'K67', N'Hưng Yên', 218),
-(N'20240019', N'Phạm Gia Yến', N'K68-CNTT4', '2004-01-10', N'Nam', N'Vĩnh Phúc, Việt Nam', N'0910002466', N'sv19@sis.hust.edu.vn', N'001020018', N'Khoa học Máy tính', N'IT1018', N'K68', N'Vĩnh Phúc', 219),
-(N'20240020', N'Hoàng Khánh Long', N'K69-CNTT5', '2005-02-11', N'Nữ', N'Hà Nam, Việt Nam', N'0910002603', N'sv20@sis.hust.edu.vn', N'001020019', N'Kỹ thuật Phần mềm', N'IT1019', N'K69', N'Hà Nam', 220);
+(N'20244905', N'Nguyễn Minh Quân', N'EE4-03 K67', '2006-07-28', N'Nữ', N'Phường Dịch Vọng, Hạ Long, Hải Dương', N'0913951745', N'quan.nm244905@sis.hust.edu.vn', N'030212984206', N'Toán - Tin', N'PH1', N'K68', N'Hải Dương', 201),
+(N'20244252', N'Trần Thị Thu Hà', N'EE3-09 K67', '2004-04-06', N'Nữ', N'Phường Cát Dài, Đống Đa, Nam Định', N'0359120524', N'ha.ttt244252@sis.hust.edu.vn', N'036291879097', N'Quản lý Công nghiệp', N'EE2', N'K69', N'Nam Định', 201),
+(N'20245650', N'Lê Hoàng Long', N'MI3-07 K66', '2005-10-17', N'Nam', N'Phường Dịch Vọng, Vũ Thư, Hải Dương', N'0939275138', N'long.lh245650@sis.hust.edu.vn', N'030262544474', N'Kỹ thuật Vật liệu', N'IT1', N'K66', N'Hải Dương', 201),
+(N'20243458', N'Phạm Thị Mai Anh', N'EE4-06 K68', '2004-02-17', N'Nữ', N'Thị trấn Gôi, Lê Chân, Hải Phòng', N'0352743174', N'anh.ptm243458@sis.hust.edu.vn', N'031248218560', N'Kỹ thuật Vật liệu', N'EE2', N'K67', N'Hải Phòng', 202),
+(N'20248670', N'Hoàng Văn Tùng', N'ET1-04 K69', '2006-08-12', N'Nữ', N'Thị trấn Gôi, Tiên Du, Vĩnh Phúc', N'0332637376', N'tung.hv248670@sis.hust.edu.vn', N'026250187226', N'Công nghệ Thông tin Việt-Nhật', N'MI1', N'K67', N'Vĩnh Phúc', 202),
+(N'20241448', N'Vũ Thị Ngọc Ánh', N'ME1-01 K66', '2004-02-27', N'Nữ', N'Phường Quan Hoa, Kim Bảng, Nghệ An', N'0794069366', N'anh.vtn241448@sis.hust.edu.vn', N'040225016400', N'Kỹ thuật Cơ khí', N'IT1', N'K67', N'Nghệ An', 202),
+(N'20242973', N'Đặng Quốc Bảo', N'EE4-05 K69', '2004-08-25', N'Nữ', N'Phường Cát Dài, Lê Chân, Hưng Yên', N'0382890811', N'bao.dq242973@sis.hust.edu.vn', N'033250889010', N'Kỹ thuật Hóa học', N'MI1', N'K68', N'Hưng Yên', 203),
+(N'20246439', N'Bùi Thị Phương Thảo', N'ME1-04 K68', '2004-04-26', N'Nữ', N'Phường Dịch Vọng, Hoàn Kiếm, Nam Định', N'0344925087', N'thao.btp246439@sis.hust.edu.vn', N'036270746964', N'Kỹ thuật Điều khiển - Tự động hóa', N'CH1', N'K69', N'Nam Định', 203),
+(N'20245318', N'Đỗ Đức Mạnh', N'MI2-05 K66', '2005-03-12', N'Nữ', N'Phường Bách Khoa, Đống Đa, Hải Dương', N'0359852776', N'manh.dd245318@sis.hust.edu.vn', N'030227675674', N'Kỹ thuật Máy tính', N'ET1', N'K66', N'Hải Dương', 204),
+(N'20244272', N'Ngô Thị Hồng Nhung', N'IT1-03 K69', '2006-12-20', N'Nữ', N'Phường Quan Hoa, Lê Chân, Nam Định', N'0984156479', N'nhung.nth244272@sis.hust.edu.vn', N'036277607084', N'Kỹ thuật Hóa học', N'MI1', N'K68', N'Nam Định', 204),
+(N'20241732', N'Dương Văn Khánh', N'CH1-05 K68', '2004-04-19', N'Nữ', N'Phường Cát Dài, Kim Bảng, Hưng Yên', N'0761666080', N'khanh.dv241732@sis.hust.edu.vn', N'033265592193', N'Công nghệ Thông tin Việt-Nhật', N'ME2', N'K68', N'Hưng Yên', 205),
+(N'20244020', N'Lý Thị Thanh Huyền', N'ET2-06 K69', '2004-06-07', N'Nữ', N'Phường Dịch Vọng, Ý Yên, Thái Bình', N'0936176301', N'huyen.ltt244020@sis.hust.edu.vn', N'034250852578', N'Kỹ thuật Máy tính', N'ME2', N'K68', N'Thái Bình', 205),
+(N'20247057', N'Phan Đình Hiếu', N'MI2-05 K69', '2004-03-01', N'Nữ', N'Phường Cát Dài, Lê Chân, Nghệ An', N'0385663247', N'hieu.pd247057@sis.hust.edu.vn', N'040240734821', N'Khoa học Máy tính', N'MI1', N'K67', N'Nghệ An', 206),
+(N'20244311', N'Võ Thị Kim Chi', N'MI1-06 K67', '2005-06-03', N'Nữ', N'Thị trấn Gôi, Kim Bảng, Hải Dương', N'0821089656', N'chi.vtk244311@sis.hust.edu.vn', N'030256751267', N'Công nghệ Thông tin Việt-Nhật', N'IT-E6', N'K68', N'Hải Dương', 206),
+(N'20242281', N'Đinh Công Thành', N'CH3-03 K66', '2004-08-26', N'Nam', N'Phường Dịch Vọng, Cầu Giấy, Hải Phòng', N'0967108831', N'thanh.dc242281@sis.hust.edu.vn', N'031238209671', N'Quản lý Công nghiệp', N'IT-E6', N'K68', N'Hải Phòng', 207),
+(N'20244071', N'Trịnh Thị Lan Hương', N'IT4-03 K68', '2006-09-11', N'Nữ', N'Phường Dịch Vọng, Hoàn Kiếm, Thanh Hóa', N'0363846776', N'huong.ttl244071@sis.hust.edu.vn', N'038263638815', N'Kỹ thuật Máy tính', N'IT-E6', N'K68', N'Thanh Hóa', 207),
+(N'20248804', N'Hồ Việt Anh', N'ME2-08 K69', '2004-11-23', N'Nữ', N'Phường Dịch Vọng, Hai Bà Trưng, Thanh Hóa', N'0889916448', N'anh.hv248804@sis.hust.edu.vn', N'038260373129', N'Kỹ thuật Máy tính', N'IT1', N'K69', N'Thanh Hóa', 208),
+(N'20242414', N'Mai Thị Thùy Linh', N'MI3-07 K68', '2004-02-10', N'Nữ', N'Phường Cát Dài, Lê Chân, Vĩnh Phúc', N'0912381883', N'linh.mtt242414@sis.hust.edu.vn', N'026214726502', N'Cơ điện tử', N'IT-E6', N'K68', N'Vĩnh Phúc', 208),
+(N'20245779', N'Cao Xuân Trường', N'ME1-07 K68', '2005-11-24', N'Nam', N'Phường Quan Hoa, Kim Bảng, Hà Nội', N'0704846572', N'truong.cx245779@sis.hust.edu.vn', N'001221305682', N'Kỹ thuật Điều khiển - Tự động hóa', N'ME2', N'K66', N'Hà Nội', 209),
+(N'20246154', N'Lương Thị Diệu Linh', N'CH3-09 K66', '2004-05-04', N'Nữ', N'Phường Bách Khoa, Vũ Thư, Hải Dương', N'0914666137', N'linh.ltd246154@sis.hust.edu.vn', N'030216686835', N'Kỹ thuật Máy tính', N'ME2', N'K67', N'Hải Dương', 210);
 
 -- 5. ACCOUNT - 20 nhan vien + 20 sinh vien (mat khau: 123456)
 INSERT INTO dbo.account (username, password, role, token_version, deleted, student_id, staff_id) VALUES
-(N'qlb1', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 101),
-(N'qlb2', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 102),
-(N'qlb3', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 103),
-(N'qlb4', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 104),
-(N'qlb5', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 105),
+(N'quanly1', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 101),
+(N'quanly2', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 102),
+(N'quanly3', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 103),
+(N'quanly4', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 104),
+(N'quanly5', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'QUANLY', 0, 0, NULL, 105),
 (N'thungan1', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'THUNGAN', 0, 0, NULL, 106),
 (N'thungan2', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'THUNGAN', 0, 0, NULL, 107),
 (N'thungan3', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'THUNGAN', 0, 0, NULL, 108),
@@ -130,203 +150,216 @@ INSERT INTO dbo.account (username, password, role, token_version, deleted, stude
 (N'vesinh2', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'VESINH', 0, 0, NULL, 114),
 (N'baoduong1', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'BAODUONG', 0, 0, NULL, 115),
 (N'baoduong2', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'BAODUONG', 0, 0, NULL, 116),
-(N'cskh2', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'CSKH', 0, 0, NULL, 117),
-(N'cskh3', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'CSKH', 0, 0, NULL, 118),
+(N'cskh1', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'CSKH', 0, 0, NULL, 117),
+(N'cskh2', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'CSKH', 0, 0, NULL, 118),
 (N'thungan5', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'THUNGAN', 0, 0, NULL, 119),
 (N'baove4', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'BAOVE', 0, 0, NULL, 120),
-(N'20240001', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240001', NULL),
-(N'20240002', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240002', NULL),
-(N'20240003', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240003', NULL),
-(N'20240004', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240004', NULL),
-(N'20240005', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240005', NULL),
-(N'20240006', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240006', NULL),
-(N'20240007', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240007', NULL),
-(N'20240008', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240008', NULL),
-(N'20240009', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240009', NULL),
-(N'20240010', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240010', NULL),
-(N'20240011', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240011', NULL),
-(N'20240012', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240012', NULL),
-(N'20240013', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240013', NULL),
-(N'20240014', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240014', NULL),
-(N'20240015', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240015', NULL),
-(N'20240016', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240016', NULL),
-(N'20240017', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240017', NULL),
-(N'20240018', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240018', NULL),
-(N'20240019', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240019', NULL),
-(N'20240020', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20240020', NULL);
+(N'20244905', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20244905', NULL),
+(N'20244252', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20244252', NULL),
+(N'20245650', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20245650', NULL),
+(N'20243458', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20243458', NULL),
+(N'20248670', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20248670', NULL),
+(N'20241448', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20241448', NULL),
+(N'20242973', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20242973', NULL),
+(N'20246439', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20246439', NULL),
+(N'20245318', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20245318', NULL),
+(N'20244272', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20244272', NULL),
+(N'20241732', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20241732', NULL),
+(N'20244020', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20244020', NULL),
+(N'20247057', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20247057', NULL),
+(N'20244311', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20244311', NULL),
+(N'20242281', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20242281', NULL),
+(N'20244071', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20244071', NULL),
+(N'20248804', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20248804', NULL),
+(N'20242414', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20242414', NULL),
+(N'20245779', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20245779', NULL),
+(N'20246154', N'$2b$10$gmjgrRWMt7jDfttertIMceeoM8VwlU9lr2ItpR1ousaQYAkOeY3z.', N'USER', 0, 0, N'20246154', NULL);
 
--- 6. CONTRACT (301-320) - 1 hop dong / sinh vien
+-- 6. CONTRACT (301-320): da het han / gan het han / dang hoat dong / cho duyet
 SET IDENTITY_INSERT dbo.contract ON;
 INSERT INTO dbo.contract (contract_id, deposit, end_date, room_id, start_date, status, student_id) VALUES
-(301, 1000000, '2025-08-31', 201, '2024-09-01', N'ACTIVE', N'20240001'),
-(302, 1200000, '2025-08-31', 202, '2024-09-01', N'ACTIVE', N'20240002'),
-(303, 1400000, '2025-08-31', 203, '2024-09-01', N'ACTIVE', N'20240003'),
-(304, 1600000, '2025-08-31', 204, '2024-09-01', N'ACTIVE', N'20240004'),
-(305, 1000000, '2025-08-31', 205, '2024-09-01', N'ACTIVE', N'20240005'),
-(306, 1200000, '2025-08-31', 206, '2024-09-01', N'ACTIVE', N'20240006'),
-(307, 1400000, '2025-08-31', 207, '2024-09-01', N'ACTIVE', N'20240007'),
-(308, 1600000, '2025-08-31', 208, '2024-09-01', N'ACTIVE', N'20240008'),
-(309, 1000000, '2025-08-31', 209, '2024-09-01', N'ACTIVE', N'20240009'),
-(310, 1200000, '2025-08-31', 210, '2024-09-01', N'ACTIVE', N'20240010'),
-(311, 1400000, '2025-08-31', 211, '2024-09-01', N'ACTIVE', N'20240011'),
-(312, 1600000, '2025-08-31', 212, '2024-09-01', N'ACTIVE', N'20240012'),
-(313, 1000000, '2025-08-31', 213, '2024-09-01', N'ACTIVE', N'20240013'),
-(314, 1200000, '2025-08-31', 214, '2024-09-01', N'ACTIVE', N'20240014'),
-(315, 1400000, '2025-08-31', 215, '2024-09-01', N'ACTIVE', N'20240015'),
-(316, 1600000, '2025-08-31', 216, '2024-09-01', N'ACTIVE', N'20240016'),
-(317, 1000000, '2025-08-31', 217, '2024-09-01', N'Chờ duyệt', N'20240017'),
-(318, 1200000, '2025-08-31', 218, '2024-09-01', N'Chờ duyệt', N'20240018'),
-(319, 1400000, '2025-08-31', 219, '2024-09-01', N'Chờ duyệt', N'20240019'),
-(320, 1600000, '2025-08-31', 220, '2024-09-01', N'Chờ duyệt', N'20240020');
+(301, 650000, CAST(DATEADD(MONTH, 4, GETDATE()) AS date), 201, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), N'ACTIVE', N'20244905'),
+(302, 650000, CAST(DATEADD(MONTH, 5, GETDATE()) AS date), 201, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), N'ACTIVE', N'20244252'),
+(303, 650000, CAST(DATEADD(MONTH, 6, GETDATE()) AS date), 201, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), N'ACTIVE', N'20245650'),
+(304, 1300000, CAST(DATEADD(MONTH, 7, GETDATE()) AS date), 202, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), N'ACTIVE', N'20243458'),
+(305, 1300000, CAST(DATEADD(MONTH, 8, GETDATE()) AS date), 202, CAST(DATEADD(MONTH, -6, GETDATE()) AS date), N'ACTIVE', N'20248670'),
+(306, 1300000, CAST(DATEADD(MONTH, 9, GETDATE()) AS date), 202, CAST(DATEADD(MONTH, -7, GETDATE()) AS date), N'ACTIVE', N'20241448'),
+(307, 1300000, CAST(DATEADD(MONTH, 10, GETDATE()) AS date), 203, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), N'ACTIVE', N'20242973'),
+(308, 1300000, CAST(DATEADD(MONTH, 4, GETDATE()) AS date), 203, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), N'ACTIVE', N'20246439'),
+(309, 1300000, CAST(DATEADD(MONTH, 5, GETDATE()) AS date), 204, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), N'ACTIVE', N'20245318'),
+(310, 1300000, CAST(DATEADD(DAY, 5, GETDATE()) AS date), 204, CAST(DATEADD(MONTH, -11, GETDATE()) AS date), N'ACTIVE', N'20244272'),
+(311, 780000, CAST(DATEADD(DAY, 11, GETDATE()) AS date), 205, CAST(DATEADD(MONTH, -10, GETDATE()) AS date), N'ACTIVE', N'20241732'),
+(312, 780000, CAST(DATEADD(DAY, 17, GETDATE()) AS date), 205, CAST(DATEADD(MONTH, -11, GETDATE()) AS date), N'ACTIVE', N'20244020'),
+(313, 1300000, CAST(DATEADD(DAY, 23, GETDATE()) AS date), 206, CAST(DATEADD(MONTH, -10, GETDATE()) AS date), N'ACTIVE', N'20247057'),
+(314, 1300000, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), 206, CAST(DATEADD(MONTH, -15, GETDATE()) AS date), N'Đã hết hạn', N'20244311'),
+(315, 450000, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), 207, CAST(DATEADD(MONTH, -16, GETDATE()) AS date), N'Đã hết hạn', N'20242281'),
+(316, 450000, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), 207, CAST(DATEADD(MONTH, -14, GETDATE()) AS date), N'Đã hết hạn', N'20244071'),
+(317, 1300000, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), 208, CAST(DATEADD(MONTH, -15, GETDATE()) AS date), N'Đã hết hạn', N'20248804'),
+(318, 1300000, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), 208, CAST(DATEADD(MONTH, -16, GETDATE()) AS date), N'Đã hết hạn', N'20242414'),
+(319, 1100000, CAST(DATEADD(MONTH, 12, GETDATE()) AS date), 209, CAST(DATEADD(DAY, 7, GETDATE()) AS date), N'Chờ duyệt', N'20245779'),
+(320, 780000, CAST(DATEADD(MONTH, 12, GETDATE()) AS date), 210, CAST(DATEADD(DAY, 10, GETDATE()) AS date), N'Chờ duyệt', N'20246154');
 SET IDENTITY_INSERT dbo.contract OFF;
 
--- 7. INVOICE (401-420) - hoa don dien nuoc theo phong
+-- 7. INVOICE - hoa don dien nuoc theo phong, trai 6 thang gan nhat
 SET IDENTITY_INSERT dbo.invoice ON;
 INSERT INTO dbo.invoice (invoice_id, electricity_usage, issue_date, room_id, water_usage, status) VALUES
-(401, 50, '2025-01-05', 201, 5, N'PAID'),
-(402, 58, '2025-02-05', 202, 6, N'PENDING'),
-(403, 66, '2025-03-05', 203, 7, N'PENDING'),
-(404, 74, '2025-04-05', 204, 8, N'PAID'),
-(405, 82, '2025-05-05', 205, 9, N'PENDING'),
-(406, 90, '2025-06-05', 206, 10, N'PENDING'),
-(407, 98, '2025-01-05', 207, 5, N'PAID'),
-(408, 106, '2025-02-05', 208, 6, N'PENDING'),
-(409, 114, '2025-03-05', 209, 7, N'PENDING'),
-(410, 122, '2025-04-05', 210, 8, N'PAID'),
-(411, 50, '2025-05-05', 211, 9, N'PENDING'),
-(412, 58, '2025-06-05', 212, 10, N'PENDING'),
-(413, 66, '2025-01-05', 213, 5, N'PAID'),
-(414, 74, '2025-02-05', 214, 6, N'PENDING'),
-(415, 82, '2025-03-05', 215, 7, N'PENDING'),
-(416, 90, '2025-04-05', 216, 8, N'PAID'),
-(417, 98, '2025-05-05', 217, 9, N'PENDING'),
-(418, 106, '2025-06-05', 218, 10, N'PENDING'),
-(419, 114, '2025-01-05', 219, 5, N'PAID'),
-(420, 122, '2025-02-05', 220, 6, N'PENDING');
+(401, 59, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), 201, 9, N'PAID'),
+(402, 125, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), 202, 9, N'PAID'),
+(403, 94, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), 203, 12, N'PAID'),
+(404, 49, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), 204, 4, N'PAID'),
+(405, 63, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), 207, 5, N'PAID'),
+(406, 150, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), 208, 14, N'PAID'),
+(407, 103, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), 209, 9, N'PAID'),
+(408, 48, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), 210, 7, N'PAID'),
+(409, 115, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), 203, 6, N'PAID'),
+(410, 106, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), 204, 7, N'PAID'),
+(411, 109, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), 205, 9, N'PAID'),
+(412, 141, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), 206, 5, N'PAID'),
+(413, 139, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), 209, 12, N'PAID'),
+(414, 86, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), 210, 7, N'PAID'),
+(415, 64, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), 201, 7, N'PAID'),
+(416, 81, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), 202, 9, N'PAID'),
+(417, 151, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), 205, 12, N'PAID'),
+(418, 160, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), 206, 4, N'PAID'),
+(419, 94, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), 207, 14, N'PAID'),
+(420, 120, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), 208, 14, N'PAID'),
+(421, 132, CAST(DATEADD(MONTH, 0, GETDATE()) AS date), 201, 5, N'PENDING'),
+(422, 113, CAST(DATEADD(MONTH, 0, GETDATE()) AS date), 202, 11, N'PENDING'),
+(423, 60, CAST(DATEADD(MONTH, 0, GETDATE()) AS date), 203, 10, N'PENDING'),
+(424, 61, CAST(DATEADD(MONTH, 0, GETDATE()) AS date), 204, 14, N'PENDING');
 SET IDENTITY_INSERT dbo.invoice OFF;
 
--- 8. RECEIPT - phieu thu gan voi hoa don + sinh vien o phong do
+-- 8. RECEIPT - phieu thu gan hoa don + sinh vien trong phong (thang cu da thanh toan)
 SET IDENTITY_INSERT dbo.receipt ON;
 INSERT INTO dbo.receipt (receipt_id, amount_due, invoice_id, payment_date, status, student_id) VALUES
-(501, 1100000, 401, CAST(DATEADD(MONTH, -0, GETDATE()) AS date), N'PAID', N'20240001'),
-(502, 1300000, 402, NULL, N'PENDING_CONFIRM', N'20240002'),
-(503, 1500000, 403, NULL, N'PENDING', N'20240003'),
-(504, 1700000, 404, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), N'PAID', N'20240004'),
-(505, 1100000, 405, NULL, N'PENDING_CONFIRM', N'20240005'),
-(506, 1300000, 406, NULL, N'PENDING', N'20240006'),
-(507, 1500000, 407, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), N'PAID', N'20240007'),
-(508, 1700000, 408, NULL, N'PENDING_CONFIRM', N'20240008'),
-(509, 1100000, 409, NULL, N'PENDING', N'20240009'),
-(510, 1300000, 410, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), N'PAID', N'20240010'),
-(511, 1500000, 411, NULL, N'PENDING_CONFIRM', N'20240011'),
-(512, 1700000, 412, NULL, N'PENDING', N'20240012'),
-(513, 1100000, 413, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), N'PAID', N'20240013'),
-(514, 1300000, 414, NULL, N'PENDING_CONFIRM', N'20240014'),
-(515, 1500000, 415, NULL, N'PENDING', N'20240015'),
-(516, 1700000, 416, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), N'PAID', N'20240016'),
-(517, 1100000, 417, NULL, N'PENDING_CONFIRM', N'20240017'),
-(518, 1300000, 418, NULL, N'PENDING', N'20240018'),
-(519, 1500000, 419, CAST(DATEADD(MONTH, -0, GETDATE()) AS date), N'PAID', N'20240019'),
-(520, 1700000, 420, NULL, N'PENDING_CONFIRM', N'20240020');
+(501, 992000, 401, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), N'PAID', N'20244905'),
+(502, 1873000, 402, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), N'PAID', N'20243458'),
+(503, 1809000, 403, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), N'PAID', N'20242973'),
+(504, 1532000, 404, CAST(DATEADD(MONTH, -5, GETDATE()) AS date), N'PAID', N'20245318'),
+(505, 746000, 405, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), N'PAID', N'20242281'),
+(506, 2035000, 406, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), N'PAID', N'20248804'),
+(507, 1596000, 407, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), N'PAID', N'20245779'),
+(508, 1053000, 408, CAST(DATEADD(MONTH, -4, GETDATE()) AS date), N'PAID', N'20246154'),
+(509, 1793000, 409, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), N'PAID', N'20242973'),
+(510, 1776000, 410, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), N'PAID', N'20245318'),
+(511, 1297000, 411, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), N'PAID', N'20241732'),
+(512, 1869000, 412, CAST(DATEADD(MONTH, -3, GETDATE()) AS date), N'PAID', N'20247057'),
+(513, 1767000, 413, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), N'PAID', N'20245779'),
+(514, 1186000, 414, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), N'PAID', N'20246154'),
+(515, 979000, 415, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), N'PAID', N'20244905'),
+(516, 1719000, 416, CAST(DATEADD(MONTH, -2, GETDATE()) AS date), N'PAID', N'20243458'),
+(517, 1489000, 417, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), N'PAID', N'20241732'),
+(518, 1920000, 418, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), N'PAID', N'20247057'),
+(519, 989000, 419, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), N'PAID', N'20242281'),
+(520, 1930000, 420, CAST(DATEADD(MONTH, -1, GETDATE()) AS date), N'PAID', N'20248804'),
+(521, 1187000, 421, NULL, N'PENDING', N'20244905'),
+(522, 1861000, 422, CAST(DATEADD(DAY, -4, GETDATE()) AS date), N'PENDING_CONFIRM', N'20243458'),
+(523, 1660000, 423, CAST(DATEADD(DAY, -3, GETDATE()) AS date), N'PENDING_CONFIRM', N'20242973'),
+(524, 1724000, 424, NULL, N'PENDING', N'20245318');
 SET IDENTITY_INSERT dbo.receipt OFF;
 
 -- 9. EQUIPMENT (601-620) - thiet bi trong phong
 SET IDENTITY_INSERT dbo.equipment ON;
 INSERT INTO dbo.equipment (equipment_id, provided_date, room_id, equipment_name, status) VALUES
-(601, '2023-01-15', 201, N'Giường tầng #1', N'Hoạt động'),
-(602, '2023-02-15', 202, N'Tủ quần áo #2', N'Hoạt động'),
-(603, '2023-03-15', 203, N'Bàn học #3', N'Hoạt động'),
-(604, '2023-04-15', 204, N'Ghế #4', N'Hoạt động'),
-(605, '2023-05-15', 205, N'Quạt trần #5', N'Hư hỏng'),
-(606, '2023-06-15', 206, N'Điều hòa #6', N'Hoạt động'),
-(607, '2023-07-15', 207, N'Bình nóng lạnh #7', N'Hoạt động'),
-(608, '2023-08-15', 208, N'Đèn LED #8', N'Hoạt động'),
-(609, '2023-09-15', 209, N'Giường tầng #9', N'Hoạt động'),
-(610, '2023-01-15', 210, N'Tủ quần áo #10', N'Hư hỏng'),
-(611, '2023-02-15', 211, N'Bàn học #11', N'Hoạt động'),
-(612, '2023-03-15', 212, N'Ghế #12', N'Hoạt động'),
-(613, '2023-04-15', 213, N'Quạt trần #13', N'Hoạt động'),
-(614, '2023-05-15', 214, N'Điều hòa #14', N'Hoạt động'),
-(615, '2023-06-15', 215, N'Bình nóng lạnh #15', N'Hư hỏng'),
-(616, '2023-07-15', 216, N'Đèn LED #16', N'Hoạt động'),
-(617, '2023-08-15', 217, N'Giường tầng #17', N'Hoạt động'),
-(618, '2023-09-15', 218, N'Tủ quần áo #18', N'Hoạt động'),
-(619, '2023-01-15', 219, N'Bàn học #19', N'Hoạt động'),
-(620, '2023-02-15', 220, N'Ghế #20', N'Hư hỏng');
+(601, CAST(DATEADD(MONTH, -25, GETDATE()) AS date), 201, N'Bàn học', N'Tốt'),
+(602, CAST(DATEADD(MONTH, -20, GETDATE()) AS date), 202, N'Bàn học', N'Hư hỏng'),
+(603, CAST(DATEADD(MONTH, -30, GETDATE()) AS date), 203, N'Giường tầng', N'Tốt'),
+(604, CAST(DATEADD(MONTH, -10, GETDATE()) AS date), 204, N'Giường tầng', N'Tốt'),
+(605, CAST(DATEADD(MONTH, -24, GETDATE()) AS date), 205, N'Giường tầng', N'Tốt'),
+(606, CAST(DATEADD(MONTH, -16, GETDATE()) AS date), 206, N'Điều hòa Daikin', N'Hư hỏng'),
+(607, CAST(DATEADD(MONTH, -27, GETDATE()) AS date), 207, N'Điều hòa Daikin', N'Đang sửa'),
+(608, CAST(DATEADD(MONTH, -28, GETDATE()) AS date), 208, N'Bình nóng lạnh', N'Đang sửa'),
+(609, CAST(DATEADD(MONTH, -6, GETDATE()) AS date), 209, N'Giường tầng', N'Tốt'),
+(610, CAST(DATEADD(MONTH, -42, GETDATE()) AS date), 210, N'Bàn học', N'Đang sửa'),
+(611, CAST(DATEADD(MONTH, -34, GETDATE()) AS date), 211, N'Bàn học', N'Tốt'),
+(612, CAST(DATEADD(MONTH, -22, GETDATE()) AS date), 212, N'Kệ sách', N'Đang sửa'),
+(613, CAST(DATEADD(MONTH, -29, GETDATE()) AS date), 213, N'Kệ sách', N'Đang sửa'),
+(614, CAST(DATEADD(MONTH, -10, GETDATE()) AS date), 214, N'Giường tầng', N'Tốt'),
+(615, CAST(DATEADD(MONTH, -15, GETDATE()) AS date), 215, N'Bình nóng lạnh', N'Tốt'),
+(616, CAST(DATEADD(MONTH, -32, GETDATE()) AS date), 216, N'Điều hòa Daikin', N'Tốt'),
+(617, CAST(DATEADD(MONTH, -21, GETDATE()) AS date), 217, N'Kệ sách', N'Đang sửa'),
+(618, CAST(DATEADD(MONTH, -37, GETDATE()) AS date), 218, N'Quạt trần', N'Tốt'),
+(619, CAST(DATEADD(MONTH, -8, GETDATE()) AS date), 219, N'Giường tầng', N'Hư hỏng'),
+(620, CAST(DATEADD(MONTH, -12, GETDATE()) AS date), 220, N'Điều hòa Daikin', N'Tốt');
 SET IDENTITY_INSERT dbo.equipment OFF;
 
--- 10. FEEDBACK (701-720) - phan hoi cua sinh vien, gan nhan vien xu ly
+-- 10. FEEDBACK (701-720) - phan anh cua sinh vien, gan nhan vien xu ly
 SET IDENTITY_INSERT dbo.feedback ON;
 INSERT INTO dbo.feedback (feedback_id, assigned_staff_id, created_at, content, category, status, student_id) VALUES
-(701, NULL, '2025-01-10 09:10:00', N'Phản ánh về vệ sinh tại phòng 1 - sinh viên Nguyễn Văn An.', N'Vệ sinh', N'Chờ xử lý', N'20240001'),
-(702, 111, '2025-02-11 09:11:00', N'Phản ánh về an ninh tại phòng 2 - sinh viên Trần Thị Bình.', N'An ninh', N'Đang xử lý', N'20240002'),
-(703, 115, '2025-03-12 09:12:00', N'Phản ánh về cơ sở vật chất tại phòng 3 - sinh viên Lê Hữu Chi.', N'Cơ sở vật chất', N'Đã xử lý', N'20240003'),
-(704, NULL, '2025-04-13 09:13:00', N'Phản ánh về bảo dưỡng tại phòng 4 - sinh viên Phạm Đức Dũng.', N'Bảo dưỡng', N'Chờ xử lý', N'20240004'),
-(705, 117, '2025-05-14 09:14:00', N'Phản ánh về khác tại phòng 5 - sinh viên Hoàng Minh Hà.', N'Khác', N'Đang xử lý', N'20240005'),
-(706, 114, '2025-06-15 09:15:00', N'Phản ánh về vệ sinh tại phòng 6 - sinh viên Vũ Thu Hùng.', N'Vệ sinh', N'Đã xử lý', N'20240006'),
-(707, NULL, '2025-01-16 09:16:00', N'Phản ánh về an ninh tại phòng 7 - sinh viên Đặng Ngọc Khoa.', N'An ninh', N'Chờ xử lý', N'20240007'),
-(708, 116, '2025-02-17 09:17:00', N'Phản ánh về cơ sở vật chất tại phòng 8 - sinh viên Bùi Quang Lan.', N'Cơ sở vật chất', N'Đang xử lý', N'20240008'),
-(709, 115, '2025-03-18 09:18:00', N'Phản ánh về bảo dưỡng tại phòng 9 - sinh viên Đỗ Gia Mai.', N'Bảo dưỡng', N'Đã xử lý', N'20240009'),
-(710, NULL, '2025-04-19 09:19:00', N'Phản ánh về khác tại phòng 10 - sinh viên Hồ Khánh Nam.', N'Khác', N'Chờ xử lý', N'20240010'),
-(711, 113, '2025-05-20 09:20:00', N'Phản ánh về vệ sinh tại phòng 11 - sinh viên Ngô Văn Oanh.', N'Vệ sinh', N'Đang xử lý', N'20240011'),
-(712, 111, '2025-06-21 09:21:00', N'Phản ánh về an ninh tại phòng 12 - sinh viên Dương Thị Phúc.', N'An ninh', N'Đã xử lý', N'20240012'),
-(713, NULL, '2025-01-22 09:22:00', N'Phản ánh về cơ sở vật chất tại phòng 13 - sinh viên Lý Hữu Quân.', N'Cơ sở vật chất', N'Chờ xử lý', N'20240013'),
-(714, 116, '2025-02-23 09:23:00', N'Phản ánh về bảo dưỡng tại phòng 14 - sinh viên Phan Đức Sơn.', N'Bảo dưỡng', N'Đang xử lý', N'20240014'),
-(715, 117, '2025-03-24 09:24:00', N'Phản ánh về khác tại phòng 15 - sinh viên Võ Minh Trang.', N'Khác', N'Đã xử lý', N'20240015'),
-(716, NULL, '2025-04-25 09:25:00', N'Phản ánh về vệ sinh tại phòng 16 - sinh viên Nguyễn Thu Tú.', N'Vệ sinh', N'Chờ xử lý', N'20240016'),
-(717, 110, '2025-05-26 09:26:00', N'Phản ánh về an ninh tại phòng 17 - sinh viên Trần Ngọc Uyên.', N'An ninh', N'Đang xử lý', N'20240017'),
-(718, 116, '2025-06-27 09:27:00', N'Phản ánh về cơ sở vật chất tại phòng 18 - sinh viên Lê Quang Việt.', N'Cơ sở vật chất', N'Đã xử lý', N'20240018'),
-(719, NULL, '2025-01-10 09:28:00', N'Phản ánh về bảo dưỡng tại phòng 19 - sinh viên Phạm Gia Yến.', N'Bảo dưỡng', N'Chờ xử lý', N'20240019'),
-(720, 118, '2025-02-11 09:29:00', N'Phản ánh về khác tại phòng 20 - sinh viên Hoàng Khánh Long.', N'Khác', N'Đang xử lý', N'20240020');
+(701, 116, DATEADD(MINUTE, 1026, DATEADD(DAY, -1, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Bình nóng lạnh không lên nhiệt.', N'Bảo dưỡng', N'Đã xử lý', N'20244905'),
+(702, 116, DATEADD(MINUTE, 635, DATEADD(DAY, -30, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Quạt trần kêu to khi chạy.', N'Bảo dưỡng', N'Đã xử lý', N'20244252'),
+(703, 113, DATEADD(MINUTE, 553, DATEADD(DAY, -3, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Hành lang lâu chưa được quét dọn.', N'Vệ sinh', N'Đang xử lý', N'20245650'),
+(704, 110, DATEADD(MINUTE, 761, DATEADD(DAY, -28, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Đèn hành lang bị hỏng gây mất an toàn.', N'An ninh', N'Đang xử lý', N'20243458'),
+(705, NULL, DATEADD(MINUTE, 522, DATEADD(DAY, -14, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Khu vệ sinh tầng tắc cống, mong nhà trường xử lý sớm.', N'Vệ sinh', N'Chờ xử lý', N'20248670'),
+(706, NULL, DATEADD(MINUTE, 983, DATEADD(DAY, -27, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Ổ cắm điện trong phòng bị lỏng.', N'Cơ sở vật chất', N'Chờ xử lý', N'20241448'),
+(707, 116, DATEADD(MINUTE, 1053, DATEADD(DAY, -7, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Quạt trần kêu to khi chạy.', N'Bảo dưỡng', N'Đang xử lý', N'20242973'),
+(708, 118, DATEADD(MINUTE, 1227, DATEADD(DAY, -47, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Xin gia hạn thời gian đóng cửa KTX buổi tối.', N'Khác', N'Đã xử lý', N'20246439'),
+(709, 112, DATEADD(MINUTE, 516, DATEADD(DAY, -16, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Đèn hành lang bị hỏng gây mất an toàn.', N'An ninh', N'Đang xử lý', N'20245318'),
+(710, 110, DATEADD(MINUTE, 719, DATEADD(DAY, -5, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Đèn hành lang bị hỏng gây mất an toàn.', N'An ninh', N'Đang xử lý', N'20244272'),
+(711, NULL, DATEADD(MINUTE, 712, DATEADD(DAY, -20, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Đề nghị lắp thêm chỗ phơi quần áo.', N'Khác', N'Chờ xử lý', N'20241732'),
+(712, 116, DATEADD(MINUTE, 1017, DATEADD(DAY, -18, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Điều hòa không mát, mong được bảo dưỡng.', N'Bảo dưỡng', N'Đã xử lý', N'20244020'),
+(713, NULL, DATEADD(MINUTE, 522, DATEADD(DAY, -15, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Bóng đèn phòng bị cháy, xin được thay.', N'Cơ sở vật chất', N'Chờ xử lý', N'20247057'),
+(714, NULL, DATEADD(MINUTE, 636, DATEADD(DAY, -5, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Ổ cắm điện trong phòng bị lỏng.', N'Cơ sở vật chất', N'Chờ xử lý', N'20244311'),
+(715, 115, DATEADD(MINUTE, 611, DATEADD(DAY, -17, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Bình nóng lạnh không lên nhiệt.', N'Bảo dưỡng', N'Đã xử lý', N'20242281'),
+(716, NULL, DATEADD(MINUTE, 1263, DATEADD(DAY, -56, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Thùng rác đầy không có người thu gom.', N'Vệ sinh', N'Chờ xử lý', N'20244071'),
+(717, 115, DATEADD(MINUTE, 781, DATEADD(DAY, -48, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Điều hòa không mát, mong được bảo dưỡng.', N'Bảo dưỡng', N'Đã xử lý', N'20248804'),
+(718, 116, DATEADD(MINUTE, 697, DATEADD(DAY, -28, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Quạt trần kêu to khi chạy.', N'Bảo dưỡng', N'Đã xử lý', N'20242414'),
+(719, 115, DATEADD(MINUTE, 1234, DATEADD(DAY, -3, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Vòi nước phòng tắm bị rò rỉ.', N'Cơ sở vật chất', N'Đang xử lý', N'20245779'),
+(720, NULL, DATEADD(MINUTE, 1214, DATEADD(DAY, -40, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Bóng đèn phòng bị cháy, xin được thay.', N'Cơ sở vật chất', N'Chờ xử lý', N'20246154');
 SET IDENTITY_INSERT dbo.feedback OFF;
 
--- 11. RA_VAO (801-820) - lich su ra/vao do bao ve ghi nhan
+-- 11. RA_VAO (801-820) - lich su ra/vao do bao ve ghi nhan (30 ngay gan nhat)
 SET IDENTITY_INSERT dbo.ra_vao ON;
 INSERT INTO dbo.ra_vao (record_id, building_id, recorded_by, record_time, person_name, reason, type, vehicle_plate) VALUES
-(801, 101, 110, '2025-06-01 07:00:00', N'Nguyễn Văn An', N'Khách thăm', N'Vào', N'29-X0 1000'),
-(802, 102, 111, '2025-06-02 08:07:00', N'Trần Thị Bình', N'Sinh viên về muộn', N'Ra', NULL),
-(803, 103, 112, '2025-06-03 09:14:00', N'Lê Hữu Chi', NULL, N'Vào', NULL),
-(804, 104, 110, '2025-06-04 10:21:00', N'Phạm Đức Dũng', NULL, N'Ra', N'29-X3 1003'),
-(805, 105, 120, '2025-06-05 11:28:00', N'Hoàng Minh Hà', N'Khách thăm', N'Vào', NULL),
-(806, 101, 110, '2025-06-06 12:35:00', N'Vũ Thu Hùng', N'Sinh viên về muộn', N'Ra', NULL),
-(807, 102, 111, '2025-06-07 13:42:00', N'Đặng Ngọc Khoa', NULL, N'Vào', N'29-X6 1006'),
-(808, 103, 112, '2025-06-08 14:49:00', N'Bùi Quang Lan', NULL, N'Ra', NULL),
-(809, 104, 110, '2025-06-09 15:56:00', N'Đỗ Gia Mai', N'Khách thăm', N'Vào', NULL),
-(810, 105, 120, '2025-06-10 16:03:00', N'Hồ Khánh Nam', N'Sinh viên về muộn', N'Ra', N'29-X9 1009'),
-(811, 101, 110, '2025-06-11 17:10:00', N'Ngô Văn Oanh', NULL, N'Vào', NULL),
-(812, 102, 111, '2025-06-12 18:17:00', N'Dương Thị Phúc', NULL, N'Ra', NULL),
-(813, 103, 112, '2025-06-13 19:24:00', N'Lý Hữu Quân', N'Khách thăm', N'Vào', N'29-X12 1012'),
-(814, 104, 110, '2025-06-14 20:31:00', N'Phan Đức Sơn', N'Sinh viên về muộn', N'Ra', NULL),
-(815, 105, 120, '2025-06-15 07:38:00', N'Võ Minh Trang', NULL, N'Vào', NULL),
-(816, 101, 110, '2025-06-16 08:45:00', N'Nguyễn Thu Tú', NULL, N'Ra', N'29-X15 1015'),
-(817, 102, 111, '2025-06-17 09:52:00', N'Trần Ngọc Uyên', N'Khách thăm', N'Vào', NULL),
-(818, 103, 112, '2025-06-18 10:59:00', N'Lê Quang Việt', N'Sinh viên về muộn', N'Ra', NULL),
-(819, 104, 110, '2025-06-19 11:06:00', N'Phạm Gia Yến', NULL, N'Vào', N'29-X18 1018'),
-(820, 105, 120, '2025-06-20 12:13:00', N'Hoàng Khánh Long', NULL, N'Ra', NULL);
+(801, 101, 110, DATEADD(MINUTE, 1145, DATEADD(DAY, -21, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Nguyễn Minh Quân', NULL, N'Vào', NULL),
+(802, 101, 110, DATEADD(MINUTE, 1302, DATEADD(DAY, -6, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Trần Thị Thu Hà', NULL, N'Vào', NULL),
+(803, 101, 110, DATEADD(MINUTE, 600, DATEADD(DAY, -14, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Lê Hoàng Long', NULL, N'Ra', NULL),
+(804, 101, 110, DATEADD(MINUTE, 382, DATEADD(DAY, -30, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Phạm Thị Mai Anh', N'Đi học buổi tối', N'Ra', NULL),
+(805, 101, 110, DATEADD(MINUTE, 1024, DATEADD(DAY, -14, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Hoàng Văn Tùng', N'Đi làm thêm', N'Ra', NULL),
+(806, 101, 110, DATEADD(MINUTE, 772, DATEADD(DAY, -10, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Vũ Thị Ngọc Ánh', N'Đi học buổi tối', N'Ra', N'29-H1 796.51'),
+(807, 101, 110, DATEADD(MINUTE, 768, DATEADD(DAY, -26, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Đặng Quốc Bảo', NULL, N'Vào', N'29-H1 311.69'),
+(808, 101, 110, DATEADD(MINUTE, 1276, DATEADD(DAY, -15, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Bùi Thị Phương Thảo', N'Khách tới thăm', N'Vào', N'29-M5 877.96'),
+(809, 101, 110, DATEADD(MINUTE, 1071, DATEADD(DAY, -11, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Đỗ Đức Mạnh', N'Ra ngoài mua đồ', N'Ra', NULL),
+(810, 101, 110, DATEADD(MINUTE, 1237, DATEADD(DAY, -2, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Ngô Thị Hồng Nhung', N'Khách tới thăm', N'Vào', NULL),
+(811, 102, 111, DATEADD(MINUTE, 841, DATEADD(DAY, -25, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Dương Văn Khánh', N'Ra ngoài mua đồ', N'Ra', NULL),
+(812, 102, 111, DATEADD(MINUTE, 1331, DATEADD(DAY, -20, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Lý Thị Thanh Huyền', N'Khách tới thăm', N'Ra', N'29-B2 758.60'),
+(813, 102, 111, DATEADD(MINUTE, 322, DATEADD(DAY, -24, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Phan Đình Hiếu', N'Ra ngoài mua đồ', N'Ra', NULL),
+(814, 102, 111, DATEADD(MINUTE, 1401, DATEADD(DAY, -15, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Võ Thị Kim Chi', N'Ra ngoài mua đồ', N'Ra', NULL),
+(815, 102, 111, DATEADD(MINUTE, 1018, DATEADD(DAY, -19, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Đinh Công Thành', N'Đi làm thêm', N'Ra', NULL),
+(816, 102, 111, DATEADD(MINUTE, 771, DATEADD(DAY, -10, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Trịnh Thị Lan Hương', N'Khách tới thăm', N'Ra', NULL),
+(817, 102, 111, DATEADD(MINUTE, 813, DATEADD(DAY, -1, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Hồ Việt Anh', N'Đi học buổi tối', N'Ra', N'29-M5 228.15'),
+(818, 102, 111, DATEADD(MINUTE, 424, DATEADD(DAY, -13, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Mai Thị Thùy Linh', NULL, N'Vào', NULL),
+(819, 103, 112, DATEADD(MINUTE, 1430, DATEADD(DAY, -12, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Cao Xuân Trường', N'Đi học buổi tối', N'Vào', NULL),
+(820, 103, 112, DATEADD(MINUTE, 1326, DATEADD(DAY, -2, CAST(CAST(GETDATE() AS date) AS datetime2))), N'Lương Thị Diệu Linh', NULL, N'Vào', N'29-K9 278.70');
 SET IDENTITY_INSERT dbo.ra_vao OFF;
 
--- 12. So dien thoai (ElementCollection)
+-- 12. So dien thoai phu (ElementCollection)
 INSERT INTO dbo.student_phone (student_id, phone) VALUES
-(N'20240001', N'0981000000'),
-(N'20240002', N'0981000111'),
-(N'20240003', N'0981000222'),
-(N'20240004', N'0981000333'),
-(N'20240005', N'0981000444'),
-(N'20240006', N'0981000555'),
-(N'20240007', N'0981000666'),
-(N'20240008', N'0981000777');
+(N'20244905', N'0864243430'),
+(N'20244252', N'0987708895'),
+(N'20245650', N'0369596450'),
+(N'20243458', N'0393097589'),
+(N'20248670', N'0932864562'),
+(N'20241448', N'0767958179'),
+(N'20242973', N'0355849396'),
+(N'20246439', N'0866272755');
 INSERT INTO dbo.staff_phone (staff_id, phone) VALUES
-(101, N'0972000000'),
-(102, N'0972000131'),
-(103, N'0972000262'),
-(104, N'0972000393'),
-(105, N'0972000524'),
-(106, N'0972000655'),
-(107, N'0972000786'),
-(108, N'0972000917');
+(101, N'0819584652'),
+(102, N'0832572147'),
+(103, N'0394264551'),
+(104, N'0788869256'),
+(105, N'0352122544'),
+(106, N'0379035946'),
+(107, N'0969168444'),
+(108, N'0912566227');
+
+
+-- Bat lai trigger
+ENABLE TRIGGER ALL ON dbo.receipt;
+ENABLE TRIGGER ALL ON dbo.invoice;
 
 COMMIT TRAN;
-PRINT N'>> Seed data thanh cong.';
+PRINT N'>> Seed data CHAN THUC nap thanh cong.';
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK TRAN;
