@@ -144,14 +144,14 @@ function renderInfo() {
             <h3 class="section-title">Thông tin nhân thân</h3>
             <div class="kin-grid">
                 <div class="kin-box">
-                    <h4 class="kin-title">👨 Bố</h4>
+                    <h4 class="kin-title">Bố</h4>
                     ${row('Họ tên', s.fatherName)}
                     ${row('Ngày sinh', s.fatherDate)}
                     ${row('Điện thoại', s.fatherPhone)}
                     ${row('Địa chỉ', s.fatherAddress)}
                 </div>
                 <div class="kin-box">
-                    <h4 class="kin-title">👩 Mẹ</h4>
+                    <h4 class="kin-title">Mẹ</h4>
                     ${row('Họ tên', s.motherName)}
                     ${row('Ngày sinh', s.motherDate)}
                     ${row('Điện thoại', s.motherPhone)}
@@ -170,7 +170,7 @@ function renderInfo() {
     }
 }
 
-// Đọc file ảnh, thu nhỏ về tối đa 256px rồi tải lên server
+// Chọn ảnh -> mở trình căn chỉnh (kéo/zoom) -> cắt vuông -> tải lên server
 async function handleAvatarChange(e) {
     const file = e.target.files && e.target.files[0];
     e.target.value = ""; // cho phép chọn lại cùng file
@@ -185,9 +185,12 @@ async function handleAvatarChange(e) {
         return;
     }
 
+    // Bước căn chỉnh: người dùng kéo/zoom cho khuôn mặt vào giữa rồi mới lưu
+    const dataUrl = await openAvatarEditor(file);
+    if (!dataUrl) return; // người dùng bấm Hủy
+
     try {
         showLoading();
-        const dataUrl = await resizeImage(file, 256);
         const updated = await api.put(`/students/${currentStudent.studentId}/avatar`, { avatar: dataUrl });
         currentStudent = updated;
         renderInfo();
@@ -199,29 +202,129 @@ async function handleAvatarChange(e) {
     }
 }
 
-// Thu nhỏ ảnh về hình vuông cạnh max (giữ tỉ lệ, cắt giữa) và trả về data URL JPEG
-function resizeImage(file, max) {
-    return new Promise((resolve, reject) => {
+// Nạp CSS cho trình căn chỉnh (chỉ một lần)
+function ensureAvatarEditorStyles() {
+    if (document.getElementById("avatar-editor-styles")) return;
+    const st = document.createElement("style");
+    st.id = "avatar-editor-styles";
+    st.textContent = `
+        .ae-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:10000;}
+        .ae-box{background:#fff;border-radius:16px;padding:20px;width:320px;max-width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center;}
+        .ae-box h3{margin:0 0 6px;font-size:18px;color:#b80f14;}
+        .ae-hint{margin:0 0 14px;font-size:13px;color:#64748b;line-height:1.45;}
+        .ae-vp{position:relative;margin:0 auto;border-radius:12px;overflow:hidden;background:#1f2937;cursor:grab;touch-action:none;}
+        .ae-vp:active{cursor:grabbing;}
+        .ae-vp img{position:absolute;top:0;left:0;user-select:none;-webkit-user-drag:none;max-width:none;}
+        .ae-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none;}
+        .ae-zoom{display:flex;align-items:center;gap:8px;margin:16px 4px 18px;}
+        .ae-zoom input{flex:1;}
+        .ae-actions{display:flex;gap:10px;justify-content:center;}
+        .ae-actions button{padding:9px 18px;border-radius:8px;border:none;font-size:14px;cursor:pointer;font-weight:600;}
+        .ae-cancel{background:#e5e7eb;color:#374151;}
+        .ae-save{background:#b80f14;color:#fff;}
+        body.dark-mode .ae-box{background:#1f2937;color:#e5e7eb;}
+        body.dark-mode .ae-hint{color:#cbd5e0;}
+        body.dark-mode .ae-cancel{background:#374151;color:#e5e7eb;}
+    `;
+    document.head.appendChild(st);
+}
+
+// Mở modal căn chỉnh; resolve(dataUrl) khi Lưu, resolve(null) khi Hủy
+function openAvatarEditor(file) {
+    return new Promise((resolve) => {
+        ensureAvatarEditorStyles();
         const reader = new FileReader();
         reader.onload = () => {
             const img = new Image();
-            img.onload = () => {
-                const side = Math.min(img.width, img.height);
-                const sx = (img.width - side) / 2;
-                const sy = (img.height - side) / 2;
-                const canvas = document.createElement("canvas");
-                canvas.width = max;
-                canvas.height = max;
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, sx, sy, side, side, 0, 0, max, max);
-                resolve(canvas.toDataURL("image/jpeg", 0.85));
-            };
-            img.onerror = () => reject(new Error("Không đọc được ảnh"));
+            img.onload = () => buildAvatarEditor(img, resolve);
+            img.onerror = () => { showError("Không đọc được ảnh"); resolve(null); };
             img.src = reader.result;
         };
-        reader.onerror = () => reject(new Error("Không đọc được tệp"));
+        reader.onerror = () => { showError("Không đọc được tệp"); resolve(null); };
         reader.readAsDataURL(file);
     });
+}
+
+function buildAvatarEditor(img, done) {
+    const V = 260, OUT = 256;                 // kích thước khung xem / ảnh xuất
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    const baseScale = V / Math.min(nw, nh);   // tỉ lệ tối thiểu để ảnh phủ kín khung
+    let zoom = 1, scale = baseScale;
+    let tx = (V - nw * scale) / 2, ty = (V - nh * scale) / 2;
+
+    const overlay = document.createElement("div");
+    overlay.className = "ae-overlay";
+    overlay.innerHTML = `
+        <div class="ae-box">
+            <h3>Căn chỉnh ảnh đại diện</h3>
+            <p class="ae-hint">Kéo để di chuyển, dùng thanh trượt để phóng to.<br>Đưa khuôn mặt vào giữa vòng tròn.</p>
+            <div class="ae-vp" style="width:${V}px;height:${V}px;">
+                <img alt="">
+                <div class="ae-ring"></div>
+            </div>
+            <div class="ae-zoom"><span>🔍</span><input type="range" min="1" max="3" step="0.01" value="1"></div>
+            <div class="ae-actions">
+                <button type="button" class="ae-cancel">Hủy</button>
+                <button type="button" class="ae-save">Lưu ảnh</button>
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+
+    const imgEl = overlay.querySelector("img");
+    const vp = overlay.querySelector(".ae-vp");
+    const zoomEl = overlay.querySelector("input");
+    imgEl.src = img.src;
+
+    const apply = () => {
+        scale = baseScale * zoom;
+        tx = Math.min(0, Math.max(V - nw * scale, tx));   // luôn phủ kín khung
+        ty = Math.min(0, Math.max(V - nh * scale, ty));
+        imgEl.style.width = (nw * scale) + "px";
+        imgEl.style.height = (nh * scale) + "px";
+        imgEl.style.transform = `translate(${tx}px, ${ty}px)`;
+    };
+    apply();
+
+    // Kéo (chuột + cảm ứng)
+    let dragging = false, px = 0, py = 0;
+    const onDown = (x, y) => { dragging = true; px = x; py = y; };
+    const onMove = (x, y) => { if (!dragging) return; tx += x - px; ty += y - py; px = x; py = y; apply(); };
+    const onUp = () => { dragging = false; };
+    const mm = e => onMove(e.clientX, e.clientY);
+    const mu = onUp;
+    vp.addEventListener("mousedown", e => { e.preventDefault(); onDown(e.clientX, e.clientY); });
+    window.addEventListener("mousemove", mm);
+    window.addEventListener("mouseup", mu);
+    vp.addEventListener("touchstart", e => { const t = e.touches[0]; onDown(t.clientX, t.clientY); }, { passive: true });
+    vp.addEventListener("touchmove", e => { const t = e.touches[0]; onMove(t.clientX, t.clientY); }, { passive: true });
+    vp.addEventListener("touchend", onUp);
+
+    // Zoom (giữ tâm khung ổn định)
+    zoomEl.oninput = () => {
+        const cx = (V / 2 - tx) / scale, cy = (V / 2 - ty) / scale;
+        zoom = parseFloat(zoomEl.value);
+        scale = baseScale * zoom;
+        tx = V / 2 - cx * scale; ty = V / 2 - cy * scale;
+        apply();
+    };
+
+    const cleanup = () => {
+        window.removeEventListener("mousemove", mm);
+        window.removeEventListener("mouseup", mu);
+        overlay.remove();
+    };
+    const finish = (val) => { cleanup(); done(val); };
+
+    overlay.querySelector(".ae-cancel").onclick = () => finish(null);
+    overlay.addEventListener("mousedown", e => { if (e.target === overlay) finish(null); });
+    overlay.querySelector(".ae-save").onclick = () => {
+        const sx = -tx / scale, sy = -ty / scale, sSize = V / scale; // vùng ảnh đang hiển thị trong khung
+        const canvas = document.createElement("canvas");
+        canvas.width = OUT; canvas.height = OUT;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, sx, sy, sSize, sSize, 0, 0, OUT, OUT);
+        finish(canvas.toDataURL("image/jpeg", 0.85));
+    };
 }
 
 function fillEditForm() {
