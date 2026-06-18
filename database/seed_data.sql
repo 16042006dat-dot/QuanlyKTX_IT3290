@@ -61,7 +61,7 @@ INSERT INTO dbo.room (room_id, building_id, capacity, price, room_name, status) 
 (203, 101, 2, 1300000, N'P.303', N'Đã đầy'),
 (204, 101, 4, 1300000, N'P.404', N'Còn trống'),
 (205, 102, 6, 780000, N'P.101', N'Còn trống'),
-(206, 102, 2, 1300000, N'P.202', N'Đã đầy'),
+(206, 102, 2, 1300000, N'P.202', N'Còn trống'),
 (207, 102, 8, 450000, N'P.303', N'Còn trống'),
 (208, 102, 4, 1300000, N'P.404', N'Còn trống'),
 (209, 103, 3, 1100000, N'P.101', N'Còn trống'),
@@ -124,13 +124,13 @@ INSERT INTO dbo.student (student_id, full_name, class_name, birth_date, gender, 
 (N'20241732', N'Dương Văn Khánh', N'CH1-05 K68', '2004-04-19', N'Nữ', N'Phường Cát Dài, Kim Bảng, Hưng Yên', N'0761666080', N'khanh.dv241732@sis.hust.edu.vn', N'033265592193', N'Công nghệ Thông tin Việt-Nhật', N'ME2', N'K68', N'Hưng Yên', 205),
 (N'20244020', N'Lý Thị Thanh Huyền', N'ET2-06 K69', '2004-06-07', N'Nữ', N'Phường Dịch Vọng, Ý Yên, Thái Bình', N'0936176301', N'huyen.ltt244020@sis.hust.edu.vn', N'034250852578', N'Kỹ thuật Máy tính', N'ME2', N'K68', N'Thái Bình', 205),
 (N'20247057', N'Phan Đình Hiếu', N'MI2-05 K69', '2004-03-01', N'Nữ', N'Phường Cát Dài, Lê Chân, Nghệ An', N'0385663247', N'hieu.pd247057@sis.hust.edu.vn', N'040240734821', N'Khoa học Máy tính', N'MI1', N'K67', N'Nghệ An', 206),
-(N'20244311', N'Võ Thị Kim Chi', N'MI1-06 K67', '2005-06-03', N'Nữ', N'Thị trấn Gôi, Kim Bảng, Hải Dương', N'0821089656', N'chi.vtk244311@sis.hust.edu.vn', N'030256751267', N'Công nghệ Thông tin Việt-Nhật', N'IT-E6', N'K68', N'Hải Dương', 206),
-(N'20242281', N'Đinh Công Thành', N'CH3-03 K66', '2004-08-26', N'Nam', N'Phường Dịch Vọng, Cầu Giấy, Hải Phòng', N'0967108831', N'thanh.dc242281@sis.hust.edu.vn', N'031238209671', N'Quản lý Công nghiệp', N'IT-E6', N'K68', N'Hải Phòng', 207),
-(N'20244071', N'Trịnh Thị Lan Hương', N'IT4-03 K68', '2006-09-11', N'Nữ', N'Phường Dịch Vọng, Hoàn Kiếm, Thanh Hóa', N'0363846776', N'huong.ttl244071@sis.hust.edu.vn', N'038263638815', N'Kỹ thuật Máy tính', N'IT-E6', N'K68', N'Thanh Hóa', 207),
-(N'20248804', N'Hồ Việt Anh', N'ME2-08 K69', '2004-11-23', N'Nữ', N'Phường Dịch Vọng, Hai Bà Trưng, Thanh Hóa', N'0889916448', N'anh.hv248804@sis.hust.edu.vn', N'038260373129', N'Kỹ thuật Máy tính', N'IT1', N'K69', N'Thanh Hóa', 208),
-(N'20242414', N'Mai Thị Thùy Linh', N'MI3-07 K68', '2004-02-10', N'Nữ', N'Phường Cát Dài, Lê Chân, Vĩnh Phúc', N'0912381883', N'linh.mtt242414@sis.hust.edu.vn', N'026214726502', N'Cơ điện tử', N'IT-E6', N'K68', N'Vĩnh Phúc', 208),
-(N'20245779', N'Cao Xuân Trường', N'ME1-07 K68', '2005-11-24', N'Nam', N'Phường Quan Hoa, Kim Bảng, Hà Nội', N'0704846572', N'truong.cx245779@sis.hust.edu.vn', N'001221305682', N'Kỹ thuật Điều khiển - Tự động hóa', N'ME2', N'K66', N'Hà Nội', 209),
-(N'20246154', N'Lương Thị Diệu Linh', N'CH3-09 K66', '2004-05-04', N'Nữ', N'Phường Bách Khoa, Vũ Thư, Hải Dương', N'0914666137', N'linh.ltd246154@sis.hust.edu.vn', N'030216686835', N'Kỹ thuật Máy tính', N'ME2', N'K67', N'Hải Dương', 210);
+(N'20244311', N'Võ Thị Kim Chi', N'MI1-06 K67', '2005-06-03', N'Nữ', N'Thị trấn Gôi, Kim Bảng, Hải Dương', N'0821089656', N'chi.vtk244311@sis.hust.edu.vn', N'030256751267', N'Công nghệ Thông tin Việt-Nhật', N'IT-E6', N'K68', N'Hải Dương', NULL),
+(N'20242281', N'Đinh Công Thành', N'CH3-03 K66', '2004-08-26', N'Nam', N'Phường Dịch Vọng, Cầu Giấy, Hải Phòng', N'0967108831', N'thanh.dc242281@sis.hust.edu.vn', N'031238209671', N'Quản lý Công nghiệp', N'IT-E6', N'K68', N'Hải Phòng', NULL),
+(N'20244071', N'Trịnh Thị Lan Hương', N'IT4-03 K68', '2006-09-11', N'Nữ', N'Phường Dịch Vọng, Hoàn Kiếm, Thanh Hóa', N'0363846776', N'huong.ttl244071@sis.hust.edu.vn', N'038263638815', N'Kỹ thuật Máy tính', N'IT-E6', N'K68', N'Thanh Hóa', NULL),
+(N'20248804', N'Hồ Việt Anh', N'ME2-08 K69', '2004-11-23', N'Nữ', N'Phường Dịch Vọng, Hai Bà Trưng, Thanh Hóa', N'0889916448', N'anh.hv248804@sis.hust.edu.vn', N'038260373129', N'Kỹ thuật Máy tính', N'IT1', N'K69', N'Thanh Hóa', NULL),
+(N'20242414', N'Mai Thị Thùy Linh', N'MI3-07 K68', '2004-02-10', N'Nữ', N'Phường Cát Dài, Lê Chân, Vĩnh Phúc', N'0912381883', N'linh.mtt242414@sis.hust.edu.vn', N'026214726502', N'Cơ điện tử', N'IT-E6', N'K68', N'Vĩnh Phúc', NULL),
+(N'20245779', N'Cao Xuân Trường', N'ME1-07 K68', '2005-11-24', N'Nam', N'Phường Quan Hoa, Kim Bảng, Hà Nội', N'0704846572', N'truong.cx245779@sis.hust.edu.vn', N'001221305682', N'Kỹ thuật Điều khiển - Tự động hóa', N'ME2', N'K66', N'Hà Nội', NULL),
+(N'20246154', N'Lương Thị Diệu Linh', N'CH3-09 K66', '2004-05-04', N'Nữ', N'Phường Bách Khoa, Vũ Thư, Hải Dương', N'0914666137', N'linh.ltd246154@sis.hust.edu.vn', N'030216686835', N'Kỹ thuật Máy tính', N'ME2', N'K67', N'Hải Dương', NULL);
 
 -- 5. ACCOUNT - 20 nhan vien + 20 sinh vien (mat khau: 123456)
 INSERT INTO dbo.account (username, password, role, token_version, deleted, student_id, staff_id) VALUES

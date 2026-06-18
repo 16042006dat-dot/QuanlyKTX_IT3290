@@ -163,8 +163,11 @@ public class HopDongService {
             throw new AppException("Phòng đã đủ số lượng người");
         }
 
-        student.setRoom(room);
-        studentRepo.save(student);
+        // Chỉ xếp sinh viên vào phòng khi hợp đồng có hiệu lực; "Chờ duyệt" thì chưa được ở
+        if (!isPendingStatus(createDTO.getStatus())) {
+            student.setRoom(room);
+            studentRepo.save(student);
+        }
 
         HopDong hopDong = mapper.toEntity(createDTO);
         hopDong.setStudent(student);
@@ -204,8 +207,32 @@ public class HopDongService {
         old.setDeposit(updateDTO.getDeposit());
         old.setStatus(updateDTO.getStatus());
 
+        // Hết hạn / hủy / từ chối / CHỜ DUYỆT -> sinh viên không ở phòng (trả/chưa nhận phòng)
+        if ((isEndedStatus(updateDTO.getStatus()) || isPendingStatus(updateDTO.getStatus()))
+                && newStudent.getRoom() != null) {
+            newStudent.setRoom(null);
+            studentRepo.save(newStudent);
+        }
+
         HopDong updated = repo.save(old);
         return mapper.toDetailDTO(updated);
+    }
+
+    // Trạng thái coi như đã kết thúc (hợp đồng không còn hiệu lực) -> sinh viên được trả phòng
+    private static boolean isEndedStatus(String status) {
+        if (status == null) return false;
+        String st = status.trim();
+        return st.equalsIgnoreCase("Đã hủy") || st.equalsIgnoreCase("CANCELLED")
+            || st.equalsIgnoreCase("Hết hạn") || st.equalsIgnoreCase("Đã hết hạn")
+            || st.equalsIgnoreCase("EXPIRED") || st.equalsIgnoreCase("Từ chối")
+            || st.equalsIgnoreCase("REJECTED");
+    }
+
+    // Trạng thái chờ duyệt -> chưa được xếp phòng
+    private static boolean isPendingStatus(String status) {
+        if (status == null) return false;
+        String st = status.trim();
+        return st.equalsIgnoreCase("Chờ duyệt") || st.equalsIgnoreCase("PENDING");
     }
 
     @Transactional
